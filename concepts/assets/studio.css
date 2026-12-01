@@ -17,3 +17,21 @@ html[data-system=dock] .hero-copy,html[data-system=basil] .hero-copy,html[data-s
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
 .intent{border:0;margin:19px 0 25px;padding:0}.intent legend{font-weight:650;font-size:.86rem;margin-bottom:10px}.intent>div{display:flex;flex-wrap:wrap;gap:7px}.intent label{position:relative;cursor:pointer}.intent input{position:absolute;width:1px;height:1px;opacity:0}.intent label span{display:block;border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:.81rem}.intent input:checked+span{background:var(--ink);color:var(--paper)}.intent input:focus-visible+span{outline:3px solid var(--accent);outline-offset:3px}.letter-card{padding:24px;margin:12px 0 24px;background:#fcf6eb;border:1px solid #d4bcaa;box-shadow:3px 4px 0 #cebfab;transform:rotate(-.5deg)}.letter-card>span{font:italic 1.8rem Georgia;color:#922243}.letter-card p{white-space:pre-wrap;font:italic 1.2rem/1.5 Georgia;min-height:45px;overflow-wrap:anywhere}.letter-card figcaption{margin-top:15px}.compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.compare-grid article{border:1px solid var(--line);padding:20px;border-radius:var(--round);background:var(--wash)}.compare-grid h2{font-size:1.65rem;line-height:1.1}.compare-grid p{margin:12px 0}.compare-grid strong,.compare-grid a{display:table;margin:8px 0}.detail-art .failed{min-height:220px}
 @media(max-width:740px){html[data-system=kairo] .mobile-nav{transition:transform .2s}html[data-system=kairo] .scroll-away .mobile-nav{transform:translate(-50%,150%)}html[data-system=kairo] .mobile-nav:focus-within{transform:translateX(-50%)}html[data-system=tiffany] body[data-route=item] .mobile-nav{display:none}html[data-system=tiffany] body[data-route=item] .detail [data-act=add]{position:fixed;z-index:8;bottom:max(12px,env(safe-area-inset-bottom));left:16px;right:16px;min-height:48px;justify-content:space-between;box-shadow:0 3px 20px #0002}}
+
+/* Actual catalogue photography stays attached to its source item. */
+.item-row.with-art{grid-template-columns:60px minmax(0,1fr) auto}
+.item-row.with-art .row-mark{display:block;width:54px;height:54px;border:0;outline:0;border-radius:8px;overflow:hidden;background:var(--wash)}
+.row-photo{display:block;width:100%;height:100%;object-fit:cover}
+html[data-system=basil] .first-edit .item-row.with-art{grid-template-columns:minmax(0,1fr) auto}
+html[data-system=basil] .first-edit .item-row.with-art .row-mark{width:100%;height:auto;aspect-ratio:2/1;grid-column:1/-1;border-radius:8px;display:block}
+.sketch{padding:20px;margin:24px 0;border:1px solid var(--line);border-radius:12px}
+.sketch legend{font-size:1.1rem;font-weight:650;padding:0 7px}
+.sketch p{font-size:.86rem;line-height:1.45;margin:0 0 16px}
+.sketch-line{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:3px;min-height:64px;background:var(--wash);border-radius:8px;overflow-x:auto}
+.sketch-line:before{content:'';position:absolute;z-index:-1;width:90%;height:2px;background:var(--accent);opacity:.55}
+.sketch-line>span{background:var(--paper);padding:3px 8px;font-size:.74rem}
+.sketch-line button{background:var(--paper);color:var(--accent);border:1px solid var(--line);border-radius:50%;min-width:22px;min-height:30px;font-size:1rem;cursor:pointer}
+.sketch-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sketch-tools button{min-height:40px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:24px;padding:6px 14px;cursor:pointer}
+.brief-summary{margin:14px 0;display:grid;gap:8px}.brief-summary:empty{display:none}.brief-summary div{border-bottom:1px solid var(--line);padding:7px 0}.brief-summary dt{font-size:.73rem;opacity:.8}.brief-summary dd{margin:3px 0;overflow-wrap:anywhere}
+@media(max-width:660px){.item-row.with-art{grid-template-columns:45px minmax(0,1fr) auto}.item-row.with-art .row-mark{width:42px;height:42px}.sketch{padding:13px}.sketch-tools button{min-height:44px}}
