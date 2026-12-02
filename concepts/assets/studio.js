@@ -58,21 +58,100 @@ function savedBrief(x){
  if(design&&Array.isArray(x.marks)&&x.marks.length)pairs.push([design.line,x.marks.map(n=>design.pieces[n]).join(' / ')]);
  return '<dl class="brief-summary">'+pairs.filter(q=>q[1]).map(([label,v])=>'<div><dt>'+e(label)+'</dt><dd>'+e(v)+'</dd></div>').join('')+'</dl>';
 }
-function itemrow(it,n){return '<a class="item-row'+(it.image?' with-art':'')+'" href="#item/'+n+'"><span class="row-mark" aria-hidden="true">'+(it.image?image(it.image,'','row-photo'):'✧')+'</span><span><strong>'+e(it.name)+'</strong><small>'+e(it.detail)+'</small></span><span class="row-end">'+(it.price?(it.from?'from ':'')+price(it.price,it.currency):'')+' <b aria-hidden="true">↗</b></span></a>'}
-function rowList(){const term=search.trim().toLocaleLowerCase();const rows=d.items.map((it,n)=>({it,n})).filter(({it})=>(group==='All'||category(it)===group)&&(!term||(it.name+' '+it.detail).toLocaleLowerCase().includes(term)));return rows.length?rows.map(({it,n})=>itemrow(it,n)).join(''):'<div class="empty"><h3>No matches</h3><p>Try another search or clear the filters.</p><button class="lite" data-act="clear">Clear filters</button></div>'}
-function filmstrip(){return '<div class="filmstrip">'+d.gallery.slice(0,Math.min(d.gallery.length,4)).map((s,i)=>'<a href="#photo/'+i+'" aria-label="View '+e(d.name)+' studio photograph '+(i+1)+'">'+image(s,d.name+' studio, photograph '+(i+1))+'</a>').join('')+'</div>'}
-function home(){
- const heroImg='<figure class="hero-photo">'+image(d.gallery[0],d.name+' studio photograph','',true)+'<a href="#gallery" class="photo-link">Studio gallery <span>↗</span></a></figure>';
- const copy='<div class="hero-copy"><div class="eyeline"><span class="dot"></span> '+e(d.mode==='menu'?d.context:d.name)+'</div><h1>'+e(d.headline)+'</h1><p>'+e(d.dek)+'</p>'+link('browse',browseCall,'primary')+'</div>';
- const detent=d.system==='Sheet'?'<div class="detents" aria-label="Gallery panel size">'+['peek','half','full'].map(s=>'<button data-act="sheet" data-v="'+s+'" aria-pressed="'+(s===sheet)+'">'+(s==='peek'?'Photo':s==='half'?'Overview':'Details')+'</button>').join('')+'</div>':'';
- const floor=d.mode==='platform'?'<a class="staff-entry" href="#desk">'+e(d.roles[1])+' <span>↗</span></a>':'';
- return '<section class="hero" data-detent="'+sheet+'">'+heroImg+copy+detent+'</section><section class="section first-edit"><div class="section-head"><div class="eyeline"><span class="rule"></span>'+e(d.context)+'</div><h2>'+e(catalog)+'</h2>'+link('browse','View all','text-link','→')+'</div><div class="item-list">'+d.items.slice(0,3).map(itemrow).join('')+'</div></section><section class="section gallery-block"><div class="section-head"><h2>Studio gallery</h2>'+link('gallery','Open gallery','text-link','→')+'</div>'+filmstrip()+'</section>'+floor;
+function rowList(){const term=search.trim().toLocaleLowerCase();const rows=d.items.map((it,n)=>({it,n})).filter(({it})=>(group==='All'||category(it)===group)&&(!term||(it.name+' '+it.detail).toLocaleLowerCase().includes(term)));return rows.length?rows.map(({it,n})=>entry(it,n)).join(''):'<div class="empty"><h3>No matches</h3><p>Try another search or clear the filters.</p><button class="lite" data-act="clear">Clear filters</button></div>'}
+const system = d.system.toLowerCase();
+let spread=0, sheetTab='browse', dockOpen=false, dragOrigin=null;
+const smallLink=(to,txt)=>link(to,txt,'line-link','→');
+const coverIndex=()=>Number(d.cover)||0;
+const logo=(cls='')=>image(d.identity,d.name+' — '+d.identityType,'brand-art '+cls,true);
+const buttons=()=>link('browse',browseCall,'go','→');
+const workLink=()=>d.roles?smallLink('desk',d.roles[1]):smallLink('gallery','Photographs');
+const head=(tag,label)=>'<header class="subhead"><h2>'+e(label)+'</h2>'+smallLink(tag,tag==='browse'?'View all':'Explore')+'</header>';
+const frame=(idx,cls='',caption=false,priority=false)=>'<figure class="frame '+cls+'"><a href="#photo/'+idx+'" aria-label="View '+e(idx===coverIndex()?d.caption:d.name+' photograph '+(idx+1))+'">'+image(d.gallery[idx],idx===coverIndex()?d.caption:d.name+' photograph '+(idx+1),'',priority)+'</a>'+(caption?'<figcaption>'+e(idx===coverIndex()?d.caption:d.name+' · photograph '+(idx+1))+'</figcaption>':'')+'</figure>';
+const second=()=>(coverIndex()+1)%d.gallery.length;
+const groupLinks=(cls='')=>'<div class="group-links '+cls+'">'+groups.map((g,i)=>'<a href="#group/'+i+'">'+e(g)+'</a>').join('')+'</div>';
+const quickList=(n=3)=>d.items.slice(0,n).map((it,i)=>entry(it,i)).join('');
+const feature=(n=0)=>d.items[n];
+function amount(it){return it.price?(it.from?'from ':'')+price(it.price,it.currency):''}
+function entry(it,n){
+ const title=e(it.name), detail=e(it.detail), cost=e(amount(it)), cod=String(n+1).padStart(2,'0');
+ const art=it.image?image(it.image,it.name,'object-image'):'';
+ const className='entry '+(art?'pictured':'typeset');
+ const href='<a class="'+className+'" href="#item/'+n+'">',desc='<small>'+detail+'</small>',amt=cost?'<em>'+cost+'</em>':'';
+ if(system==='editorial')return href+'<i>'+cod+'</i><div><h3>'+title+'</h3>'+desc+'</div><span class="leaders"></span><b>'+ (cost||'↗')+'</b></a>';
+ if(system==='clay')return href+(art?'<div class="object-well">'+art+'</div>':'')+'<div><h3>'+title+'</h3>'+desc+'</div><span class="soft-plus">'+(cost||'↗')+'</span></a>';
+ if(system==='papiyon')return href+art+'<div><i>'+e(category(it))+'</i><h3>'+title+'</h3>'+desc+amt+'</div><b>↗</b></a>';
+ if(system==='basil')return href+art+'<span><h3>'+title+'</h3>'+desc+'</span><b>'+(cost||'↗')+'</b></a>';
+ if(system==='tiffany')return href+art+'<div><i>'+e(category(it))+'</i><h3>'+title+'</h3>'+amt+'</div><span class="entry-arrow">↗</span></a>';
+ if(system==='kairo')return href+art+'<div><h3>'+title+'</h3>'+desc+'</div><b>'+(cost||'→')+'</b></a>';
+ if(system==='dock')return href+art+'<div><i>'+e(category(it))+'</i><h3>'+title+'</h3>'+desc+'</div><b>'+(cost||'↗')+'</b></a>';
+ if(system==='island')return href+art+'<div><h3>'+title+'</h3>'+amt+desc+'</div><b>↗</b></a>';
+ return href+art+'<div><h3>'+title+'</h3>'+desc+'</div><b>'+(cost||'→')+'</b></a>';
 }
-function browse(){return '<section class="section inner">'+back()+'<header class="page-head"><div class="eyeline"><span class="rule"></span>'+e(d.context)+'</div>'+title(catalog)+'<p>'+e(d.dek)+'</p></header><div class="browse-tools"><label class="search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search '+e(catalog)+'" placeholder="Search '+e(catalog.toLowerCase())+'…" id="search" value="'+e(search)+'"></label>'+(groups.length>1?'<div aria-label="Categories" class="filters">'+['All',...groups].map(g=>'<button data-act="filter" data-v="'+e(g)+'" aria-pressed="'+(g===group)+'">'+e(g)+'</button>').join('')+'</div>':'')+'</div><div id="results" class="item-list" aria-live="polite">'+rowList()+'</div>'+link('plan',bag,'secondary','→')+'</section>'}
+function editorial(){
+ return '<article class="edition"><div class="edition-title">'+logo()+'<div><span>'+e(d.name)+'</span><p>'+e(d.context)+'</p></div></div><nav class="sections">'+smallLink('browse',catalog)+smallLink('gallery','Photographs')+smallLink('plan',bag)+'</nav><div class="lead-story"><div class="story-copy"><h1>'+e(d.headline)+'</h1><p>'+e(d.fact)+'</p>'+buttons()+'</div>'+frame(coverIndex(),'editorial-photo',true,true)+'</div><div class="edition-bottom">'+head('browse',catalog)+quickList(4)+'</div></article>';
+}
+function tiffany(){
+ const ids=[coverIndex(),...d.gallery.map((_,i)=>i).filter(i=>i!==coverIndex())],n=ids[spread%ids.length];
+ return '<article class="campaign"><div class="look">'+frame(n,'campaign-photo',false,true)+'<div class="look-copy"><span>'+e(d.name)+'</span><h1>'+e(d.headline)+'</h1>'+buttons()+'</div><div class="pager"><button data-act="spread" data-v="-1" aria-label="Previous look">←</button><span>'+String(spread+1).padStart(2,'0')+' / '+String(ids.length).padStart(2,'0')+'</span><button data-act="spread" data-v="1" aria-label="Next look">→</button></div></div><div class="collection-note"><p>'+e(d.fact)+'</p>'+smallLink('gallery','Open the lookbook')+'</div><section class="fashion-edit">'+head('browse',catalog)+'<div class="entry-grid">'+quickList(4)+'</div></section></article>';
+}
+function clay(){
+ const cards=d.gallery.map((_,i)=>frame((coverIndex()+i)%d.gallery.length,'clay-object',false,i===0)).join('');
+ return '<article class="clay-shelf"><div class="clay-greeting">'+logo()+'<div>'+e(d.name)+'</div></div><section class="clay-feature"><div class="clay-intro"><h1>'+e(d.headline)+'</h1><p>'+e(d.fact)+'</p>'+buttons()+'</div><div class="clay-reel" tabindex="0" aria-label="Scroll through the studio photographs">'+cards+'</div></section><section class="clay-drawer">'+head('browse',catalog)+groupLinks('soft-chips')+'<div class="clay-rows">'+quickList(3)+'</div></section></article>';
+}
+function dock(){
+ const tiles=[[ 'browse',catalog ],['gallery','Gallery'],[d.roles?'desk':'plan',d.roles?d.roles[1]:bag]];
+ return '<article class="dock-board"><div class="dock-poster"><div class="poster-type">'+logo()+'<h1>'+e(d.headline)+'</h1>'+buttons()+'</div>'+frame(coverIndex(),'pinned',false,true)+'</div><div class="dock-tiles">'+tiles.map(([to,txt],i)=>'<a class="tile tile-'+i+'" href="#'+to+'"><span>'+e(txt)+'</span><b>↗</b></a>').join('')+'</div><div class="dock-feature"><div><h2>'+e(feature().name)+'</h2><p>'+e(d.fact)+'</p>'+smallLink('item/0','Explore')+'</div>'+frame(second(),'small-poster')+'</div></article>';
+}
+function islandHome(){
+ return '<article class="object-index"><div class="object-head"><h1>'+e(d.headline)+'</h1><div>'+e(d.name)+'</div></div><div class="object-stage">'+frame(coverIndex(),'object-plate',false,true)+'<div class="object-label"><p>'+e(d.caption)+'</p>'+buttons()+'</div></div><section class="index-collection">'+head('browse',catalog)+'<div class="entry-grid">'+quickList(4)+'</div><p class="maker-note">'+e(d.fact)+'</p></section></article>';
+}
+function papiyon(){
+ const select=groups.length>1?groups.map((g,i)=>['group/'+i,g]):d.items.slice(0,4).map((it,i)=>['item/'+i,it.name]);
+ return '<article class="beauty-shop"><div class="beauty-intro"><div class="beauty-letter">'+logo()+'<h1>'+e(d.headline)+'</h1>'+buttons()+'</div>'+frame(coverIndex(),'beauty-campaign',false,true)+'</div><nav class="beauty-highlights" aria-label="Shop the edit">'+select.slice(0,6).map(([to,t],i)=>'<a href="#'+to+'"><span>'+image(d.gallery[(coverIndex()+i)%d.gallery.length],d.name+' collection detail')+'</span>'+e(t)+'</a>').join('')+'</nav><section class="vitrine">'+head('browse',catalog)+'<div class="entry-grid">'+quickList(4)+'</div></section><div class="beauty-note">'+frame(second())+'<div><h2>'+e(d.name)+'</h2><p>'+e(d.fact)+'</p>'+smallLink('plan',bag)+'</div></div></article>';
+}
+function kairo(){
+ return '<article class="cafe"><div class="cafe-film">'+frame(coverIndex(),'film-image',false,true)+'<div class="cafe-lockup">'+logo()+'<h1>'+e(d.headline)+'</h1><p>'+e(d.fact)+'</p>'+buttons()+'</div></div><nav class="cafe-categories" aria-label="Menu categories">'+groupLinks()+'</nav><section class="cafe-menu">'+head('browse',catalog)+'<div class="entry-grid">'+quickList(4)+'</div></section></article>';
+}
+function basil(){
+ return '<article class="basil-counter"><div class="counter-hero"><div class="counter-board">'+logo()+'<h1>'+e(d.headline)+'</h1><p>'+e(d.fact)+'</p>'+buttons()+'</div><div class="counter-photos">'+frame(coverIndex(),'basil-lead',false,true)+frame(second(),'basil-inset')+'</div></div><div class="basil-ribbon">'+groupLinks()+'</div><section class="basil-specials">'+head('browse',catalog)+'<div class="entry-grid">'+quickList(4)+'</div></section></article>';
+}
+function sheetHome(){
+ const stops=['peek','half','full']; const tabs=[['browse',catalog],['gallery','Gallery'],['plan',bag]];
+ const inside=sheetTab==='gallery'?'<div class="sheet-photos">'+d.gallery.map((_,i)=>frame(i)).join('')+'</div>':sheetTab==='plan'?'<p>'+e(d.brief?.[0]||bag)+'</p>'+smallLink('plan',bag):'<div class="sheet-entries">'+quickList(d.items.length)+'</div>';
+ return '<article class="scene" data-stop="'+sheet+'">'+frame(coverIndex(),'scene-image',false,true)+'<div class="scene-id">'+logo()+'<span>'+e(d.name)+'</span></div><section class="glass-drawer"><button class="grab" data-act="sheet" data-v="'+stops[(stops.indexOf(sheet)+1)%3]+'" aria-label="Change panel height"><span></span></button><div class="drawer-head"><h1>'+e(d.headline)+'</h1><div class="detent-controls">'+stops.map((s,i)=>'<button data-act="sheet" data-v="'+s+'" aria-label="'+['Show photograph','Half-height panel','Full-height panel'][i]+'" aria-pressed="'+(s===sheet)+'">'+['▁','▃','▆'][i]+'</button>').join('')+'</div></div><div class="sheet-body"><p>'+e(d.fact)+'</p><div class="glass-actions">'+buttons()+workLink()+'</div><div class="segmented">'+tabs.map(([v,t])=>'<button data-act="sheet-tab" data-v="'+v+'" aria-pressed="'+(sheetTab===v)+'">'+e(t)+'</button>').join('')+'</div>'+inside+'</div></section></article>';
+}
+const homes={editorial,tiffany,clay,dock,island:islandHome,papiyon,kairo,basil,sheet:sheetHome};
+function home(){return homes[system]()+((d.roles&&system!=='sheet'&&system!=='dock')?'<div class="role-foot">'+smallLink('desk',d.roles[1])+'</div>':'')}
+function browse(){
+ const tools='<div class="browse-tools"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" value="'+e(search)+'" aria-label="Search '+e(catalog)+'" placeholder="Search '+e(catalog.toLowerCase())+'"></label>'+(groups.length>1?'<div class="filters">'+['All',...groups].map(g=>'<button data-act="filter" data-v="'+e(g)+'" aria-pressed="'+(group===g)+'">'+e(g)+'</button>').join('')+'</div>':'')+'</div>';
+ const names={editorial:'contents',tiffany:'runway',clay:'cabinet',dock:'market-grid',island:'object-catalogue',papiyon:'beauty-counter',kairo:'menu-board',basil:'kitchen-board',sheet:'drawer-list'};
+ return '<section class="collection-view '+names[system]+'">'+back()+'<header class="catalog-title">'+(system==='basil'||system==='clay'?logo():'')+'<h1>'+e(catalog)+'</h1><p>'+e(d.name)+'</p></header>'+tools+'<div id="results" class="entries" aria-live="polite">'+rowList()+'</div>'+smallLink('plan',bag)+'</section>';
+}
+const navigation=[['home','Home','⌂'],['browse',catalog,'≡'],['plan',bag,'◯'],['gallery','Gallery','▧']];
+function navLinks(route,items=navigation){return items.map(([to,label,sym])=>'<a href="#'+to+'" '+(route===to?'aria-current="page"':'')+'><i aria-hidden="true">'+sym+'</i><span>'+e(label)+'</span>'+(to==='plan'&&count()?'<b data-count>'+count()+'</b>':'')+'</a>').join('')}
+function chrome(route){
+ const wrap=(cls,items=navigation)=>'<nav class="family-nav '+cls+'" aria-label="Quick navigation">'+navLinks(route,items)+'</nav>';
+ if(system==='sheet'){mobile.innerHTML=route==='home'?'':wrap('sheet-mini');return}
+ if(system==='editorial'){mobile.innerHTML=count()?'<div class="edition-tally">'+link('plan',bag+' · '+count(),'','→')+'</div>':'';return}
+ if(system==='island'){mobile.innerHTML='<div class="object-island"><button data-act="island" aria-expanded="'+openIsland+'"><span>'+e(d.name)+'</span><b>'+(openIsland?'×':count()?'● '+count():'＋')+'</b></button>'+(openIsland?wrap('island-grid'):'')+'</div>';return}
+ if(system==='dock'){mobile.innerHTML=(dockOpen?'<div class="dock-pop">'+smallLink('gallery','Gallery')+smallLink('plan',bag)+smallLink('credits','Preview notes')+'</div>':'')+'<nav class="family-nav navy-dock" aria-label="Quick navigation">'+navLinks(route,[navigation[0],navigation[1]])+'<a class="dock-bag" href="#plan" aria-label="'+e(bag)+'">'+(count()||'＋')+'</a>'+navLinks(route,[navigation[3]])+'<button data-act="dock-more" aria-expanded="'+dockOpen+'">•••</button></nav>';return}
+ if(system==='tiffany'&&route==='item'){mobile.innerHTML='<div class="fashion-buy"><button data-act="add" data-id="'+Number(location.hash.split('/')[1])+'">'+e(addCall)+' <span>＋</span></button></div>';return}
+ const navStyle={tiffany:'fashion-tabs',clay:'embossed-tray',kairo:'cafe-dock',papiyon:'beauty-tabs',basil:'counter-tabs'};
+ const extra=system==='tiffany'||system==='papiyon'?[...navigation,['credits','About','ⓘ']]:navigation;
+ mobile.innerHTML=wrap(navStyle[system],extra);
+}
+function gestures(){
+ document.addEventListener('pointerdown',ev=>{if(ev.target.closest('.grab'))dragOrigin=ev.clientY});
+ document.addEventListener('pointerup',ev=>{if(dragOrigin===null)return;const delta=ev.clientY-dragOrigin;dragOrigin=null;if(Math.abs(delta)>25){sheet=delta<0?'full':'peek';render(false)}});
+ document.addEventListener('contextmenu',ev=>{if(system==='dock'&&ev.target.closest('.navy-dock')){ev.preventDefault();dockOpen=true;chrome(document.body.dataset.route)}});
+}
+gestures();
+
 function item(n){const it=d.items[n];if(!it)return missing();const selected=state.rows.find(x=>x.id===n);
  return '<section class="section inner detail">'+back('browse',catalog)+'<div class="detail-grid"><div><div class="eyeline"><span class="rule"></span>'+e(category(it))+'</div>'+title(it.name)+'<p class="lede">'+e(it.detail)+'</p>'+(it.price?'<p class="price">'+(it.from?'From ':'')+price(it.price,it.currency)+'</p>':'')+'<button class="primary" data-act="add" data-id="'+n+'">'+e(selected&&d.mode!=='menu'?'View in '+bag.toLowerCase():addCall)+' <span aria-hidden="true">＋</span></button>'+link('plan',bag,'text-link','→')+'<p class="muted">'+e(d.context)+'</p>'+(it.source?'<a class="source" href="'+url(it.source)+'" target="_blank" rel="noopener noreferrer">View published product details ↗</a>':'')+'</div><figure class="detail-art">'+image(it.image||d.gallery[(n+1)%d.gallery.length],it.image?it.name:d.name+' · studio gallery','',true)+'<figcaption>'+e(it.image?it.name:'Studio gallery · '+d.name)+'</figcaption></figure></div></section>'}
-function gallery(){return '<section class="section inner">'+back()+'<header class="page-head"><div class="eyeline"><span class="rule"></span>'+e(d.name)+'</div>'+title('Studio gallery')+'</header><div class="photo-grid">'+d.gallery.map((src,i)=>'<a href="#photo/'+i+'">'+image(src,d.name+' studio photograph '+(i+1))+'<span>View photograph '+(i+1)+' ↗</span></a>').join('')+'</div></section>'}
-function photo(n){if(!d.gallery[n])return missing();return '<section class="section inner">'+back('gallery','Studio gallery')+'<figure class="viewer">'+image(d.gallery[n],d.name+' studio photograph '+(n+1),'',true)+'<figcaption>'+e(d.name)+' <span>'+(n+1)+' / '+d.gallery.length+'</span></figcaption></figure><div class="viewer-nav">'+link('photo/'+((n+d.gallery.length-1)%d.gallery.length),'Previous','secondary','←')+link('photo/'+((n+1)%d.gallery.length),'Next','secondary','→')+'</div></section>'}
+function gallery(){return '<section class="section inner">'+back()+'<header class="page-head"><div class="eyeline"><span class="rule"></span>'+e(d.name)+'</div>'+title('Studio gallery')+'</header><div class="photo-grid">'+d.gallery.map((src,i)=>'<a href="#photo/'+i+'">'+image(src,d.galleryCaptions?.[i]||d.name+' studio photograph '+(i+1))+'<span>'+e(d.galleryCaptions?.[i]||('View photograph '+(i+1)))+' ↗</span></a>').join('')+'</div></section>'}
+function photo(n){if(!d.gallery[n])return missing();return '<section class="section inner">'+back('gallery','Studio gallery')+'<figure class="viewer">'+image(d.gallery[n],d.galleryCaptions?.[n]||d.name+' studio photograph '+(n+1),'',true)+'<figcaption>'+e(d.galleryCaptions?.[n]||d.name)+' <span>'+(n+1)+' / '+d.gallery.length+'</span></figcaption></figure><div class="viewer-nav">'+link('photo/'+((n+d.gallery.length-1)%d.gallery.length),'Previous','secondary','←')+link('photo/'+((n+1)%d.gallery.length),'Next','secondary','→')+'</div></section>'}
 function chooseIntent(){if(!d.choices)return '';return '<fieldset class="intent"><legend>'+e(d.prompt)+'</legend><div>'+d.choices.map(x=>'<label><input type="radio" name="intent" data-field="intent" value="'+e(x)+'" '+(state.intent===x?'checked':'')+'><span>'+e(x)+'</span></label>').join('')+'</div></fieldset>'}
 function letter(){return d.slug==='3sh3sh'?'<figure class="letter-card"><span>عش عش</span><p id="letter-proof">'+e(state.notes||'Your letter will appear here.')+'</p><figcaption>Heart Lettering Kit · letter draft</figcaption></figure>':''}
 function compare(){if(d.mode==='menu'||d.mode==='platform')return missing();const picked=state.rows.slice(0,4);return '<section class="section inner">'+back('plan',bag)+'<div class="page-head">'+title('Compare selections')+'<p>See the first four selections together.</p></div><div class="compare-grid">'+picked.map(r=>{const it=d.items[r.id];return '<article><div class="eyeline">'+e(category(it))+'</div><h2>'+e(it.name)+'</h2><p>'+e(it.detail)+'</p>'+(it.price?'<strong>'+(it.from?'From ':'')+price(it.price,it.currency)+'</strong>':'')+link('item/'+r.id,'Open detail','text-link')+'</article>'}).join('')+'</div></section>'}
@@ -92,14 +171,10 @@ function plan(){
 }
 function saved(ref){let x=state.saved.find(y=>y.ref===ref);if(!x)return missing();return '<section class="section inner narrow">'+back('plan',bag)+'<div class="receipt"><div class="stamp" aria-hidden="true">✓</div><div class="eyeline">'+e(x.status)+'</div>'+title(x.label)+'<p>'+e(d.mode==='platform'?'Both roles see this same demo request on this device.':'Your selection is stored in this browser on this device.')+'</p><dl class="receipt-list">'+x.rows.map(r=>'<div><dt>'+e(d.items[r.id].name)+'</dt><dd>'+(d.mode==='menu'?'× '+r.qty:'✓')+'</dd></div>').join('')+'</dl>'+savedBrief(x)+[x.intent,x.day,x.occasion,x.purpose,x.notes].filter(Boolean).map(n=>'<p class="saved-note">'+e(n)+'</p>').join('')+(d.mode==='platform'?link('desk','Open '+d.roles[1].toLowerCase(),'primary'):'')+'</div>'+link('browse','Back to '+catalog.toLowerCase(),'secondary','→')+'</section>'}
 function desk(){if(d.mode!=='platform')return missing();return '<section class="section inner narrow">'+back('plan',d.roles[0]+' view')+'<header class="page-head"><div class="eyeline">Local demonstration</div>'+title(d.roles[1])+'<p>Review the requests created on this device. A status change is visible in the '+e(d.roles[0].toLowerCase())+' view.</p></header>'+(state.saved.length?state.saved.map(x=>'<article class="request"><div class="eyeline">'+e(x.status)+'</div><h2>'+e(x.label)+'</h2><p>'+e(x.rows.map(r=>d.items[r.id].name).join(' · '))+'</p>'+link('saved/'+x.ref,'View request','text-link')+(x.status==='Awaiting review'?'<button class="secondary" data-act="review" data-v="'+x.ref+'">Mark reviewed</button>':'')+'</article>').join(''):'<div class="empty"><h2>No requests yet.</h2><p>Start as '+e(d.roles[0].toLowerCase())+' and create a sample request.</p>'+link('browse','Start a request','primary')+'</div>')+'</section>'}
-function credits(){return '<section class="section inner narrow">'+back()+'<div class="page-head">'+title('Preview notes')+'<p>This independent Alpha Agency concept uses a selection of publicly documented work. All selections, dates and requests remain on this device.</p></div><h2>Sources and photographs</h2><p>'+e(d.credit)+'</p><a class="source" href="'+url(d.source)+'" target="_blank" rel="noopener noreferrer">Dubai Design Week · '+e(d.year)+' ↗</a>'+d.sources.filter((x,i,a)=>a.indexOf(x)===i).map(x=>'<a class="source" href="'+url(x)+'" target="_blank" rel="noopener noreferrer">'+e(new URL(x).hostname)+' ↗</a>').join('')+'<h2>Add to Home Screen</h2><p>On iPhone, open this preview in Safari, choose Share, then Add to Home Screen. The shortcut opens this brand’s own preview.</p></section>'}
+function credits(){return '<section class="section inner narrow">'+back()+'<div class="page-head">'+title('Preview notes')+'<p>This independent Alpha Agency concept uses a selection of publicly documented work. All selections, dates and requests remain on this device.</p></div><h2>Sources and photographs</h2><p>'+e(d.name)+' · '+e(d.identityType)+'. <a class="source" href="'+url(d.identitySource)+'" target="_blank" rel="noopener noreferrer">Identity source ↗</a></p><p>'+e(d.credit)+'</p><a class="source" href="'+url(d.source)+'" target="_blank" rel="noopener noreferrer">Dubai Design Week · '+e(d.year)+' ↗</a>'+d.sources.filter((x,i,a)=>a.indexOf(x)===i).map(x=>'<a class="source" href="'+url(x)+'" target="_blank" rel="noopener noreferrer">'+e(new URL(x).hostname)+' ↗</a>').join('')+'<h2>Add to Home Screen</h2><p>On iPhone, open this preview in Safari, choose Share, then Add to Home Screen. The shortcut opens this brand’s own preview.</p></section>'}
 function missing(){return '<section class="section inner">'+title('Page unavailable')+link('home','Return to '+d.name,'primary')+'</section>'}
-function chrome(route){
- const navs=[['home','Home'],['browse',catalog],['plan',bag],['gallery','Gallery']];const navhtml=navs.map(([dest,txt])=>'<a href="#'+dest+'" '+(route===dest?'aria-current="page"':'')+'>'+e(txt)+(dest==='plan'?' <span data-count>'+count()+'</span>':'')+'</a>').join('');
- mobile.innerHTML=d.system==='Island'?'<div class="island '+(openIsland?'expanded':'')+'"><button data-act="island" aria-expanded="'+openIsland+'">'+e(d.name)+' <b>'+(openIsland?'−':'+')+'</b></button>'+(openIsland?'<nav aria-label="Quick navigation">'+navhtml+'</nav>':'')+'</div>':'<nav class="mobile-nav" aria-label="Quick navigation">'+navhtml+'</nav>';
-}
 function render(scroll=true){
- const hash=location.hash.slice(1)||'home';const [route,v]=hash.split('/');const n=/^\d+$/.test(v||'')?Number(v):-1;
+ const hash=location.hash.slice(1)||'home';let [route,v]=hash.split('/');if(route==='group'){group=groups[Number(v)]||'All';search='';route='browse'}const n=/^\d+$/.test(v||'')?Number(v):-1;
  main.innerHTML=({home,browse,plan,gallery,credits,desk,compare,item:()=>item(n),photo:()=>photo(n),saved:()=>saved(v)})[route]?.()||missing();
  document.body.dataset.route=route;chrome(route);write();document.title=(main.querySelector('h1')?.textContent||d.name)+' · '+d.name;
  if(scroll){window.scrollTo(0,0);if(seenRoute&&seenRoute!==hash)main.focus({preventScroll:true})}seenRoute=hash;
@@ -108,9 +183,12 @@ function moveTo(to){if(location.hash==='#'+to)render(false);else location.hash=t
 document.addEventListener('click',ev=>{
  if(ev.target.closest('.skip')){ev.preventDefault();main.focus();return}
  const b=ev.target.closest('[data-act]');if(!b)return;const action=b.dataset.act,id=Number(b.dataset.id),v=b.dataset.v;
+ if(action==='spread'){spread=(spread+Number(v)+d.gallery.length)%d.gallery.length;render(false);return}
+ if(action==='dock-more'){dockOpen=!dockOpen;chrome(document.body.dataset.route);return}
+ if(action==='sheet-tab'){sheetTab=v;sheet='full';render(false);return}
  if(action==='island'){openIsland=!openIsland;chrome(location.hash.slice(1).split('/')[0]||'home');return}
  if(action==='sheet'){sheet=v;render(false);return}
- if(action==='filter'||action==='clear'){group=action==='clear'?'All':v;if(action==='clear')search='';render(false);return}
+ if(action==='filter'||action==='clear'){group=action==='clear'?'All':v;if(action==='clear')search='';if(location.hash.startsWith('#group/')){moveTo('browse')}else render(false);return}
  if(design&&(action==='append-mark'||action==='drop-mark')){
   if(!Array.isArray(state.marks))state.marks=[];
   if(action==='append-mark'&&design.pieces[id]&&state.marks.length<10)state.marks.push(id);
@@ -127,7 +205,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='search'){search=t.value;document.getElementById('results').innerHTML=rowList()}if(t.dataset.field==='notes'&&d.slug==='3sh3sh'){const proof=document.getElementById('letter-proof');if(proof)proof.textContent=t.value||'Your letter will appear here.'}if(t.dataset.field){state[t.dataset.field]=t.value;write()}});
 document.addEventListener('change',ev=>{if(ev.target.dataset.field){state[ev.target.dataset.field]=ev.target.value;write()}});
 document.addEventListener('error',ev=>{if(ev.target.tagName==='IMG'){ev.target.classList.add('failed');ev.target.parentElement.classList.add('no-photo')}},true);
-window.addEventListener('hashchange',()=>{openIsland=false;render()});render(false);if(d.system==='Kairo'){
+window.addEventListener('hashchange',()=>{openIsland=false;dockOpen=false;render()});render(false);if(d.system==='Kairo'){
  let previous=0;window.addEventListener('scroll',()=>{const y=window.scrollY||0;document.body.classList.toggle('scroll-away',y>180&&y>previous+4);previous=y},{passive:true});
 }
 if(!disk)notice('Browser storage is unavailable. Changes will last for this visit.');
