@@ -1,0 +1,10 @@
+{
+  "id": "./", "name": "گالری طلای رینا", "short_name": "گالری رینا", "description": "مجموعه قطعات طلا و مشاوره گالری رینا",
+  "lang": "fa", "dir": "rtl", "start_url": "./#/", "scope": "./", "display": "standalone", "background_color": "#fbfaf7", "theme_color": "#fbfaf7",
+  "icons": [
+    {"src":"./assets/app-icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./assets/app-icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./assets/app-icons/maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ],
+  "shortcuts": [{"name":"مجموعه طلا","url":"./#/products"},{"name":"رزرو مشاوره","url":"./#/consultation"}]
+}
