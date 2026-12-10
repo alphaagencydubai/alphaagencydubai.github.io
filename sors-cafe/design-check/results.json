@@ -72,7 +72,9 @@
       "category_links": 18,
       "featured_items": 16,
       "images_loaded": 39,
-      "page_width": 1440
+      "page_width": 1440,
+      "search_result": "cozy · 480.000 تومان",
+      "search_product": "cozy"
     },
     "mean_channel_difference_out_of_255": 0.04
   },
@@ -149,7 +151,9 @@
       "category_links": 18,
       "featured_items": 14,
       "images_loaded": 40,
-      "page_width": 390
+      "page_width": 390,
+      "search_result": "cozy · 480.000 تومان",
+      "error": "Locator.click: Timeout 5000ms exceeded."
     },
     "mean_channel_difference_out_of_255": 0.16
   }
