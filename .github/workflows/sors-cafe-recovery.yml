@@ -1,0 +1,29 @@
+name: Recover Sors Café public pages
+on:
+  push:
+    branches: [recovery/sors-cafe]
+    paths:
+      - .github/workflows/sors-cafe-recovery.yml
+      - sors-cafe/recover.py
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: recovery/sors-cafe
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'beautifulsoup4==4.13.4' 'requests==2.32.4'
+      - run: python sors-cafe/recover.py
+      - name: Save and verify the recovered public files
+        shell: bash
+        run: |
+          git add -- sors-cafe/site sors-cafe/capture.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Save the original Sors Café frontend and recovery inventory'
+          git push origin HEAD:refs/heads/recovery/sors-cafe
