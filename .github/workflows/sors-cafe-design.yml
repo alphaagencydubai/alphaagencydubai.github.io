@@ -1,0 +1,34 @@
+name: Verify Sors Café design
+on:
+  push:
+    branches: [recovery/sors-cafe]
+    paths: ['sors-cafe/verify_design.py', '.github/workflows/sors-cafe-design.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: recovery/sors-cafe
+      - run: python -m pip install 'playwright==1.52.0' 'Pillow==11.3.0' 'beautifulsoup4==4.13.4'
+      - run: python sors-cafe/prepare_catalog.py
+      - run: python -m playwright install chromium --with-deps
+      - run: python sors-cafe/verify_design.py
+      - name: Save screenshots and verification
+        run: |
+          git add -- sors-cafe/design-check sors-cafe/site/index.html sors-cafe/site/catalog.json sors-cafe/site/catalog-search.js
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Save Sors Café desktop and mobile design verification'
+          git push origin HEAD:refs/heads/recovery/sors-cafe
+          tree=$(git rev-parse HEAD:sors-cafe/site)
+          export_branch=refs/heads/sors-cafe-website
+          if git ls-remote --exit-code origin "$export_branch" > /dev/null; then
+            git fetch --depth=1 origin "$export_branch"
+            parents=(-p FETCH_HEAD)
+          else
+            parents=()
+          fi
+          export_commit=$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$tree" "${parents[@]}" -m 'Export the recovered Sors Café website for download')
+          git push origin "$export_commit:$export_branch"

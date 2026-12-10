@@ -1,7 +1,15 @@
 # Sors Café · کافه سورس تبریز
 
-Recovery of the public website designed by Alpha Agency. Original website: https://sorscafee.ir/.
+[Download the standalone website for Mac](https://github.com/alphaagencydubai/alphaagencydubai.github.io/archive/refs/heads/sors-cafe-website.zip). Extract the ZIP and open **Open-Sors-Cafe.command**. The launcher serves the files on your own Mac using Python 3. You can also run `python3 -m http.server --bind 127.0.0.1` from the extracted directory.
 
-The original Persian RTL homepage combines a split navigation, centered café logo, “Have a Good Time / With Sors” hero, search, 18 menu category links, featured product carousel, address, map, and agency credit. Its four IRANSans webfonts, category illustrations, product photography, and CSS are preserved in `original-homepage-assets.zip`. `manifest.json` inside the ZIP identifies the original source and SHA-256 checksum of every file.
+[Original site](https://sorscafee.ir/) · [Design reference](DESIGN.md) · [Verification and screenshots](design-check/) · [Website files](site/)
 
-The footer gives the address as تبریز/ ولیعصر/ فروغی/ خیابان قطران/ جنب کوچه‌ی گلشهر. Some original navigation links use the older `sorscafe.ir` spelling. No WordPress database or hosting credentials are included.
+## What was recovered
+
+The December 10, 2026 capture saved 158 public pages and 1,663 files from the original site, including 134 product detail pages, 18 category pages, the homepage, café menu, About page, events index and two event pages. The original host returned 404 for the blog and location links. The footer still contains the address and map coordinates. [Capture inventory](capture.json)
+
+The `site/` folder contains the editable HTML, stylesheets, scripts, fonts and product photography. [Catalog](site/catalog.json) records the products and prices read from the recovered pages. The homepage search uses this local catalog. The original WordPress administration, database, and ordering backend require a hosting backup.
+
+## Original design files
+
+[Original homepage assets](original-homepage-assets.zip) preserves the 83 browser-captured assets, with source URLs and SHA-256 checksums. [Initial menu record](cafe-and-menu.json) records the first 22 observed menu entries. The standalone branch contains just the website for a clean download.
