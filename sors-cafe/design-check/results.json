@@ -1,0 +1,156 @@
+{
+  "desktop": {
+    "original": {
+      "status": 200,
+      "title": "کافه سورس تبریز",
+      "headings": [
+        {
+          "text": "Have a Good Time",
+          "x": 851,
+          "y": 311,
+          "height": 32,
+          "font": "\"Trebuchet MS\", sans-serif",
+          "size": "32px",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "text": "With Sors",
+          "x": 934,
+          "y": 363,
+          "height": 24,
+          "font": "\"Trebuchet MS\", sans-serif",
+          "size": "24px",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "text": "همه (79)",
+          "x": 1244,
+          "y": 654,
+          "height": 16,
+          "font": "IRANSansWeb_Bold, sans-serif",
+          "size": "13px",
+          "color": "rgb(156, 163, 175)"
+        }
+      ],
+      "category_links": 18,
+      "featured_items": 16,
+      "images_loaded": 39,
+      "page_width": 1440
+    },
+    "archive": {
+      "status": 200,
+      "title": "کافه سورس تبریز",
+      "headings": [
+        {
+          "text": "Have a Good Time",
+          "x": 851,
+          "y": 311,
+          "height": 32,
+          "font": "\"Trebuchet MS\", sans-serif",
+          "size": "32px",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "text": "With Sors",
+          "x": 934,
+          "y": 363,
+          "height": 24,
+          "font": "\"Trebuchet MS\", sans-serif",
+          "size": "24px",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "text": "همه (79)",
+          "x": 1244,
+          "y": 654,
+          "height": 16,
+          "font": "IRANSansWeb_Bold, sans-serif",
+          "size": "13px",
+          "color": "rgb(156, 163, 175)"
+        }
+      ],
+      "category_links": 18,
+      "featured_items": 16,
+      "images_loaded": 39,
+      "page_width": 1440
+    },
+    "mean_channel_difference_out_of_255": 0.04
+  },
+  "mobile": {
+    "original": {
+      "status": 200,
+      "title": "کافه سورس تبریز",
+      "headings": [
+        {
+          "text": "Have a Good Time",
+          "x": 64,
+          "y": 142,
+          "height": 30,
+          "font": "\"Trebuchet MS\", sans-serif",
+          "size": "30px",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "text": "With Sors",
+          "x": 125,
+          "y": 192,
+          "height": 30,
+          "font": "\"Trebuchet MS\", sans-serif",
+          "size": "30px",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "text": "همه (79)",
+          "x": 334,
+          "y": 432,
+          "height": 16,
+          "font": "IRANSansWeb_Bold, sans-serif",
+          "size": "13px",
+          "color": "rgb(156, 163, 175)"
+        }
+      ],
+      "category_links": 18,
+      "featured_items": 14,
+      "images_loaded": 40,
+      "page_width": 390
+    },
+    "archive": {
+      "status": 200,
+      "title": "کافه سورس تبریز",
+      "headings": [
+        {
+          "text": "Have a Good Time",
+          "x": 64,
+          "y": 142,
+          "height": 30,
+          "font": "\"Trebuchet MS\", sans-serif",
+          "size": "30px",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "text": "With Sors",
+          "x": 125,
+          "y": 192,
+          "height": 30,
+          "font": "\"Trebuchet MS\", sans-serif",
+          "size": "30px",
+          "color": "rgb(255, 255, 255)"
+        },
+        {
+          "text": "همه (79)",
+          "x": 334,
+          "y": 432,
+          "height": 16,
+          "font": "IRANSansWeb_Bold, sans-serif",
+          "size": "13px",
+          "color": "rgb(156, 163, 175)"
+        }
+      ],
+      "category_links": 18,
+      "featured_items": 14,
+      "images_loaded": 40,
+      "page_width": 390
+    },
+    "mean_channel_difference_out_of_255": 0.16
+  }
+}
