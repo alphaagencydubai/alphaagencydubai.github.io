@@ -1,0 +1,149 @@
+{
+  "source": "https://sorscafee.ir/",
+  "date": "2026-12-10",
+  "scope": "Observed items from the homepage carousel and first all-items category page",
+  "currency": "تومان",
+  "address": "تبریز/ ولیعصر/ فروغی/ خیابان قطران/ جنب کوچه‌ی گلشهر",
+  "coordinates": [
+    38.06265349283856,
+    46.35507078079746
+  ],
+  "categories": [
+    "همه",
+    "نوشیدنی سرد",
+    "ماکتل",
+    "کافی گرم",
+    "قهوه سرد",
+    "فراپه",
+    "غذا های اصلی",
+    "صبحانه",
+    "شیک",
+    "ساندویچ و برگر",
+    "سالاد",
+    "دمنوش",
+    "چاکلت",
+    "تی",
+    "پیش غذا",
+    "پیتزا",
+    "اسموتی",
+    "آبمیوه"
+  ],
+  "items": [
+    {
+      "name": "cozy",
+      "price_toman": 480000,
+      "url": "https://sorscafee.ir/product/cozy/"
+    },
+    {
+      "name": "Mist",
+      "price_toman": 470000,
+      "url": "https://sorscafee.ir/product/mist/"
+    },
+    {
+      "name": "V60",
+      "price_toman": 445000,
+      "url": "https://sorscafee.ir/product/v60/"
+    },
+    {
+      "name": "willo",
+      "price_toman": 490000,
+      "url": "https://sorscafee.ir/product/willo/"
+    },
+    {
+      "name": "آفتاب",
+      "price_toman": 310000,
+      "url": "https://sorscafee.ir/product/آفتاب/"
+    },
+    {
+      "name": "آووکادو حمص",
+      "price_toman": 449000,
+      "description": "دیپ نخود و ارده, آووکادو مزه دار شده",
+      "url": "https://sorscafee.ir/product/آووکادو-حمص/"
+    },
+    {
+      "name": "آیس اسپرولینا",
+      "price_toman": 520000,
+      "url": "https://sorscafee.ir/product/آیس-اسپرولینا/"
+    },
+    {
+      "name": "آیس توت فرنگی",
+      "price_toman": 440000,
+      "url": "https://sorscafee.ir/product/آیس-توت-فرنگی/"
+    },
+    {
+      "name": "آیس تی",
+      "price_toman": 400000,
+      "url": "https://sorscafee.ir/product/آیس-تی/"
+    },
+    {
+      "name": "آیس لاته",
+      "price_toman": 310000,
+      "url": "https://sorscafee.ir/product/آیس-لاته/"
+    },
+    {
+      "name": "آیس لاته",
+      "price_toman": 420000,
+      "url": "https://sorscafee.ir/product/آیس-لاته-2/"
+    },
+    {
+      "name": "آیس لاته طعم دار",
+      "price_toman": 480000,
+      "url": "https://sorscafee.ir/product/آیس-لاته-طعم-دار/"
+    },
+    {
+      "name": "آیس ماچا توتفرنگی",
+      "price_toman": 500000,
+      "url": "https://sorscafee.ir/product/آیس-ماچا-توتفرنگی/"
+    },
+    {
+      "name": "استیک گوشت با سس دمی گلس",
+      "price_toman": 1740000,
+      "description": "فیله گوساله, سس دمی گلس, دوکسل قارچ, پوره سیب زمینی",
+      "url": "https://sorscafee.ir/product/استیک-گوشت-با-سس-دمی-گلس/"
+    },
+    {
+      "name": "ایبیزا",
+      "price_toman": 420000,
+      "url": "https://sorscafee.ir/product/ایبیزا/"
+    },
+    {
+      "name": "ایروپرس",
+      "price_toman": 445000,
+      "url": "https://sorscafee.ir/product/ایروپرس/"
+    },
+    {
+      "name": "آبدوغ خیار",
+      "price_toman": 400000,
+      "url": "https://sorscafee.ir/product/آبدوغ-خیار/"
+    },
+    {
+      "name": "سالاد کاپرزه",
+      "price_toman": 380000,
+      "url": "https://sorscafee.ir/product/سالاد-کاپرزه/"
+    },
+    {
+      "name": "املت بیکن",
+      "price_toman": 498000,
+      "description": "بیکن، تخم مرغ، قارچ، پنیر موزارلا",
+      "url": "https://sorscafee.ir/product/املت-بیکن/"
+    },
+    {
+      "name": "املت گوجه",
+      "price_toman": 498000,
+      "description": "سس گوجه، تخم مرغ، پنیر ورقه ای چدار",
+      "url": "https://sorscafee.ir/product/املت-گوجه/"
+    },
+    {
+      "name": "سورس بول",
+      "price_toman": 710000,
+      "description": "برنج، کینوا، تخم مرغ آب پز، آووکادو، ذرت، گوجه چری، زیتون، میکس سالاد",
+      "url": "https://sorscafee.ir/product/سورس-بول/"
+    },
+    {
+      "name": "حمص بندیکت",
+      "price_toman": 580000,
+      "description": "نان خمیر ترش، حمص لبو، پوچد اگ، سس هالندیز، آووکادو",
+      "url": "https://sorscafee.ir/product/حمص-بندیکت/"
+    }
+  ]
+}
