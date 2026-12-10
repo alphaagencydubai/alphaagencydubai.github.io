@@ -51,9 +51,19 @@
       row.style.padding = "9px 14px";
       row.textContent = "محصولی پیدا نشد";
     }
-    widget.style.overflow = "visible";
+    // Keep the search options outside Elementor's rounded, clipped mobile hero.
+    document.body.appendChild(output);
+    output.className = "sors-catalog-results";
     output.replaceChildren(list);
-    output.style.cssText = "display:block;position:absolute;inset-inline:0;top:100%;z-index:90";
+    const field = input.getBoundingClientRect();
+    const availableBelow = window.innerHeight - field.bottom - 8;
+    const showAbove = availableBelow < 120 && field.top > availableBelow;
+    list.style.maxHeight = Math.min(300,Math.max(80,showAbove ? field.top-8 : availableBelow)) + "px";
+    output.style.cssText = "display:block;position:fixed;visibility:visible;pointer-events:auto;z-index:2147483640;direction:rtl";
+    output.style.left = Math.max(4,field.left) + "px";
+    output.style.width = Math.min(field.width,window.innerWidth-8) + "px";
+    if (showAbove) output.style.bottom = (window.innerHeight-field.top) + "px";
+    else output.style.top = field.bottom + "px";
     input.setAttribute("aria-expanded","true");
     return matches;
   }
@@ -73,5 +83,5 @@
       output.querySelector("a")?.focus();
     }
   });
-  document.addEventListener("pointerdown", event => { if (!form.contains(event.target)) close(); });
+  document.addEventListener("pointerdown", event => { if (!form.contains(event.target) && !output.contains(event.target)) close(); });
 })();

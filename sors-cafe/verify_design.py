@@ -55,7 +55,7 @@ with sync_playwright() as pw:
                         raise AssertionError("Search input did not open")
                     if search.is_visible():
                         search.fill("cozy")
-                        result = page.locator("form.e-search-form output a").first
+                        result = page.get_by_role("option").first
                         result.wait_for(state="visible",timeout=5000)
                         results[device][label]["search_result"] = result.inner_text()
                         result.click(timeout=5000)
