@@ -7,10 +7,28 @@
   const input = form.querySelector('input[type="search"]');
   const output = form.querySelector('output');
   if (!input || !output) return;
+  const widget = form.closest(".liquid-search") || form.parentElement;
+  const searchRegion = form.closest(".e-search");
+  function activate() {
+    searchRegion?.classList.remove("hidden");
+    if (searchRegion) searchRegion.style.visibility = "visible";
+  }
+  widget.tabIndex = 0;
+  widget.setAttribute("aria-label", input.placeholder);
+  widget.addEventListener("pointerdown", () => { activate(); input.focus(); }, {once:true});
+  widget.addEventListener("focusin", activate);
+  widget.addEventListener("keydown", event => {
+    if (event.target === widget && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      activate();
+      input.focus();
+    }
+  });
   const normalize = value => value.toLocaleLowerCase().replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[\u200c\s]+/g," ").trim();
   const close = () => {
     output.replaceChildren();
     output.style.display = "none";
+    widget.style.removeProperty("overflow");
     input.setAttribute("aria-expanded", "false");
   };
   function render() {
@@ -33,6 +51,7 @@
       row.style.padding = "9px 14px";
       row.textContent = "محصولی پیدا نشد";
     }
+    widget.style.overflow = "visible";
     output.replaceChildren(list);
     output.style.cssText = "display:block;position:absolute;inset-inline:0;top:100%;z-index:90";
     input.setAttribute("aria-expanded","true");
