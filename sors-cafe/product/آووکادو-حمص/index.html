@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#74c4c2"><title>آووکادو حمص | کافه سورس تبریز</title><meta name="description" content="دیپ نخود و ارده, آووکادو مزه دار شده">
 <link rel="icon" href="../../media/icon.png"><link rel="apple-touch-icon" href="../../media/icon.png">
 <link rel="preload" href="../../media/IRANSansWeb_Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../media/site.css?v=ink44">
-<script src="../../media/app.js?v=ink44"></script></head>
+<link rel="stylesheet" href="../../media/site.css?v=find1">
+<script src="../../media/app.js?v=find1"></script></head>
 <body class="menu" id="top">
 <div id="intro" aria-hidden="true"><div class="lockup"><img src="../../media/symbol.webp" alt="" fetchpriority="high"><img src="../../media/word.webp" alt="" fetchpriority="high"></div><span class="alpha" dir="ltr"><img width="35" height="35" src="../../media/alpha.png" alt=""><span><small>POWERED BY</small>Alpha Agency</span></span></div>
 <a class="skip" href="#content">رفتن به محتوا</a>
@@ -26,6 +26,21 @@
 <div class="credit"><a href="https://alphaa.agency/" target="_blank" rel="noopener noreferrer"><span class="alpha" dir="ltr"><img width="35" height="35" src="../../media/alpha.png" alt=""><span><small>POWERED BY</small>Alpha Agency</span></span></a></div></div></footer>
 <nav class="dock glass" aria-label="میانبرها"><a href="../../"><i aria-hidden="true" class="i i-house"></i>خانه</a><a href="../../menu/" aria-current="page"><i aria-hidden="true" class="i i-book-open"></i>منو</a><button data-open="search"><i aria-hidden="true" class="i i-search"></i>جستجو</button><a href="../../menu/#drinks"><i aria-hidden="true" class="i i-coffee"></i>نوشیدنی</a><a href="../../menu/#food"><i aria-hidden="true" class="i i-utensils"></i>غذا</a></nav>
 <dialog id="drawer" class="glass" aria-label="فهرست"><div class="line"><strong>کافه سورس</strong><button class="round" data-close aria-label="بستن"><i aria-hidden="true" class="i i-x"></i></button></div><nav><a href="../../"><i aria-hidden="true" class="i i-house"></i>خانه</a><a href="../../menu/" aria-current="page"><i aria-hidden="true" class="i i-book-open"></i>منو</a><a href="../../event/"><i aria-hidden="true" class="i i-images"></i>رویدادها</a><a href="../../about/"><i aria-hidden="true" class="i i-info"></i>درباره ما</a><a href="https://maps.app.goo.gl/i3oCsSmy7yoibPbG8" target="_blank" rel="noopener noreferrer"><i aria-hidden="true" class="i i-map-pin"></i> مسیریابی</a></nav></dialog>
-<dialog class="glass" id="search" aria-label="جستجو در منو"><div class="line"><strong>جستجو در منو</strong><button class="round" data-close aria-label="بستن"><i aria-hidden="true" class="i i-x"></i></button></div>
-<label><i aria-hidden="true" class="i i-search"></i><input type="search" id="query" autofocus aria-label="نام یا مواد تشکیل‌دهنده" autocomplete="off" placeholder="نام یا مواد تشکیل‌دهنده…"></label>
-<p role="status" id="count"></p><div id="results"></div></dialog></body></html>
+<dialog id="search" aria-label="جستجو در منو" class="finder">
+<div class="find-panel">
+<div class="find-bar">
+<div class="find-field"><i aria-hidden="true" class="i i-search"></i>
+<input type="text" inputmode="search" role="searchbox" id="query" autofocus dir="auto" aria-label="جستجو در منو" aria-controls="results" placeholder="نام غذا، نوشیدنی یا مواد اولیه" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="96">
+<button type="button" id="clear-query" aria-label="پاک کردن جستجو" hidden><i aria-hidden="true" class="i i-x"></i></button></div>
+<button type="button" data-close>بستن</button>
+</div>
+<div class="find-filters" role="group" aria-label="نوع منو">
+<button type="button" data-kind="all" aria-pressed="true"><i aria-hidden="true" class="i i-layout-grid"></i>همه</button>
+<button type="button" data-kind="drinks" aria-pressed="false"><i aria-hidden="true" class="i i-coffee"></i>نوشیدنی</button>
+<button type="button" data-kind="food" aria-pressed="false"><i aria-hidden="true" class="i i-utensils"></i>غذا</button>
+</div>
+<div class="find-summary"><strong id="find-heading">منوی سورس</strong><span role="status" aria-atomic="true" id="count"></span></div>
+<div id="results" aria-labelledby="find-heading" role="region"></div>
+<div class="find-message" hidden><b></b><button type="button"></button></div>
+</div>
+</dialog></body></html>
