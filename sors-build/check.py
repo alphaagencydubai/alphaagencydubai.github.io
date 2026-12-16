@@ -46,6 +46,7 @@ with sync_playwright() as pw:
         ctx.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base) else route.abort())
         page=ctx.new_page()
         page.set_default_timeout(12000)
+        page.set_default_navigation_timeout(16000)
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.on('response',lambda r:errors.append([r.status,r.url]) if r.status>=400 else None)
