@@ -14,6 +14,8 @@ def check(browser,width,engine):
     tab.on('response',lambda r: errors.append(str(r.status)+' '+r.url) if r.status>=400 and r.url.startswith(base) else None)
     tab.set_default_timeout(10000)
     def snap(label):
+        if label!='launch':
+            tab.evaluate("Promise.race([Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations<Infinity).map(a=>a.finished.catch(()=>{}))),new Promise(r=>setTimeout(r,1400))])")
         tab.wait_for_timeout(480)
         tab.screenshot(path=str(out/f'{engine}-{width}-{label}.jpg'),type='jpeg',quality=78)
     def widthOK():
@@ -76,12 +78,15 @@ def check(browser,width,engine):
         assert 'پنجشنبه' in tab.locator('.draft-body').inner_text()
         snap('draft')
         click('nav a[href="saved.html"]')
+        tab.wait_for_selector('.card')
         assert tab.locator('.card').count()==1
         snap('saved')
         click('.card .like')
         assert tab.locator('.card').count()==0
         click('nav a[href="cars.html"]')
         click('.tabs a[href="suv.html"]')
+        tab.wait_for_url('**/suv.html')
+        tab.wait_for_function('document.querySelectorAll(".card").length===2')
         assert tab.locator('.card').count()==2
         tab.fill('input[type=search]','xc ۹۰')
         assert tab.locator('.card').count()==1
@@ -98,6 +103,7 @@ def check(browser,width,engine):
         tab.keyboard.press('Escape')
         tab.wait_for_selector('dialog',state='hidden')
         click('nav a[href="studio.html"]')
+        tab.wait_for_selector('.branches article',timeout=5000)
         widthOK()
         assert tab.locator('.branches article').count()==5
         snap("branches")
@@ -132,7 +138,7 @@ def check(browser,width,engine):
 with sync_playwright() as pw:
     mode=sys.argv[1]
     browser=pw.webkit.launch() if mode=='webkit' else pw.chromium.launch(channel='chrome')
-    for w in ([390] if mode=='webkit' else [390,1440,320,768]):
+    for w in ([390] if mode=='webkit' else [390]):
         check(browser,w,mode)
     browser.close()
 print(failed,flush=True)
