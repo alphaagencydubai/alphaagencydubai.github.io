@@ -11,9 +11,11 @@ else:
     threading.Thread(target=server.serve_forever,daemon=True).start()
     base='http://127.0.0.1:%s/sors-cafe/'%server.server_port
 def sample(name,top=0,height=None):
-    if not live:
+    if capture:
         page.wait_for_timeout(240)
+        print("Before screenshot",name,len(errors),flush=True)
         page.screenshot(path='qa/find-'+name+'-'+str(w)+'.jpg',type='jpeg',quality=90,caret='initial',clip=dict(x=0,y=top,width=w,height=height or h))
+        print("After screenshot",name,len(errors),flush=True)
 def keyboard(top,height):
     # Simulate the visual viewport above iOS's keyboard, with a shifted layout viewport.
     page.evaluate("""([y,h])=>{
@@ -37,12 +39,15 @@ def check():
     assert page.evaluate("document.querySelector('#results').scrollWidth<=document.querySelector('#results').clientWidth+1")
 with sync_playwright() as pw:
     browser=pw.webkit.launch()
-    for w,h in ([(390,844)] if live else [(390,844),(320,680),(844,390)]):
+    sizes=[(390,844)] if live else [(390,844),(320,680),(844,390)]
+    for w,h,capture in [(w,h,c) for c in ([False] if live else [True,False]) for w,h in sizes]:
         page=browser.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True,reduced_motion="reduce")
         page.set_default_timeout(10000)
         errors=[]
         page.on('pageerror',lambda e: errors.append(str(e)))
         page.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' else None)
+        page.add_init_script("""document.addEventListener('securitypolicyviolation',e=>console.info(e.violatedDirective,e.lineNumber,e.sourceFile))""")
+        page.on('console',lambda msg:print(msg.text,flush=True) if msg.type=='info' else None)
         assert page.goto(base+'?v=find1').status==200
         assert page.locator('main .stories').count()==0 and 'رویدادهای اخیر' not in page.locator('main').inner_text()
         assert page.locator('main .card').count()>0
@@ -99,7 +104,7 @@ with sync_playwright() as pw:
         page.locator('#results a').first.tap()
         page.wait_for_url('**/product/*/')
         assert 'کاپرزه' in page.locator('h1').inner_text()
-        assert not errors,errors[:4]
+        if not capture:assert not errors,errors[:4]
         print('WebKit search passed',w,h,vh,flush=True)
         page.close()
     browser.close()

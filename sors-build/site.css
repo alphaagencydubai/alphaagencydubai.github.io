@@ -112,8 +112,7 @@ html:has(#search[open]),body:has(#search[open]){overscroll-behavior:none;overflo
 #search{position:fixed;inset:auto 0 auto 0;top:var(--view-y,0px);width:100%;max-width:none;height:100vh;height:var(--view-h,100dvh);max-height:none;overflow:hidden;border:0;background:transparent;color:var(--ink);padding:clamp(12px,5vh,52px) 16px;margin:0;box-sizing:border-box;animation:none}
 #search[open]{display:flex;justify-content:center;align-items:flex-start}
 #search::backdrop{background:#05333880;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.find-panel{position:relative;display:flex;flex-direction:column;isolation:isolate;width:min(100%,600px);height:min(100%,690px);overflow:hidden;background:linear-gradient(158deg,#cdf2ee,#eefbf8fb 38%,#f4faf9fc 82%);border:1px solid #ffffffed;border-radius:32px;box-shadow:0 20px 60px #002f3245,inset 0 1px 3px #ffffff90;padding:20px;animation:find-in .23s var(--curve)}
-.find-panel::before{content:"";position:absolute;pointer-events:none;z-index:-1;top:-160px;left:-74px;width:345px;height:228px;border:1px solid #fff9;border-radius:50%;box-shadow:0 0 0 24px #fff3,0 0 0 52px #fff3;transform:rotate(-25deg)}
+.find-panel{position:relative;display:flex;flex-direction:column;isolation:isolate;width:min(100%,600px);height:min(100%,690px);overflow:hidden;background:radial-gradient(ellipse 195px 120px at 21% -44px,transparent 97%,#ffffffa8 98%,#ffffff40 99% 116%,#ffffff28 117% 136%,transparent 137%),linear-gradient(158deg,#cdf2ee,#eefbf8fb 38%,#f4faf9fc 82%);border:1px solid #ffffffed;border-radius:32px;box-shadow:0 20px 60px #002f3245,inset 0 1px 3px #ffffff90;padding:20px;animation:find-in .23s var(--curve)}
 @keyframes find-in{from{opacity:0;transform:translateY(-7px)}}
 .find-bar,.find-field,.find-filters,.find-summary,.find-cost{display:flex;align-items:center}
 .find-bar,.find-filters,.find-summary{flex:none}
