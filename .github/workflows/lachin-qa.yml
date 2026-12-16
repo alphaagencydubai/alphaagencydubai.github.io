@@ -15,15 +15,27 @@ jobs:
           sparse-checkout: |
             lachin-khodro
             lk-qa.py
+            tools/bespoke/audit.py
           sparse-checkout-cone-mode: false
-      - name: Validate scripts and package artwork for faster mobile loading
+      - name: Audit the released showroom and wait for Pages
         run: |
-          node --check lachin-khodro/views.js
-          node --check lachin-khodro/app.js
-          mkdir -p lk-check
-          sudo apt-get update -qq
-          sudo apt-get install -y webp
-          for name in hero cars; do cwebp -q 87 -m 5 lachin-khodro/$name.png -o lk-check/$name.webp; done
+          set -e
+          mkdir -p lk-check "$RUNNER_TEMP/verify/tools/bespoke" "$RUNNER_TEMP/verify/concepts"
+          cp tools/bespoke/audit.py "$RUNNER_TEMP/verify/tools/bespoke/"
+          git fetch --depth=1 origin b3c01daf292748274b50d3999861d8a4149815b1
+          git archive FETCH_HEAD lachin-khodro | tar -xf - -C "$RUNNER_TEMP/verify/concepts"
+          cd "$RUNNER_TEMP/verify"
+          node --check concepts/lachin-khodro/app.js
+          node --check concepts/lachin-khodro/views.js
+          cat > concepts/lachin-khodro/brand.js <<'EOF'
+          window.BRAND={"name":"Lachin Khodro","title":"مقایسه خودروها و فضای پارک","identity":"logo.svg","identitySource":"Vector trace of the supplied Lachin Khodro Aras lockup","researchSource":"https://www.instagram.com/lachinkhodro.co/","artDirection":"Dock, deep navy and pearl. Aras mountain light as the lead illustration. Three model families can be considered from the first screen. Persian Vazirmatn text and Latin model titles.","decisions":["Select a model and return to it later by saving it.","Compare two body lengths with the parking space, then edit a draft for the selected branch."],"palette":["#f5f7fa","#101c2c","#006989","#57d2f3"],"sections":[{"name":"شاسی‌بلند","items":[0,5],"url":"suv.html"},{"name":"سدان","items":[1,2,3,4],"url":"sedan.html"}],"gallery":["hero.webp","cars.webp"],"catalog":"cars.html","work":"compare.html","mode":"collection","items":[{"name":"Volvo XC60","url":"xc60.html","photos":[]},{"name":"Mercedes-Benz E300","url":"e300.html","photos":[]},{"name":"Toyota Corolla","url":"corolla.html","photos":[]},{"name":"Volvo S90","url":"s90.html","photos":[]},{"name":"Volkswagen Jetta","url":"jetta.html","photos":[]},{"name":"Volvo XC90","url":"xc90.html","photos":[]}]};
+          EOF
+          python3 tools/bespoke/audit.py
+          for i in {1..18}; do
+            if curl -fsSL "https://alphaagencydubai.github.io/lachin-khodro/" | grep -q 'src="hero.webp"'; then exit 0; fi
+            sleep 5
+          done
+          exit 1
       - name: Test live Pages routes in mobile and desktop browsers
         run: |
           python -m pip install -q playwright==1.52.0
@@ -38,4 +50,4 @@ jobs:
         if: always()
         run: |
           git add --sparse -f -- lk-check/
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Save public showroom checks and compressed media" && git push origin HEAD:refs/heads/qa/lachin-khodro-20261216
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Record production assertions and responsive screenshots" && git push origin HEAD:refs/heads/qa/lachin-khodro-20261216

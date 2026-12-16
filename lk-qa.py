@@ -24,7 +24,10 @@ def check(browser,width,engine):
     try:
         rsp=tab.goto(base,wait_until='load')
         assert rsp.status==200, rsp.status
+        if width==390: snap('launch')
         tab.wait_for_selector('#boot',state='detached')
+        assert tab.locator('.scene img').first.get_attribute('src')=='hero.webp'
+        assert tab.evaluate('document.querySelector(".scene img").naturalWidth===1881')
         tab.evaluate("document.fonts.ready")
         snap('home')
         widthOK()
@@ -42,6 +45,15 @@ def check(browser,width,engine):
         tab.wait_for_url('**/xc90.html')
         widthOK()
         snap('detail')
+        bounds=tab.locator('.vehicle .like').bounding_box()
+        share=tab.locator('.vehicle .share').bounding_box()
+        assert share['x']>=bounds['x']+bounds['width'],(bounds,share)
+        if width==390:
+            buy=tab.locator('.summary a.primary').bounding_box()
+            nav=tab.locator('.dock').bounding_box()
+            assert buy['y']+buy['height']<nav['y'],(buy,nav)
+        click('.vehicle .like')
+        click('.vehicle .like')
         click('.summary a[href^="compare"]')
         tab.wait_for_selector('.versus')
         tab.select_option('select[name=car1]','corolla')
@@ -65,6 +77,7 @@ def check(browser,width,engine):
         snap('draft')
         click('nav a[href="saved.html"]')
         assert tab.locator('.card').count()==1
+        snap('saved')
         click('.card .like')
         assert tab.locator('.card').count()==0
         click('nav a[href="cars.html"]')
@@ -87,6 +100,10 @@ def check(browser,width,engine):
         click('nav a[href="studio.html"]')
         widthOK()
         assert tab.locator('.branches article').count()==5
+        snap("branches")
+        tab.locator('footer').scroll_into_view_if_needed()
+        tab.evaluate("window.scrollTo(0,document.body.scrollHeight)")
+        snap('footer')
         click('[data-act=install]')
         assert 'Add to Home Screen' in tab.locator('dialog').inner_text()
         assert not errors,errors
