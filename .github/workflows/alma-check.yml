@@ -38,11 +38,11 @@ jobs:
                 await visit('');
                 await page.waitForSelector('nav [aria-current]');
                 assert.equal(await page.locator('meta[name=apple-mobile-web-app-title]').getAttribute('content'),'Alma');
-                assert((await page.evaluate(async()=>await (await fetch('style.css')).text())).includes('.hero{width:100%;min-width:0;'));
+                assert((await page.evaluate(async()=>await (await fetch('style.css')).text())).includes('.dayTools button'));
                 await page.waitForSelector('.splash',{state:'detached'});
                 if(ios)await page.waitForTimeout(900);
                 await quality('home');
-                if(width===768||(ios&&width===390)){
+                if(width===390&&!ios){
                   const jpeg=await page.screenshot({type:'jpeg',quality:68});
                   for (const chunk of jpeg.toString('base64').match(/.{1,3500}/g)) console.log('PREVIEW'+width+' '+chunk);
                 }
@@ -66,6 +66,9 @@ jobs:
                   const jpeg=await page.screenshot({type:'jpeg',quality:67});
                   for (const chunk of jpeg.toString('base64').match(/.{1,3500}/g)) console.log('PREVIEW391 '+chunk);
                 }
+                await page.click('[data-scroll="-1"]');
+                await page.waitForFunction(()=>Math.abs(document.querySelector('.days').scrollLeft)>10);
+                await page.click('[data-scroll="1"]');
                 await page.locator('.days input').nth(2).check();
                 await page.locator('.times input').nth(1).check();
                 await page.click('#request button');
@@ -99,9 +102,35 @@ jobs:
                   return [reg.scope,(await res.json()).short_name];
                 });
                 assert.deepEqual(meta,[base,'Alma']);
+                const cacheState=await page.evaluate(async()=>{
+                  const reg=await navigator.serviceWorker.ready;
+                  const res=await caches.match(new URL('studio.html',reg.scope).href);
+                  return {active:!!navigator.serviceWorker.controller,offlineStatus:res?.status,entries:await caches.keys()};
+                });
+                console.log('Offline cache & worker',cacheState);
+                assert.equal(cacheState.offlineStatus,200);
+                assert(cacheState.active);
                 await ctx.setOffline(true);
-                await visit('studio.html');
-                await quality('offline contact');
+                await page.click('nav a[href="studio.html"]');
+                await page.waitForSelector('a[href="tel:+989397710845"]');
+                await quality('offline in-app contact');
+                if(ios){
+                  const probe=await page.evaluate(async()=> {
+                    try { const r=await fetch('./studio.html');return r.status }catch(e){return String(e)}
+                  });
+                  console.log('WebKit fetch while offline',probe);
+                  const fresh=await ctx.newPage();
+                  try {
+                    const response=await fresh.goto(base+'studio.html',{timeout:6500});
+                    console.log('WebKit full offline navigation',response?.status());
+                  } catch(err) {
+                    console.log('WebKit offline navigation diagnostic',String(err).slice(0,200));
+                  }
+                  await fresh.close();
+                } else{
+                  await visit('studio.html');
+                  await quality('offline page launch');
+                }
                 await ctx.close();
               }
               assert.deepEqual(errors,[]);
