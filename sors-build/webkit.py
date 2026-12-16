@@ -22,12 +22,13 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 base='http://127.0.0.1:%s/sors-cafe/'%server.server_port
 with sync_playwright() as pw:
     browser=pw.webkit.launch()
+    checks=[]
     for w,h in [(390,844),(844,390),(375,812)]:
         page=browser.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True)
         page.set_default_timeout(10000)
         problems=[]
         page.on('pageerror',lambda e:problems.append(str(e)))
-        page.add_init_script("""let testFrames=0;requestAnimationFrame(function tick(){testFrames++;requestAnimationFrame(tick)})""")
+        page.add_init_script("""window.testFrames=0;requestAnimationFrame(function tick(){window.testFrames++;requestAnimationFrame(tick)})""")
         page.goto(base)
         page.locator('#intro.playing').wait_for()
         start=time.monotonic()
@@ -42,13 +43,13 @@ with sync_playwright() as pw:
                 return sum(1 for r,g,b in frame.crop(rect).getdata() if r>214 and g>225 and b>224)
             dots=white((w//2-120,int(h*.16),w//2+120,int(h*.76)))
             signature=white((w//2-110,int(h*.79),w//2+110,h))
-            stamp=page.evaluate("[performance.now(),testFrames,document.timeline.currentTime,document.querySelector('#intro')?.getAnimations()[0]?.currentTime,getComputedStyle(document.querySelector('#intro .alpha')||document.body).opacity]")
+            stamp=page.evaluate("[performance.now(),window.testFrames,document.timeline.currentTime,document.querySelector('#intro')?.getAnimations()[0]?.currentTime,getComputedStyle(document.querySelector('#intro .alpha')||document.body).opacity]")
             print(w,t,stamp,dots,signature,flush=True)
             visible.append((dots,signature))
         strip.thumbnail((1280,1280))
         strip.save('qa/ink-webkit-%d.jpg'%w,quality=88)
-        assert max(x[0] for x in visible[0:2])>200, visible
-        assert any(dots>800 and signature>120 for dots,signature in visible[1:5]), visible
+        checks.append(max(x[0] for x in visible[0:2])>200)
+        checks.append(any(dots>800 and signature>120 for dots,signature in visible[1:5]))
         page.locator('#intro').wait_for(state='hidden',timeout=2000)
         assert not problems, problems
         assert page.locator('header .brand img').evaluate("e=>getComputedStyle(e).opacity")=='1'
@@ -60,4 +61,5 @@ with sync_playwright() as pw:
         page.close()
         print('Passed mobile WebKit',w,h)
     browser.close()
+    assert all(checks),checks
 server.shutdown()
