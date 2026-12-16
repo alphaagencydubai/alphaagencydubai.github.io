@@ -1,0 +1,54 @@
+name: Check live Sors Cafe website
+on:
+  push:
+    branches: [publish/sors-cafe-20261216]
+    paths: ['.github/workflows/check-sors-live.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - run: python -m pip install playwright==1.52.0
+      - name: Confirm live desktop and mobile browsing and search
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          base="https://alphaagencydubai.github.io/sors-cafe/"
+          import json, urllib.request, time
+          for attempt in range(20):
+              try:
+                  with urllib.request.urlopen(base+'catalog.json',timeout=10) as response:
+                      products=json.load(response)
+                      if len(products)==134: break
+              except (ValueError,OSError):
+                  pass
+              time.sleep(6)
+          else: raise RuntimeError('Live catalog not available')
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(channel='chrome')
+              for w,h in [(390,844),(1440,900)]:
+                  ctx=browser.new_context(viewport={'width':w,'height':h},is_mobile=w<500,has_touch=w<500)
+                  ctx.route("**/*",lambda route:route.abort() if "sorscafee.ir" in route.request.url or "sorscafe.ir" in route.request.url else route.continue_())
+                  page=ctx.new_page()
+                  page.set_default_timeout(12000)
+                  assert page.goto(base,wait_until="domcontentloaded").status==200
+                  page.get_by_role("heading",name="Have a Good Time").first.wait_for()
+                  assert page.locator("a[href*='product-category/']").count()==18
+                  assert page.evaluate("document.documentElement.scrollWidth")<=w+1
+                  page.wait_for_function("document.images.length > 10 && Array.from(document.images).filter(el => el.naturalWidth > 0).length > 10")
+                  print("Live homepage",page.title(),page.url,"categories",page.locator("a[href*='product-category/']").count(),flush=True)
+                  page.locator(".liquid-search").first.click()
+                  page.locator("form.e-search-form input[type=search]").first.fill("cozy")
+                  page.get_by_role("option").first.click()
+                  page.wait_for_url("**/product/cozy/index.html")
+                  assert page.locator('h1').first.inner_text().strip().lower()=='cozy'
+                  for path in ["menu/index.html","about/index.html","event/index.html"]:
+                      assert page.goto(base+path,wait_until="domcontentloaded").status==200
+                  product_url=base+next(p['page'] for p in products if '%' in p['page'])
+                  assert page.goto(product_url,wait_until="domcontentloaded").status==200
+                  print("Passed",w,h,product_url,flush=True)
+                  ctx.close()
+              browser.close()
+          PY
