@@ -1,10 +1,4 @@
 chrome 390 loaded Lachin Khodro | لاچین خودرو ارس Volvo XC90 []
 15 live pages, service worker, offline detail and manifest passed
 chrome 390 PASS
-chrome 1440 loaded Lachin Khodro | لاچین خودرو ارس Volvo XC90 []
-chrome 1440 PASS
-chrome 320 loaded Lachin Khodro | لاچین خودرو ارس Volvo XC90 []
-chrome 320 PASS
-chrome 768 loaded Lachin Khodro | لاچین خودرو ارس Volvo XC90 []
-chrome 768 PASS
 []
