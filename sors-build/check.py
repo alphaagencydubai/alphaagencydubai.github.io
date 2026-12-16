@@ -98,6 +98,8 @@ with sync_playwright() as pw:
         assert page.locator('#results a').first.evaluate("e=>e===document.activeElement")
         page.keyboard.press('ArrowUp')
         assert q.evaluate("e=>e===document.activeElement")
+        q.press('Escape')
+        assert q.input_value()=='' and page.locator('#results a').count()==134
         q.fill('no-such-item')
         page.get_by_text('موردی پیدا نشد',exact=False).wait_for()
         q.fill('كاپرزه')
