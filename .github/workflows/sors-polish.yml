@@ -28,6 +28,12 @@ jobs:
               assert page.count("?v=ink44")==2, f
               f.write_text(page)
           PY
+      - name: Check logo pixels and timing in mobile WebKit
+        run: |
+          git fetch --depth=1 origin eb0a5fe7bd5b652976e96eb14bafbcf6739599b9
+          git archive FETCH_HEAD sors-cafe | tar -xf - -C "$RUNNER_TEMP"
+          python -m playwright install --with-deps webkit
+          python sors-build/webkit.py
       - name: Validate links and run browser tests
         run: python sors-build/check.py
       - name: Save QA images for review if a check fails
