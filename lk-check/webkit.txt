@@ -1,3 +1,8 @@
 webkit 390 loaded Lachin Khodro | لاچین خودرو ارس Volvo XC90 []
-webkit 390 PASS
-[]
+webkit 390 FAIL  []
+Traceback (most recent call last):
+  File "/home/runner/work/alphaagencydubai.github.io/alphaagencydubai.github.io/lk-qa.py", line 102, in check
+    assert tab.locator('.branches article').count()==5
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+[('webkit', 390, '', [])]
