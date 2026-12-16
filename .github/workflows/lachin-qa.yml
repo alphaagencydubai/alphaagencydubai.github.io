@@ -1,0 +1,41 @@
+name: Check Lachin Khodro PWA
+on:
+  push:
+    branches: [qa/lachin-khodro-20261216]
+    paths: ['lk-qa.py', '.github/workflows/lachin-qa.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            lachin-khodro
+            lk-qa.py
+          sparse-checkout-cone-mode: false
+      - name: Validate scripts and package artwork for faster mobile loading
+        run: |
+          node --check lachin-khodro/views.js
+          node --check lachin-khodro/app.js
+          mkdir -p lk-check
+          sudo apt-get update -qq
+          sudo apt-get install -y webp
+          for name in hero cars; do cwebp -q 87 -m 5 lachin-khodro/$name.png -o lk-check/$name.webp; done
+      - name: Test live Pages routes in mobile and desktop browsers
+        run: |
+          python -m pip install -q playwright==1.52.0
+          python lk-qa.py chrome > lk-check/chrome.txt 2>&1 &
+          chrome=$!
+          python -m playwright install --with-deps webkit > /tmp/lk-install.txt 2>&1 || tail -30 /tmp/lk-install.txt
+          python lk-qa.py webkit > lk-check/webkit.txt 2>&1 || result=$?
+          wait "$chrome" || result=$?
+          cat lk-check/*.txt
+          exit "${result:-0}"
+      - name: Record web assets and public showroom evidence on test branch
+        if: always()
+        run: |
+          git add --sparse -f -- lk-check/
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Save public showroom checks and compressed media" && git push origin HEAD:refs/heads/qa/lachin-khodro-20261216
