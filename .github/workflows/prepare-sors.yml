@@ -1,0 +1,117 @@
+name: Prepare Sors Cafe for GitHub Pages
+on:
+  push:
+    branches: [publish/sors-cafe-20261216]
+    paths: ['.github/workflows/prepare-sors.yml']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract the verified public website
+        run: |
+          test ! -e sors-cafe
+          git fetch --depth=1 origin ef1ecd62f6b92ffecd1ee88025abbbdcbbe7315a
+          mkdir sors-cafe
+          git archive FETCH_HEAD -- . ':!Open-Sors-Cafe.command' | tar -xf - -C sors-cafe
+          python -m pip install beautifulsoup4==4.13.4 playwright==1.52.0
+      - name: Resolve navigation and validate the archived pages
+        run: |
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          from urllib.parse import urlsplit, unquote, quote
+          from bs4 import BeautifulSoup
+          site = Path("sors-cafe").resolve()
+          pages = sorted(site.rglob("index.html"))
+          assert len(pages)==158, len(pages)
+          catalog = json.loads((site/"catalog.json").read_text())
+          assert len(catalog)==134 and all((site/unquote(p["page"])).is_file() for p in catalog)
+          missing=set()
+          for path in pages:
+              source=path.read_text()
+              doc=BeautifulSoup(source,'html.parser')
+              prefix=os.path.relpath(site,path.parent)+"/"
+              for meta in doc.select('meta[name=robots]'):
+                  meta.decompose()
+              doc.head.append(doc.new_tag("meta",attrs={"name":"robots","content":"noindex,nofollow"}))
+              for anchor in doc.select('a[href]'):
+                  href=anchor['href']
+                  parsed=urlsplit(href)
+                  label=anchor.get_text(strip=True)
+                  slug=unquote(parsed.path).strip('/')
+                  if label=='مشاهده همه' and href=='#':
+                      last=anchor.find_previous("h2")
+                      anchor['href']=prefix+('event/index.html' if last and 'رویداد' in last.get_text() else 'menu/index.html')
+                  elif label=='دانلود اپ':
+                      anchor['href']=prefix+"index.html"
+                  elif parsed.hostname in {'sorscafe.ir','sorscafee.ir'}:
+                      if slug=='location':
+                          anchor['href']='https://www.google.com/maps/search/?api=1&query=38.06265349283856,46.35507078079746'
+                      elif slug=='blog':
+                          (anchor.find_parent('li') or anchor).decompose()
+                          continue
+                      elif 'دسته-بندی' in slug:
+                          anchor['href']=prefix+'menu/index.html#'+('drinks' if 'نوشیدنی' in slug else 'food')
+                      elif (site/slug/'index.html').is_file():
+                          anchor['href']=prefix+quote(slug+'/index.html' if slug else 'index.html')
+                  target=urlsplit(anchor.get('href',''))
+                  if not target.scheme and target.path and '{' not in target.path:
+                      local=(path.parent/unquote(target.path)).resolve()
+                      if not local.is_relative_to(site) or not local.is_file():
+                          missing.add((str(path.relative_to(site)),target.path))
+              if path==site/"menu/index.html":
+                  for key,fragment in [('نوشیدنی-سرد','drinks'),('غذا-های-اصلی','food')]:
+                      category=next(a for a in doc.select('a[href]') if '/'+key+'/' in unquote(a['href']))
+                      category['id']=fragment
+                      category['style']='scroll-margin:120px'
+              for form in doc.select('form.e-search-form'):
+                  form['action']=prefix+'menu/index.html'
+              path.write_text(str(doc))
+          print("Site pages",len(pages),"catalog",len(catalog),"broken internal links",len(missing),sorted(missing)[:10])
+          assert not missing
+          PY
+      - name: Test the Pages subdirectory with remote resources blocked
+        run: |
+          python - <<'PY'
+          import threading
+          from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+          from playwright.sync_api import sync_playwright
+          class Handler(SimpleHTTPRequestHandler):
+              def log_message(self,*args): pass
+          server=ThreadingHTTPServer(("127.0.0.1",0),Handler)
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          base=f'http://127.0.0.1:{server.server_port}/sors-cafe/'
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(channel='chrome')
+              for w,h in [(390,844),(1440,900)]:
+                  ctx=browser.new_context(viewport={'width':w,'height':h},is_mobile=w<500,has_touch=w<500)
+                  ctx.route("**/*",lambda route:route.continue_() if route.request.url.startswith(base) else route.abort())
+                  page=ctx.new_page()
+                  page.set_default_timeout(12000)
+                  assert page.goto(base,wait_until="domcontentloaded").status==200
+                  page.get_by_role("heading",name="Have a Good Time").first.wait_for()
+                  assert page.locator("a[href*='product-category/']").count()==18
+                  assert page.evaluate("document.documentElement.scrollWidth")<=w+1
+                  page.locator(".liquid-search").first.click()
+                  page.locator("form.e-search-form input[type=search]").first.fill("cozy")
+                  page.get_by_role("option").first.click()
+                  page.wait_for_url("**/product/cozy/index.html")
+                  assert page.locator('h1').first.inner_text().strip().lower()=='cozy'
+                  for path in ["menu/index.html","about/index.html","event/index.html"]:
+                      assert page.goto(base+path,wait_until="domcontentloaded").status==200
+                  print("Passed",w,h)
+                  ctx.close()
+              browser.close()
+          server.shutdown()
+          PY
+      - name: Store the verified public files on the staging branch
+        run: |
+          git add -f -- sors-cafe
+          tree=$(git write-tree)
+          subtree=$(git rev-parse "$tree:sors-cafe")
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Verified Sors Cafe site tree $subtree"
+          git push origin HEAD:refs/heads/publish/sors-cafe-20261216
