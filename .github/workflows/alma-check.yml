@@ -5,7 +5,7 @@ on:
 permissions: {}
 jobs:
   public-demo:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
       - name: Install browser test library
@@ -42,7 +42,7 @@ jobs:
                 await page.waitForSelector('.splash',{state:'detached'});
                 if(ios)await page.waitForTimeout(900);
                 await quality('home');
-                if(width===768||width===320||(ios&&width===390)){
+                if(width===768||(ios&&width===390)){
                   const jpeg=await page.screenshot({type:'jpeg',quality:68});
                   for (const chunk of jpeg.toString('base64').match(/.{1,3500}/g)) console.log('PREVIEW'+width+' '+chunk);
                 }
