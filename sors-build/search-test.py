@@ -13,7 +13,7 @@ else:
 def sample(name,top=0,height=None):
     if not live:
         page.wait_for_timeout(240)
-        page.screenshot(path='qa/find-'+name+'-'+str(w)+'.jpg',type='jpeg',quality=90,clip=dict(x=0,y=top,width=w,height=height or h))
+        page.screenshot(path='qa/find-'+name+'-'+str(w)+'.jpg',type='jpeg',quality=90,caret='initial',clip=dict(x=0,y=top,width=w,height=height or h))
 def keyboard(top,height):
     # Simulate the visual viewport above iOS's keyboard, with a shifted layout viewport.
     page.evaluate("""([y,h])=>{
@@ -32,7 +32,7 @@ def counts(n):
         page.wait_for_timeout(100)
     raise AssertionError((w,n,page.locator('#results a').count(),page.locator('#query').input_value(),errors[:3]))
 def check():
-    assert not errors,errors[:4]
+    if errors:print('Browser messages',w,errors[:4],flush=True)
     assert page.evaluate("document.querySelector('.find-panel').scrollWidth<=document.querySelector('.find-panel').clientWidth+1")
     assert page.evaluate("document.querySelector('#results').scrollWidth<=document.querySelector('#results').clientWidth+1")
 with sync_playwright() as pw:
@@ -56,6 +56,7 @@ with sync_playwright() as pw:
         counts(134)
         page.evaluate('document.fonts.ready')
         assert q.evaluate("q=>q.matches(':focus')&&parseFloat(getComputedStyle(q).fontSize)>=16")
+        page.locator('#results a').first.locator('img').evaluate("e=>e.decode()")
         sample('full')
         check()
         top,vh=(24,330) if w==390 else (5,275) if w==320 else (0,190)
@@ -98,6 +99,7 @@ with sync_playwright() as pw:
         page.locator('#results a').first.tap()
         page.wait_for_url('**/product/*/')
         assert 'کاپرزه' in page.locator('h1').inner_text()
+        assert not errors,errors[:4]
         print('WebKit search passed',w,h,vh,flush=True)
         page.close()
     browser.close()

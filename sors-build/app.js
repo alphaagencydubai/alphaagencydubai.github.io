@@ -258,7 +258,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   const matches=data.map(entry=>({entry,score:score(entry,terms,whole)})).filter(r=>r.score>=0).sort((a,b)=>b.score-a.score||a.entry.order-b.entry.order);
   const items=matches.filter(r=>kind==='all'||r.entry.item.group===kind);
-  results.replaceChildren(...items.map(r=>rowFor(r.entry)).filter(Boolean));
+  const rows=items.map(r=>rowFor(r.entry)).filter(Boolean);
+  for(const row of rows.slice(0,10)){
+   const image=row.querySelector('img');
+   if(image)image.loading='eager';
+  }
+  results.replaceChildren(...rows);
   results.scrollTop=0;
   status.textContent=digits(items.length)+(whole?' نتیجه':' آیتم');
   if(!items.length){
