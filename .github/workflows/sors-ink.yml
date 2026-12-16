@@ -1,0 +1,75 @@
+name: Check Sors ink animation on mobile WebKit
+on:
+  push:
+    branches: [polish/sors-20261216]
+    paths: ['.github/workflows/sors-ink.yml']
+permissions:
+  contents: write
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git fetch --depth=1 origin eb0a5fe7bd5b652976e96eb14bafbcf6739599b9
+          git archive FETCH_HEAD sors-cafe | tar -xf - -C "$RUNNER_TEMP"
+          python -m pip install playwright==1.52.0 Pillow==11.3.0
+          python -m playwright install --with-deps webkit
+          python - <<'PY'
+          from pathlib import Path
+          import os, threading, functools,http.server,time,io
+          from playwright.sync_api import sync_playwright
+          from PIL import Image
+          old=Path(os.environ['RUNNER_TEMP'])/'sors-cafe'
+          new=Path('out/sors-cafe')
+          def files(root):
+              return {f.relative_to(root) for f in root.rglob('*') if f.is_file()}
+          assert files(old)==files(new)
+          for path in files(old):
+              if path.as_posix() in ['media/app.js','media/site.css']: continue
+              content=(new/path).read_bytes()
+              if path.name=='index.html':
+                  assert content.count(b'?v=ink44')==2
+                  content=content.replace(b'?v=ink44',b'')
+              assert content==(old/path).read_bytes(),path
+          print('Site scope verified. Only motion assets and cache version references changed.')
+          class Handler(http.server.SimpleHTTPRequestHandler):
+              def log_message(self,*a):pass
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory='out'))
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          base='http://127.0.0.1:%s/sors-cafe/'%server.server_port
+          with sync_playwright() as pw:
+              browser=pw.webkit.launch()
+              for w,h in [(390,844),(844,390)]:
+                  page=browser.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True)
+                  page.set_default_timeout(10000)
+                  problems=[]
+                  page.on('pageerror',lambda e:problems.append(str(e)))
+                  page.goto(base)
+                  page.locator('#intro.playing').wait_for()
+                  start=time.monotonic()
+                  strip=Image.new('RGB',(3*w,2*h))
+                  for i,t in enumerate([.33,.81,1.49,2.13,3,3.8]):
+                      page.wait_for_timeout(max(0,(t-time.monotonic()+start)*1000))
+                      raw=page.screenshot(type='jpeg',quality=90)
+                      strip.paste(Image.open(io.BytesIO(raw)),((i%3)*w,(i//3)*h))
+                  strip.thumbnail((1280,1280))
+                  strip.save('qa/ink-webkit-%d.jpg'%w,quality=88)
+                  page.locator('#intro').wait_for(state='hidden',timeout=2000)
+                  assert not problems, problems
+                  assert page.locator('header .brand img').evaluate("e=>getComputedStyle(e).opacity")=='1'
+                  page.reload()
+                  page.locator('#intro.playing').tap(position={'x':90,'y':210})
+                  page.locator('#intro').wait_for(state='hidden',timeout=1200)
+                  page.locator('.tagline button').tap()
+                  assert page.locator('#query').is_visible()
+                  page.close()
+                  print('Passed mobile WebKit',w,h)
+              browser.close()
+          server.shutdown()
+          PY
+      - run: |
+          git add -f -- qa/ink-webkit-*.jpg
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Review portrait and landscape WebKit frames from the Sors entrance"
+          git push origin HEAD:refs/heads/polish/sors-20261216
