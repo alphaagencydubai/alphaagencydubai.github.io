@@ -117,41 +117,37 @@ dialog input{width:100%;min-width:0;color:var(--ink);font-size:16px}
 #drawer a{padding:16px 8px}
 dialog#zoom{padding:0;width:min(94%,80vh,800px);background:white}
 #zoom button{position:absolute;left:16px;top:16px;background:#e8f4f4}
-/* Sors entrance. Draw the original lettering over slowly moving, refracted light. */
+/* Opening scene. The artwork is always the café's own transparent master. */
 #intro{display:none}
-.enter #intro{display:block;position:fixed;inset:0;isolation:isolate;z-index:20;overflow:hidden;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:#075658}
-.enter .brand img{opacity:0}
+.enter #intro{display:block;position:fixed;inset:0;isolation:isolate;z-index:20;overflow:hidden;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:#063c40}
 .enter #intro.playing{background:none}
-#intro .pool{position:absolute;inset:0;overflow:hidden;contain:strict;background:
- radial-gradient(ellipse at 48% 46%,#298987 0%,transparent 59%),
- linear-gradient(132deg,#09393e,#0c6063 52%,#0d464e)}
-.pool::before,.pool::after,.pool b{content:"";position:absolute;pointer-events:none}
-.pool::before{inset:-25%;background:
- radial-gradient(ellipse 32% 45% at 24% 31%,#b1fff2aa,transparent 71%),
- radial-gradient(ellipse 32% 46% at 76% 75%,#7efde9aa,transparent 72%),
- radial-gradient(ellipse at 47% 25%,#59cbc38c,transparent 63%);
- opacity:.33}
-.playing .pool::before{animation:tide 5.2s cubic-bezier(.36,0,.26,1) both}
-.pool::after{inset:0;background:radial-gradient(ellipse at center,transparent 42%,#032a351f 73%,#032a3559)}
-.pool b{border-radius:50%;width:145vmax;height:90vmax;background:
- radial-gradient(ellipse at 50% 50%,transparent 54%,#b3fff509 61%,#dcfffb38 68.3%,#cbfdfd21 69.55%,#086d735e 70.24%,#d1fff5aa 70.61%,transparent 70.72%);
- box-shadow:inset 0 0 7vmin #68f2e54d,0 0 4vmin #0f9f9e66,0 1px 3px #69e4da66}
-.pool b:first-child{bottom:59%;right:35%;transform:rotate(-34deg)}
-.pool b:last-child{top:59%;left:35%;transform:rotate(-34deg)}
-.playing .pool b{animation:drift 5.2s cubic-bezier(.36,0,.2,1) both}
-.playing .pool b:last-child{animation-name:counter}
-@keyframes tide{from{transform:translate(-5%,8%) rotate(-12deg);opacity:.28}55%{opacity:.85}to{transform:translate(5%,-3%) rotate(9deg);opacity:1}}
-@keyframes drift{from{transform:translate(-4%,1%) rotate(-42deg)}to{transform:translate(6%,-5%) rotate(-20deg)}}
-@keyframes counter{from{transform:translate(4%,-1%) rotate(-42deg)}to{transform:translate(-6%,5%) rotate(-20deg)}}
-#intro .lockup{position:absolute;top:47%;left:50%;width:min(48vw,216px,48vh);aspect-ratio:520/602;transform:translate(-50%,-50%);transform-origin:center;opacity:0;direction:ltr}
+#intro .pool{position:absolute;inset:-1px;overflow:hidden;contain:paint;background:
+ radial-gradient(ellipse at 50% 45%,#237d7b 0%,#0b5b5e 46%,#032d34 87%);pointer-events:none}
+#intro .pool::before{content:"";position:absolute;inset:0;background:
+ radial-gradient(ellipse 52% 43% at 50% 43%,#8cfff64a,transparent 71%),
+ radial-gradient(ellipse 75% 44% at 22% 2%,#50ddd538,transparent 80%),
+ radial-gradient(ellipse 48% 34% at 85% 95%,#53d4c154,transparent 78%)}
+#intro .pool b{position:absolute;inset:-10%;background:
+ radial-gradient(ellipse 74% 69% at 6% 1%,transparent 55%,#5ae5d62b 78%,#a2fff535 92%,#a9fff55e 98.9%,#d1fff5aa 99.3%,#67e5e137 99.5%,transparent 100%),
+ radial-gradient(ellipse 74% 69% at 6% 1%,#063f4e4f 64%,#47d8c33b 82%,#7efdef40 87%,#0b696d0d 92%,transparent 96%),
+ radial-gradient(ellipse 69% 71% at 6% 3%,transparent 80%,#aefff944 97%,#ecffff99 99.3%,transparent 99.65%)}
+#intro .pool b+b{transform:rotate(180deg)}
+#intro .pool::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse closest-side at 50% 47%,#083d4129,transparent),linear-gradient(transparent 65%,#03232c55)}
+#intro .lockup{position:absolute;top:46%;left:50%;width:min(55vw,260px,48vh);width:min(55vw,260px,48svh);aspect-ratio:520/602;transform:translate(-50%,-50%);transform-origin:center;direction:ltr}
 #intro .lockup>img{display:none}
-#intro .lockup canvas{position:absolute;display:block;left:0;width:100%;height:auto;overflow:visible}
-#intro canvas.emblem{width:62.646%;left:18.677%;top:-6.292%;transform-origin:center}
-#intro canvas.letters{width:107.692%;left:-3.846%;bottom:-3.322%}
-#intro .alpha{position:absolute;bottom:max(7%,calc(env(safe-area-inset-bottom) + 18px));left:50%;transform:translateX(-50%);filter:brightness(0) invert(1);opacity:0;white-space:nowrap}
-#intro.playing .alpha{animation:credit-in 5.2s both}
-@keyframes credit-in{0%,22%{opacity:0;transform:translate(-50%,9px)}41%,76%{opacity:.93;transform:translate(-50%,0)}88%,100%{opacity:0;transform:translate(-50%,-6px)}}
-@media(max-height:460px){#intro .alpha{bottom:4%;font-size:12px}#intro .alpha img{width:28px;height:28px}}
+#intro .lockup svg,#intro .lockup .print{position:absolute;display:block;overflow:visible;width:100%;height:auto;left:0;bottom:0}
+#intro .lockup .print{height:100%;object-fit:contain;opacity:0}
+#intro .lockup .emblem{width:48.077%;left:25.9615%;top:0;bottom:auto}
+#intro .lockup .letters{width:100%;height:47.84%}
+#intro .alpha{position:absolute;bottom:max(8%,calc(env(safe-area-inset-bottom) + 22px));left:50%;transform:translateX(-50%);opacity:0;gap:14px;direction:ltr;color:white;white-space:nowrap;letter-spacing:-.04em;font:600 17px/1.08 Arial,sans-serif}
+#intro .alpha small{color:#d0f9f4;font-size:8.5px;letter-spacing:.24em;font-weight:600;margin-bottom:4px}
+#intro .alpha .sign{position:relative;width:49px;aspect-ratio:237/182;display:block}
+#intro .sign img{position:absolute;inset:0;object-fit:fill;width:100%;height:100%}
+#intro .sign img:first-child{filter:brightness(0) invert(1);clip-path:polygon(0 0,100% 0,100% 53%,79% 53%,79% 100%,0 100%)}
+#intro .sign img:nth-child(2){clip-path:inset(54% 10.1% 0 80%);transform-origin:bottom}
+#intro .sign img:nth-child(3){clip-path:inset(54% 0 0 90.5%);transform-origin:bottom}
+#intro .alpha .byline{border-left:1px solid #d5fff963;padding:1px 0 1px 13px}
+@media(max-height:500px){#intro .alpha{bottom:5%;font-size:14px}#intro .alpha .sign{width:38px}#intro .alpha small{font-size:7px;margin-bottom:3px}}
 @keyframes lift{from{opacity:0;transform:translateY(15px) scale(.99)}to{opacity:1;transform:none}}
 @keyframes fade{to{opacity:0}}
 @view-transition{navigation:auto}
