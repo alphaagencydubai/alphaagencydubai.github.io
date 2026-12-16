@@ -316,6 +316,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  q.oninput=render;
  q.onkeydown=e=>{
   if(e.isComposing)return;
+  if(e.key==='Escape'&&q.value){e.preventDefault();q.value='';render();return}
   if(e.key==='ArrowDown'){e.preventDefault();results.firstElementChild?.focus()}
   if(e.key==='Enter'){
    e.preventDefault();
