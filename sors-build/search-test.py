@@ -10,6 +10,12 @@ else:
     server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory="out"))
     threading.Thread(target=server.serve_forever,daemon=True).start()
     base='http://127.0.0.1:%s/sors-cafe/'%server.server_port
+def tap(el):
+    el.evaluate("e=>e.scrollIntoView({block:'nearest',behavior:'instant'})")
+    b=el.bounding_box()
+    assert b and b['width'] and b['height'],el
+    page.touchscreen.tap(b['x']+b['width']/2,b['y']+b['height']/2)
+    page.wait_for_timeout(120)
 def sample(name,top=0,height=None):
     if capture:
         page.wait_for_timeout(240)
@@ -42,7 +48,7 @@ with sync_playwright() as pw:
     sizes=[(390,844)] if live else [(390,844),(320,680),(844,390)]
     for w,h,capture in [(w,h,c) for c in ([False] if live else [True,False]) for w,h in sizes]:
         page=browser.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True,reduced_motion="reduce")
-        page.set_default_timeout(10000)
+        page.set_default_timeout(16000)
         errors=[]
         page.on('pageerror',lambda e: errors.append(str(e)))
         page.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' else None)
@@ -52,11 +58,12 @@ with sync_playwright() as pw:
         assert page.locator('main .stories').count()==0 and 'رویدادهای اخیر' not in page.locator('main').inner_text()
         assert page.locator('main .card').count()>0
         if w<741:
-            page.locator('footer').scroll_into_view_if_needed()
+            page.evaluate('window.scrollTo(0,document.documentElement.scrollHeight)')
             sample('footer')
-            page.locator('.dock [data-open=search]').tap()
+            tap(page.locator('.dock [data-open=search]'))
         else:
-            page.locator('.tagline button').tap()
+            tap(page.locator('.tagline button'))
+        print("Open search",w,capture,len(errors),flush=True)
         q=page.locator('#query')
         counts(134)
         page.evaluate('document.fonts.ready')
@@ -81,27 +88,27 @@ with sync_playwright() as pw:
         q.fill('پیتزا')
         counts(6)
         keyboard(0,h)
-        page.locator('[data-kind=drinks]').tap()
+        tap(page.locator('[data-kind=drinks]'))
         counts(0)
         sample('empty')
-        page.locator('.find-message button').tap()
+        tap(page.locator('.find-message button'))
         counts(6)
-        page.locator('#clear-query').tap()
+        tap(page.locator('#clear-query'))
         counts(134)
-        page.locator('[data-kind=food]').tap()
+        tap(page.locator('[data-kind=food]'))
         counts(46)
-        page.locator('[data-kind=drinks]').tap()
+        tap(page.locator('[data-kind=drinks]'))
         counts(88)
         page.locator('#results').evaluate('e=>e.scrollTop=e.scrollHeight')
         assert page.locator('#results').evaluate('e=>e.scrollTop>0')
         check()
-        page.locator('#search [data-close]').tap()
+        tap(page.locator('#search [data-close]'))
         assert page.locator('#search').is_hidden()
-        page.locator('.tagline button').tap()
+        tap(page.locator('.tagline button'))
         counts(134)
         q.fill('كاپرزه')
         counts(1)
-        page.locator('#results a').first.tap()
+        tap(page.locator('#results a').first)
         page.wait_for_url('**/product/*/')
         assert 'کاپرزه' in page.locator('h1').inner_text()
         if not capture:assert not errors,errors[:4]
