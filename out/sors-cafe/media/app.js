@@ -172,41 +172,168 @@ document.addEventListener('DOMContentLoaded',()=>{
  const sheet=$('#search'), q=$('#query'), results=$('#results'), status=$('#count');
  const local=path=>new URL(path,base);
  const digits=s=>String(s).replace(/\d/g,v=>'۰۱۲۳۴۵۶۷۸۹'[v]);
- const norm=s=>s.toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[آأإ]/g,'ا').replace(/[\u064B-\u065F\u200C\sـ]/g,'');
- let data,request;
- function render(){
-  if(!data)return;
-  const term=norm(q.value);
-  const items=term?data.filter(i=>i.match.includes(term)).sort((a,b)=>Number(norm(b.name).startsWith(term))-Number(norm(a.name).startsWith(term))):data.filter(i=>i.featured);
-  status.textContent=term?(items.length?digits(items.length)+' نتیجه':'موردی پیدا نشد. نام دیگری را امتحان کنید.'):'محبوب‌ترین‌ها';
-  results.replaceChildren();
-  for(const item of items){
-   const url=local(item.page.replace(/index\.html$/,'')),img=local(item.image);
-   if(!url.href.startsWith(base.href+'product/')||!img.href.startsWith(base.href+'media/'))continue;
-   const a=document.createElement('a'),pic=new Image(),title=document.createElement('bdi'),price=document.createElement('small');
-   pic.alt='';pic.loading='lazy';pic.src=img;
-   a.href=url;title.textContent=item.name;price.textContent=digits(item.price_as_shown);
-   a.append(pic,title,price);results.append(a);
+ const heading=$('#find-heading'),clearQuery=$('#clear-query'),message=$('.find-message'),action=message.querySelector('button');
+ const kinds=all('.find-filters button');
+ const lower=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[آأإٱ]/g,'ا').replace(/[ۀة]/g,'ه').replace(/[\u064B-\u065F\u0670ـ]/g,'').replace(/[۰-۹٠-٩]/g,d=>d.charCodeAt(0)&15);
+ const words=s=>lower(s).split(/[^\p{Letter}\p{Number}]+/u).filter(Boolean);
+ const compact=s=>words(s).join('');
+ const aliases=new Map(Object.entries({
+  pizza:'پیتزا',pasta:'پاستا',salad:'سالاد',burger:'برگر',sandwich:'ساندویچ',breakfast:'صبحانه',omelet:'املت',omelette:'املت',egg:'تخم مرغ',eggs:'تخم مرغ',steak:'استیک',fries:'فرایز',bacon:'بیکن',pesto:'پستو',avocado:'اووکادو',chicken:'چیکن',beef:'بیف',cheese:'پنیر',
+  coffee:'قهوه',espresso:'اسپرسو',latte:'لاته',matcha:'ماچا',americano:'امریکانو',cappuccino:'کاپوچینو',iced:'ایس',ice:'ایس',chocolate:'چاکلت',choc:'چاکلت',mocha:'موکا',caramel:'کارامل',tea:'چای',masala:'ماسالا',milkshake:'شیک',shake:'شیک',smoothie:'اسموتی',juice:'ابمیوه',mocktail:'ماکتل',frappe:'فراپه',strawberry:'توتفرنگی',nutella:'نوتلا',lotus:'لوتوس',cold:'سرد',hot:'گرم',food:'غذا',drink:'نوشیدنی',drinks:'نوشیدنی',
+  کوزی:'cozy',الوا:'elva',هلا:'hela',میست:'mist',ویلو:'willo',وی60:'v60'
+ }));
+ const categoryIcons=['همه','نوشیدنی سرد','ماکتل','کافی گرم','قهوه سرد','فراپه','غذا های اصلی','صبحانه','شیک','ساندویچ و برگر','سالاد','دمنوش','چاکلت','تی','پیش غذا','پیتزا','اسموتی','آبمیوه'];
+ const suggestions=['آیس لاته','سالاد کاپرزه','شیک لوتوس','پیتزا چیکن پستو','لاته','آبدوغ خیار','بری پنکیک','ماچا لاته'];
+ let data,request,kind='all',loadedError=false;
+ function indexItem(item){
+  const name=compact(item.name);
+  const cats=item.listed_categories.filter(c=>c!=='همه');
+  if(cats.includes('کافی گرم'))cats.push('قهوه گرم');
+  if(cats.includes('قهوه سرد'))cats.push('کافی سرد');
+  if(cats.includes('چاکلت'))cats.push('شکلات');
+  const rank=suggestions.indexOf(item.name);
+  const label=item.group==='food'?'غذا':'نوشیدنی';
+  const fields=[name,...cats.map(compact),label,compact(item.description)];
+  if(name.includes('چیکن'))fields.push('مرغ');
+  if(name.includes('مرغ')&&!name.includes('تخممرغ'))fields.push('چیکن');
+  return {item,name,fields,order:rank>=0&&!item.no_photo?rank:item.featured?10:20};
+ }
+ function score(entry,tokens,whole){
+  if(!tokens.length)return 0;
+  if(entry.name===whole)return 6;
+  if(entry.name.startsWith(whole))return 5;
+  if(entry.name.includes(whole))return 4;
+  if(tokens.every(t=>entry.name.includes(t)))return 3;
+  if(entry.fields.some(f=>f.includes(whole)))return 2;
+  return tokens.every(t=>entry.fields.some(f=>f.includes(t)))?1:-1;
+ }
+ function element(tag,cls,content){
+  const el=document.createElement(tag);el.className=cls;
+  if(content!=null)el.textContent=content;
+  return el;
+ }
+ function icon(name){
+  const i=element('i','i i-'+name);i.setAttribute('aria-hidden','true');return i;
+ }
+ function rowFor(entry){
+  if(entry.row)return entry.row;
+  const item=entry.item;
+  const url=local(item.page.replace(/index\.html$/,'')),img=local(item.image);
+  if(!url.href.startsWith(base.href+'product/')||!img.href.startsWith(base.href+'media/'))return null;
+  const a=element('a','find-item'),photo=element('span','find-photo');
+  const name=element('span','find-name'),cost=element('span','find-cost');
+  a.href=url;
+  function showCategory(){
+   photo.classList.add('fallback');
+   const n=categoryIcons.indexOf(item.cat);
+   photo.replaceChildren(icon(n>=0?'c'+n:item.group==='food'?'utensils':'coffee'));
   }
+  if(item.no_photo)showCategory();
+  else{
+   const pic=new Image();pic.alt='';pic.loading='lazy';pic.decoding='async';pic.onerror=showCategory;
+   pic.src=img;photo.append(pic);
+  }
+  name.append(element('bdi','',item.name),element('small','',item.cat));
+  cost.append(element('bdi','',digits(item.prices_toman[0].toLocaleString('en-US').replace(/,/g,'٬'))),element('small','','تومان'));
+  a.append(photo,name,cost,icon('chevron-left'));
+  entry.row=a;
+  return a;
+ }
+ function notice(title,button,callback){
+  message.querySelector('b').textContent=title;
+  action.textContent=button;action.onclick=callback;message.hidden=false;
+ }
+ function render(){
+  if(!sheet.open)return;
+  clearQuery.hidden=!q.value;
+  for(const button of kinds)button.setAttribute('aria-pressed',String(kind===button.dataset.kind));
+  message.hidden=true;
+  const terms=words(q.value).map(t=>compact(aliases.get(t)||t));
+  const whole=terms.join('');
+  heading.textContent=whole?'نتایج جستجو':kind==='all'?'منوی سورس':kind==='drinks'?'نوشیدنی‌ها':'غذاها';
+  if(!data){
+   status.textContent=loadedError?'':'در حال دریافت منو…';
+   if(loadedError)notice('منو بارگیری نشد','تلاش دوباره',loadMenu);
+   return;
+  }
+  const matches=data.map(entry=>({entry,score:score(entry,terms,whole)})).filter(r=>r.score>=0).sort((a,b)=>b.score-a.score||a.entry.order-b.entry.order);
+  const items=matches.filter(r=>kind==='all'||r.entry.item.group===kind);
+  const rows=items.map(r=>rowFor(r.entry)).filter(Boolean);
+  for(const row of rows.slice(0,10)){
+   const image=row.querySelector('img');
+   if(image)image.loading='eager';
+  }
+  results.replaceChildren(...rows);
   results.scrollTop=0;
+  status.textContent=digits(items.length)+(whole?' نتیجه':' آیتم');
+  if(!items.length){
+   const other=matches.length>0;
+   notice(other?'در این بخش موردی پیدا نشد':'موردی پیدا نشد',other?'نمایش همهٔ نتایج':'پاک کردن جستجو',()=>{
+    if(!other)q.value='';
+    kind='all';render();q.focus({preventScroll:true});
+   });
+  }
+ }
+ function loadMenu(){
+  loadedError=false;render();
+  if(data||request)return;
+  request=fetch(local('catalog.json'),{credentials:'omit'}).then(r=>{if(!r.ok)throw Error();return r.json()})
+   .then(list=>{data=list.map(indexItem)})
+   .catch(()=>{loadedError=true})
+   .finally(()=>{request=null;render()});
+ }
+ // Safari can move the visual viewport as well as shrink it when the keyboard opens.
+ const view=window.visualViewport;
+ function fitSearch(){
+  if(!sheet.open)return;
+  const height=Math.floor(view?.height||innerHeight);
+  sheet.style.setProperty('--view-h',height+'px');
+  sheet.style.setProperty('--view-y',Math.max(0,Math.round(view?.offsetTop||0))+'px');
+  sheet.classList.toggle('keyboard',innerHeight-height>85);
+  sheet.classList.toggle('compact',height<440);
+  sheet.classList.toggle('short',height<245);
  }
  function search(){
-  if(!sheet.open)sheet.showModal();
-  q.focus();
-  if(data)return render();
-  status.textContent='در حال دریافت منو…';
-  request??=fetch(local('catalog.json'),{credentials:'omit'}).then(r=>{if(!r.ok)throw Error();return r.json()});
-  request.then(list=>{data=list.map(i=>({...i,match:norm([i.name,i.description,...i.listed_categories.filter(c=>c!=='همه')].join(' '))}));render()}).catch(()=>{request=null;status.textContent='منو بارگیری نشد. دوباره جستجو را باز کنید.'});
+  if(!sheet.open){
+   kind='all';q.value='';clearQuery.hidden=true;
+   sheet.showModal();fitSearch();
+   view?.addEventListener('resize',fitSearch);
+   view?.addEventListener('scroll',fitSearch);
+   window.addEventListener('resize',fitSearch);
+  }
+  q.focus({preventScroll:true});loadMenu();
  }
+ sheet.addEventListener('close',()=>{
+  if(sheet.open)return;
+  view?.removeEventListener('resize',fitSearch);
+  view?.removeEventListener('scroll',fitSearch);
+  window.removeEventListener('resize',fitSearch);
+  if(location.hash==='#search')history.replaceState(null,'',location.pathname+location.search);
+ });
+ sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});
+ clearQuery.onclick=()=>{q.value='';q.focus({preventScroll:true});render()};
+ for(const button of kinds)button.onclick=()=>{kind=button.dataset.kind;render()};
+ q.oninput=render;
+ q.onkeydown=e=>{
+  if(e.isComposing)return;
+  if(e.key==='ArrowDown'){e.preventDefault();results.firstElementChild?.focus()}
+  if(e.key==='Enter'){
+   e.preventDefault();
+   if(results.childElementCount===1)results.firstElementChild.click();
+   else if(results.firstElementChild)results.firstElementChild.focus({preventScroll:true});
+  }
+ };
+ results.onkeydown=e=>{
+  if(e.target===results)return;
+  if(e.key==='ArrowDown'){e.preventDefault();e.target.nextElementSibling?.focus()}
+  if(e.key==='ArrowUp'){e.preventDefault();(e.target.previousElementSibling||q).focus()}
+ };
  all('[data-open]').forEach(b=>b.onclick=()=>b.dataset.open==='search'?search():document.getElementById(b.dataset.open).showModal());
  all('dialog').forEach(d=>{
   d.querySelector('[data-close]').onclick=()=>d.close();
   d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
   d.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>d.close()));
  });
- q.oninput=render;
- q.onkeydown=e=>{if(e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();const link=results.querySelector('a');if(link)e.key==='Enter'?link.click():link.focus()}};
- results.onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();(e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling||q)?.focus()}};
  function filter(){
   if(location.hash==='#search')search();
   const mode=['#food','#drinks'].includes(location.hash)?location.hash.slice(1):'all';
