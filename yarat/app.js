@@ -312,4 +312,4 @@ const launch=$('#intro');
 launch.addEventListener('animationend',e=>{if(e.animationName==='depart')launch.hidden=true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&route()==='branches')repaint()});
 render();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{}));
