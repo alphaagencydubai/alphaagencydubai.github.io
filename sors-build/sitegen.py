@@ -162,8 +162,8 @@ def page(path,title,body,section='menu',extra='',desc=''):
 <meta name="theme-color" content="#74c4c2"><title>{headingtitle}</title><meta name="description" content="{descr}">
 <link rel="icon" href="@/media/icon.png"><link rel="apple-touch-icon" href="@/media/icon.png">
 <link rel="preload" href="@/media/IRANSansWeb_Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="@/media/site.css?v=ink44">
-<script src="@/media/app.js?v=ink44"></script></head>
+<link rel="stylesheet" href="@/media/site.css?v=find1">
+<script src="@/media/app.js?v=find1"></script></head>
 <body class="{section}" id="top">
 <div id="intro" aria-hidden="true"><div class="lockup"><img src="@/media/symbol.webp" alt="" fetchpriority="high"><img src="@/media/word.webp" alt="" fetchpriority="high"></div>{badge}</div>
 <a class="skip" href="#content">رفتن به محتوا</a>
@@ -178,16 +178,31 @@ def page(path,title,body,section='menu',extra='',desc=''):
 <div class="credit">{external('https://alphaa.agency/',badge)}</div></div></footer>
 <nav class="dock glass" aria-label="میانبرها">{links[0]}{links[1]}<button data-open="search">{ico("search")}جستجو</button><a href="@/menu/#drinks">{ico("coffee")}نوشیدنی</a><a href="@/menu/#food">{ico("utensils")}غذا</a></nav>
 <dialog id="drawer" class="glass" aria-label="فهرست"><div class="line"><strong>کافه سورس</strong>{close()}</div><nav>{''.join(links)}{external(maps,ico("map-pin")+" مسیریابی")}</nav></dialog>
-<dialog class="glass" id="search" aria-label="جستجو در منو"><div class="line"><strong>جستجو در منو</strong>{close()}</div>
-<label>{ico("search")}<input type="search" id="query" autofocus aria-label="نام یا مواد تشکیل‌دهنده" autocomplete="off" placeholder="نام یا مواد تشکیل‌دهنده…"></label>
-<p role="status" id="count"></p><div id="results"></div></dialog>{extra}</body></html>'''
+<dialog id="search" aria-label="جستجو در منو" class="finder">
+<div class="find-panel">
+<div class="find-bar">
+<div class="find-field"><i aria-hidden="true" class="i i-search"></i>
+<input type="search" id="query" autofocus dir="auto" aria-label="جستجو در منو" aria-controls="results" placeholder="نام غذا، نوشیدنی یا مواد اولیه" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="96">
+<button type="button" id="clear-query" aria-label="پاک کردن جستجو" hidden><i aria-hidden="true" class="i i-x"></i></button></div>
+<button type="button" data-close>بستن</button>
+</div>
+<div class="find-filters" role="group" aria-label="نوع منو">
+<button type="button" data-kind="all" aria-pressed="true"><i aria-hidden="true" class="i i-layout-grid"></i>همه</button>
+<button type="button" data-kind="drinks" aria-pressed="false"><i aria-hidden="true" class="i i-coffee"></i>نوشیدنی</button>
+<button type="button" data-kind="food" aria-pressed="false"><i aria-hidden="true" class="i i-utensils"></i>غذا</button>
+</div>
+<div class="find-summary"><strong id="find-heading">منوی سورس</strong><span role="status" aria-atomic="true" id="count"></span></div>
+<div id="results" aria-labelledby="find-heading" role="region"></div>
+<div class="find-message" hidden><b></b><button type="button"></button></div>
+</div>
+</dialog>{extra}</body></html>'''
     target=out/path
     target.parent.mkdir(exist_ok=True,parents=True)
     target.write_text(html.replace('@/',root))
 page('index.html','خانه',f'''<section class="hero"><div class="wrap">
 <div class="tagline"><h1 dir="ltr">Have a Good Time<br>With Sors</h1>{search()}</div>
 <a href="{link(popular[0]['page'])}" class="dish"><img src="@/media/hero.webp" alt="آبدوغ خیار" fetchpriority="high"><span class="glass">آبدوغ خیار {ico('arrow-up-left')}</span></a>
-</div></section><div class="wrap start">{categories()}{heading("محبوب‌ترین‌ها","menu/")}{grid(sorted(popular,key=lambda p:bool(p.get("no_photo"))))}{heading("رویدادهای اخیر","event/")}{stories()}</div>''','home')
+</div></section><div class="wrap start">{categories()}{heading("محبوب‌ترین‌ها","menu/")}{grid(sorted(popular,key=lambda p:bool(p.get("no_photo"))))}</div>''','home')
 def top(title,has_search=False):
     return '<div class="mast"><div class="wrap"><h1>'+esc(title)+'</h1>'+(search() if has_search else '')+'</div></div>'
 def menu(path,cat):

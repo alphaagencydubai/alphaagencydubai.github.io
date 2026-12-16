@@ -69,10 +69,6 @@ with sync_playwright() as pw:
             if live:
                 page.wait_for_timeout(1750)
                 assert page.locator('#intro .alpha .byline').evaluate("e=>parseFloat(getComputedStyle(e).opacity) > .95")
-            if not live:
-                for pos in [240,570,900,1230,1550,2010,2500,2970,3340,3610,3880,4070,4270]:
-                    page.wait_for_timeout(max(1,pos-(time.monotonic()-start)*1000))
-                    shot('moment-'+str(pos)+'-')
             page.locator('#intro').wait_for(state='hidden',timeout=6200)
             elapsed=time.monotonic()-start
             print('Observed opening',w,round(elapsed,2),flush=True)
@@ -92,6 +88,16 @@ with sync_playwright() as pw:
             page.locator('.rail .prev:enabled').wait_for()
         page.locator('.tagline button').click()
         q=page.locator('#query')
+        page.locator('#results a').first.wait_for()
+        assert page.locator('#results a').count()==134
+        shot('finder')
+        assert page.locator('main .stories').count()==0
+        q.fill('pizza')
+        assert page.locator('#results a').count()==6
+        q.press('ArrowDown')
+        assert page.locator('#results a').first.evaluate("e=>e===document.activeElement")
+        page.keyboard.press('ArrowUp')
+        assert q.evaluate("e=>e===document.activeElement")
         q.fill('no-such-item')
         page.get_by_text('موردی پیدا نشد',exact=False).wait_for()
         q.fill('كاپرزه')
