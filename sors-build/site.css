@@ -117,25 +117,47 @@ dialog input{width:100%;min-width:0;color:var(--ink);font-size:16px}
 #drawer a{padding:16px 8px}
 dialog#zoom{padding:0;width:min(94%,80vh,800px);background:white}
 #zoom button{position:absolute;left:16px;top:16px;background:#e8f4f4}
+/* Sors entrance. Draw the original lettering over slowly moving, refracted light. */
 #intro{display:none}
-.enter #intro{display:grid;place-items:center;position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 40%,#83d3cb,#47a8aa);overflow:hidden;animation:out 2.5s both;pointer-events:none}
-.enter #intro:before,.enter #intro:after{content:"";position:absolute;top:42%;left:50%;border:1px solid #ffffff50;border-radius:50%;width:180px;height:180px;animation:ripple 2.1s .13s both}
-.enter #intro:after{animation-delay:.45s}
-.lockup{width:min(42vw,195px);position:relative;display:grid;justify-items:center;gap:18px;filter:drop-shadow(0 6px 12px #076c7318)}
-.lockup img:first-child{width:50%;animation:turn 1.18s var(--curve) both}
-.lockup img+img{animation:reveal .83s .48s var(--curve) both}
-#intro .alpha{position:absolute;bottom:max(9%,env(safe-area-inset-bottom));filter:brightness(0) invert(1);animation:lift .64s .72s both}
-@keyframes out{0%,83%{opacity:1;visibility:visible}99%{opacity:0;transform:scale(1.05);visibility:visible}100%{opacity:0;visibility:hidden;transform:scale(1.05)}}
-@keyframes turn{from{transform:rotate(-140deg) scale(.38);opacity:0;filter:blur(9px)}55%{opacity:1;filter:blur(0)}78%{transform:rotate(7deg) scale(1.05)}to{transform:none}}
-@keyframes reveal{from{clip-path:inset(0 50%);transform:translateY(12px);opacity:0}to{clip-path:inset(0);opacity:1;transform:none}}
-@keyframes ripple{from{transform:translate(-50%,-50%) scale(.38);opacity:0}30%{opacity:.8}to{transform:translate(-50%,-50%) scale(5);opacity:0}}
+.enter #intro{display:block;position:fixed;inset:0;isolation:isolate;z-index:20;overflow:hidden;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:#075658}
+.enter .brand img{opacity:0}
+.enter #intro.playing{background:none}
+#intro .pool{position:absolute;inset:0;overflow:hidden;contain:strict;background:
+ radial-gradient(ellipse at 48% 46%,#298987 0%,transparent 59%),
+ linear-gradient(132deg,#09393e,#0c6063 52%,#0d464e)}
+.pool::before,.pool::after,.pool b{content:"";position:absolute;pointer-events:none}
+.pool::before{inset:-25%;background:
+ radial-gradient(ellipse 32% 45% at 24% 31%,#b1fff2aa,transparent 71%),
+ radial-gradient(ellipse 32% 46% at 76% 75%,#7efde9aa,transparent 72%),
+ radial-gradient(ellipse at 47% 25%,#59cbc38c,transparent 63%);
+ opacity:.33}
+.playing .pool::before{animation:tide 5.2s cubic-bezier(.36,0,.26,1) both}
+.pool::after{inset:0;background:radial-gradient(ellipse at center,transparent 42%,#032a351f 73%,#032a3559)}
+.pool b{border-radius:50%;width:145vmax;height:90vmax;background:
+ radial-gradient(ellipse at 50% 50%,transparent 54%,#b3fff509 61%,#dcfffb38 68.3%,#cbfdfd21 69.55%,#086d735e 70.24%,#d1fff5aa 70.61%,transparent 70.72%);
+ box-shadow:inset 0 0 7vmin #68f2e54d,0 0 4vmin #0f9f9e66,0 1px 3px #69e4da66}
+.pool b:first-child{bottom:59%;right:35%;transform:rotate(-34deg)}
+.pool b:last-child{top:59%;left:35%;transform:rotate(-34deg)}
+.playing .pool b{animation:drift 5.2s cubic-bezier(.36,0,.2,1) both}
+.playing .pool b:last-child{animation-name:counter}
+@keyframes tide{from{transform:translate(-5%,8%) rotate(-12deg);opacity:.28}55%{opacity:.85}to{transform:translate(5%,-3%) rotate(9deg);opacity:1}}
+@keyframes drift{from{transform:translate(-4%,1%) rotate(-42deg)}to{transform:translate(6%,-5%) rotate(-20deg)}}
+@keyframes counter{from{transform:translate(4%,-1%) rotate(-42deg)}to{transform:translate(-6%,5%) rotate(-20deg)}}
+#intro .lockup{position:absolute;top:47%;left:50%;width:min(48vw,216px,48vh);aspect-ratio:520/602;transform:translate(-50%,-50%);transform-origin:center;opacity:0;direction:ltr}
+#intro .lockup>img{display:none}
+#intro .lockup canvas{position:absolute;display:block;left:0;width:100%;height:auto;overflow:visible}
+#intro canvas.emblem{width:48.08%;left:25.96%;top:0;transform-origin:center}
+#intro canvas.letters{bottom:0}
+#intro .alpha{position:absolute;bottom:max(7%,calc(env(safe-area-inset-bottom) + 18px));left:50%;transform:translateX(-50%);filter:brightness(0) invert(1);opacity:0;white-space:nowrap}
+#intro.playing .alpha{animation:credit-in 5.2s both}
+@keyframes credit-in{0%,22%{opacity:0;transform:translate(-50%,9px)}41%,76%{opacity:.93;transform:translate(-50%,0)}88%,100%{opacity:0;transform:translate(-50%,-6px)}}
+@media(max-height:460px){#intro .alpha{bottom:4%;font-size:12px}#intro .alpha img{width:28px;height:28px}}
 @keyframes lift{from{opacity:0;transform:translateY(15px) scale(.99)}to{opacity:1;transform:none}}
 @keyframes fade{to{opacity:0}}
 @view-transition{navigation:auto}
 ::view-transition-old(root){animation:fade .16s ease both}
 ::view-transition-new(root){animation:lift .34s var(--curve) both}
-.enter main,.enter header{animation:lift .52s 2s var(--curve) backwards}
-@supports not (view-transition-name:root){html:not(.enter) main{animation:lift .32s var(--curve)}}
+@supports not (view-transition-name:root){html:not(.enter):not(.arrived) main{animation:lift .32s var(--curve)}}
 @media(max-width:900px){
  .bar{gap:20px}.bar nav{gap:6px}.foot{gap:22px}
  .categories a{min-width:91px}.categories span{width:78px;height:78px}

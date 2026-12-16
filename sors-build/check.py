@@ -59,10 +59,21 @@ with sync_playwright() as pw:
             clean()
         go('')
         if w in (390,1440):
-            assert page.locator('#intro').evaluate("e=>getComputedStyle(e).animationDuration")=='2.5s'
-            page.wait_for_timeout(1050)
-            shot('intro')
-        page.locator('#intro').wait_for(state='hidden',timeout=4000)
+            page.locator('#intro.playing').wait_for(timeout=4000)
+            import time
+            start=time.monotonic()
+            if not live:
+                for pos in [540,1150,1720,2290,2990,3670,4470,4850,5090]:
+                    page.wait_for_timeout(max(1,pos-(time.monotonic()-start)*1000))
+                    shot('moment-'+str(pos)+'-')
+            page.locator('#intro').wait_for(state='hidden',timeout=6200)
+            elapsed=time.monotonic()-start
+            print('Observed opening',w,round(elapsed,2),flush=True)
+            assert 4.25<elapsed<6.2
+            assert page.locator('header .brand img').evaluate("e=>getComputedStyle(e).opacity")=='1'
+        else:
+            assert page.locator('#intro').is_hidden()
+        page.locator('#intro').wait_for(state='hidden',timeout=6400)
         clean()
         assert page.locator('.categories a').count()==18
         shot('home')
@@ -104,13 +115,18 @@ with sync_playwright() as pw:
         assert page.locator('.card').count()==5
         clean()
         go('event/')
+        if w in (390,1440):
+            page.keyboard.press('Escape')
+            page.locator('#intro').wait_for(state='hidden',timeout=950)
         assert page.locator('.stories a').count()==2
         page.locator('.stories a').first.click()
         page.wait_for_url('**/events/*/')
         assert page.locator('.detail p').inner_text()
         go('about/')
         assert page.locator('aside a').count()==4
-        page.locator('#intro').wait_for(state='hidden')
+        if w in (390,1440):
+            page.locator('#intro.playing').click(position={'x':90,'y':210})
+        page.locator('#intro').wait_for(state='hidden',timeout=900)
         shot('about')
         page.locator('footer').scroll_into_view_if_needed()
         shot('footer')

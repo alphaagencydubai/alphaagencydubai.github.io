@@ -12,12 +12,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          git fetch --depth=1 origin 0159dd4da887d1af946318897c3d50f914e5bd32
-          git archive 0159dd4da887d1af946318897c3d50f914e5bd32 sors-cafe | tar -xf - -C "$RUNNER_TEMP"
           python -m pip install beautifulsoup4==4.13.4 Pillow==11.3.0 playwright==1.52.0
-          npm install --prefix "$RUNNER_TEMP" --ignore-scripts lucide-static@0.468.0
-          mkdir -p qa out/sors-cafe
-          python sors-build/sitegen.py
+          cp sors-build/app.js out/sors-cafe/media/app.js
+          python - <<'PY'
+          from pathlib import Path
+          file=Path('out/sors-cafe/media/site.css')
+          original=file.read_text()
+          icons=original[original.rindex('}\n.i-',0,original.index('--src:url(icons/'))+2:]
+          assert 'keyframes' not in icons
+          file.write_text(Path('sors-build/site.css').read_text()+icons)
+          PY
       - name: Validate links and run browser tests
         run: python sors-build/check.py
       - name: Save QA images for review if a check fails
