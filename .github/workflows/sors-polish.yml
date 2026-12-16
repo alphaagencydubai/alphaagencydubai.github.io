@@ -18,7 +18,15 @@ jobs:
           npm install --prefix "$RUNNER_TEMP" --ignore-scripts lucide-static@0.468.0
           mkdir -p qa out/sors-cafe
           python sors-build/sitegen.py
-          python sors-build/check.py
+      - name: Validate links and run browser tests
+        run: python sors-build/check.py
+      - name: Save QA images for review if a check fails
+        if: failure()
+        run: |
+          git add -f -- qa
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Save diagnostic screenshots from Sors staging checks" && git push origin HEAD:refs/heads/polish/sors-20261216
+      - name: Record verified build
+        run: |
           git add -f -- qa out/sors-cafe
           tree=$(git write-tree)
           subtree=$(git rev-parse "$tree:out/sors-cafe")

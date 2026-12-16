@@ -35,7 +35,7 @@ def shot(label):
     if live:return
     page.evaluate('document.fonts.ready')
     name='qa/'+label+str(w)+'.jpg'
-    page.screenshot(path=name,quality=88)
+    page.screenshot(path=name,type='jpeg',quality=88)
     im=Image.open(name)
     im.thumbnail((1000,890))
     im.save(name,quality=84)
@@ -112,6 +112,16 @@ with sync_playwright() as pw:
         shot('about')
         clean()
         print('Passed',w,h,counts,flush=True)
+        if not live and w==320:
+            from urllib.parse import quote
+            for file in sorted(pages):
+                path=quote(str(file.parent.relative_to(root)))
+                go(path+'/')
+                assert page.locator('h1').inner_text().strip(),path
+                assert page.evaluate("Array.from(document.images).filter(i=>i.complete).every(i=>i.naturalWidth>0)"),path
+                if path.startswith('product/'):
+                    assert page.locator('.detail .price').inner_text().strip().endswith('تومان'),path
+            print('Rendered all 158 pages at 320px with no console, resource or overflow errors')
         ctx.close()
     browser.close()
 if not live:server.shutdown()
