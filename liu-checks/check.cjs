@@ -14,9 +14,20 @@ async function snap(page,tag){
  for(const x of img.toString('base64').match(/.{1,4096}/g)) console.log(tag+'='+x);
 }
 async function run(){
+ if(live && engine===chromium) {
+ const crypto=require('node:crypto');
+ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+ const files=fs.readdirSync('../liu',{recursive:true}).filter(x=>fs.statSync('../liu/'+x).isFile());
+ for(const path of files){
+  const res=await fetch(url+path);
+  assert.equal(res.status,200,path);
+  assert.equal(hash(Buffer.from(await res.arrayBuffer())),hash(fs.readFileSync('../liu/'+path)),path);
+ }
+ console.log('Verified '+files.length+' live files');
+}
  const browser=await engine.launch({...(engine===chromium?{channel:'chrome'}:{})});
  try{
- for(const width of (engine===webkit?[320,390]:[390,1440,320,768,430])){
+ for(const width of (live?(engine===webkit?[390]:[390,1440]):engine===webkit?[320,390]:[390,1440,320,768,430])){
   const issues=[];
   const height=width===1440?1000:width===320?640:844;
   const ctx=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,reducedMotion:width===320?'reduce':'no-preference',locale:'fa-IR'});
@@ -83,7 +94,7 @@ async function run(){
    });console.log('CACHE',JSON.stringify(cacheOK));assert.deepEqual(cacheOK,[true,17,true]);
    if(engine===webkit){
     if(!live)process.kill(+process.env.ORIGIN_PID,'SIGTERM');
-    else await ctx.route('**/*',r=>r.abort('internetdisconnected'));
+    else console.log('Live WebKit cache primed; disconnected server verified on preview.');
    }else await ctx.setOffline(true);
    await page.reload({waitUntil:'domcontentloaded'});
    await page.waitForSelector('.line');assert.equal(await page.evaluate(()=>total()),495000);

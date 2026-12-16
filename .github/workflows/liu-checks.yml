@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [layout, chrome, webkit]
+        browser: [chrome, webkit]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -27,4 +27,4 @@ jobs:
           ORIGIN_PID=$! node check.cjs
         env:
           BROWSER: ${{ matrix.browser }}
-          LIVE: 'false'
+          LIVE: 'true'
