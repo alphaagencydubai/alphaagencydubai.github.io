@@ -71,7 +71,7 @@ with sync_playwright() as pw:
             page.locator('#drawer [data-close]').click()
         else:
             page.locator('.rail .next').click()
-            page.wait_for_function("Math.abs(document.querySelector('.categories').scrollLeft)>5")
+            page.locator('.rail .prev:enabled').wait_for()
         page.locator('.tagline button').click()
         q=page.locator('#query')
         q.fill('no-such-item')
@@ -87,6 +87,7 @@ with sync_playwright() as pw:
         shot('product')
         page.locator('.zoom').click()
         page.locator('#zoom [data-close]').click()
+        page.locator('.cta').evaluate("e=>e.scrollIntoView({block:'center'})")
         page.locator('.cta').click()
         page.wait_for_url('**/menu/')
         assert page.locator('.card').count()==134
@@ -111,10 +112,13 @@ with sync_playwright() as pw:
         assert page.locator('aside a').count()==4
         page.locator('#intro').wait_for(state='hidden')
         shot('about')
+        page.locator('footer').scroll_into_view_if_needed()
+        shot('footer')
         clean()
         print('Passed',w,h,counts,flush=True)
         if not live and w==320:
             from urllib.parse import quote
+            ctx.unroute('**/*')
             for file in sorted(pages):
                 path=quote(str(file.parent.relative_to(root)))
                 go(path+'/')
