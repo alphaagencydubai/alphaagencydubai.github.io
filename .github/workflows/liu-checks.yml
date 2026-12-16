@@ -1,0 +1,21 @@
+name: Liu preview checks
+on:
+  push:
+    branches: [preview/liu-20261216]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            liu
+            liu-checks
+      - run: |
+          cd liu-checks
+          npm install --no-audit --no-fund --no-save sharp@0.34.5 playwright@1.56.1
+          node check.cjs
