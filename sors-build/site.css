@@ -146,8 +146,8 @@ dialog#zoom{padding:0;width:min(94%,80vh,800px);background:white}
 #intro .lockup{position:absolute;top:47%;left:50%;width:min(48vw,216px,48vh);aspect-ratio:520/602;transform:translate(-50%,-50%);transform-origin:center;opacity:0;direction:ltr}
 #intro .lockup>img{display:none}
 #intro .lockup canvas{position:absolute;display:block;left:0;width:100%;height:auto;overflow:visible}
-#intro canvas.emblem{width:48.08%;left:25.96%;top:0;transform-origin:center}
-#intro canvas.letters{bottom:0}
+#intro canvas.emblem{width:62.646%;left:18.677%;top:-6.292%;transform-origin:center}
+#intro canvas.letters{width:107.692%;left:-3.846%;bottom:-3.322%}
 #intro .alpha{position:absolute;bottom:max(7%,calc(env(safe-area-inset-bottom) + 18px));left:50%;transform:translateX(-50%);filter:brightness(0) invert(1);opacity:0;white-space:nowrap}
 #intro.playing .alpha{animation:credit-in 5.2s both}
 @keyframes credit-in{0%,22%{opacity:0;transform:translate(-50%,9px)}41%,76%{opacity:.93;transform:translate(-50%,0)}88%,100%{opacity:0;transform:translate(-50%,-6px)}}

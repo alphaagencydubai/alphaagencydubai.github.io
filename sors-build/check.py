@@ -63,7 +63,7 @@ with sync_playwright() as pw:
             import time
             start=time.monotonic()
             if not live:
-                for pos in [540,1150,1720,2290,2990,3670,4470,4850,5090]:
+                for pos in [540,1150,1720,2290,2990,3670,4280,4560,4750,4940,5120]:
                     page.wait_for_timeout(max(1,pos-(time.monotonic()-start)*1000))
                     shot('moment-'+str(pos)+'-')
             page.locator('#intro').wait_for(state='hidden',timeout=6200)

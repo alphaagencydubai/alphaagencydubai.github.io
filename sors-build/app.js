@@ -48,7 +48,9 @@ if(intro){
     ctx.lineJoin=ctx.lineCap='round';
     return ctx;
    }
-   const emblem=surface('emblem',330,330),letters=surface('letters',520,288);
+   const emblem=surface('emblem',430,430),letters=surface('letters',560,328);
+   // Overscan keeps the glow round as each pen approaches an edge.
+   emblem.translate(50,50);letters.translate(20,20);
    // Each pen follows the centre of a stroke. The source alpha supplies its exact edges.
    function pen(d,from,to,width){
     const track=document.createElementNS('http://www.w3.org/2000/svg','path');
@@ -80,7 +82,7 @@ if(intro){
     if(k<1)lights.push(p.track.getPointAtLength(distance));
    }
    function paint(ctx,img,lights,t,finish){
-    const {width:w,height:h}=ctx.canvas;
+    const [w,h]=ctx===emblem?[330,330]:[520,288];
     // Finish against the unmodified logo, avoiding small gaps between pen passes.
     if(t>finish-100){
      ctx.globalAlpha=phase(t,finish-100,finish);
@@ -104,14 +106,14 @@ if(intro){
    }
    function draw(t){
     const lights=[];
-    emblem.clearRect(0,0,330,330);stroke(emblem,curl,t,lights);
+    emblem.clearRect(-50,-50,430,430);stroke(emblem,curl,t,lights);
     emblem.save();emblem.translate(330,330);emblem.rotate(Math.PI);
     stroke(emblem,curl,t,[]);emblem.restore();
     if(lights.length)lights.push({x:330-lights[0].x,y:330-lights[0].y});
     paint(emblem,mark,lights,t,1520);
     if(t<1450)return;
     const nibs=[];
-    letters.clearRect(0,0,520,288);
+    letters.clearRect(-20,-20,560,328);
     for(const p of lines)stroke(letters,p,t,nibs);
     paint(letters,type,nibs,t,3590);
    }
@@ -130,14 +132,19 @@ if(intro){
     if(t>=5200||window.scrollY>5)return stop();
     if(cover.clientWidth!==geometry.w||cover.clientHeight!==geometry.h)measure();
     const {dx,dy,ratio,rise}=geometry;
-    const settle=phase(t,870,2130),dock=phase(t,4040,5110);
+    const settle=phase(t,870,2130),dock=phase(t,3960,4810);
     const size=1+(ratio-1)*dock;
     const y=rise*(1-settle)+dy*dock;
     lock.style.transform='translate(-50%,-50%) translate3d('+(dx*dock)+'px,'+y+'px,0) scale('+size+')';
     lock.style.opacity=String(phase(t,0,155));
     emblem.canvas.style.transform='scale('+(1+.58*(1-settle))+')';
-    pool.style.opacity=String(1-phase(t,4140,5070));
-    if(t<4230)draw(t);
+    // Peel away from the bottom. Keep the headline covered until the mark clears it.
+    if(t>4060){
+     const lift=phase(t,4060,5220);
+     pool.style.clipPath='ellipse(98% '+(120-116*lift)+'% at 50% 0%)';
+     pool.style.opacity=String(1-phase(t,4730,5180));
+    }
+    if(t<4220)draw(t);
     raf=requestAnimationFrame(tick);
    }
    raf=requestAnimationFrame(tick);
