@@ -1,0 +1,21 @@
+['catalog.json']
+['DanaFaNum-UltraLight.woff2', 'YekanBakhFaNum-Light.woff2', 'IRANYekanWebBlack.woff2', 'IRANSansWeb.woff2', 'PeydaWebFaNum-Black.woff2', 'iransansdnweblight.woff2', 'Rokh-Black.woff2', 'Yekan.woff2', 'IRANYekanWebExtraBold.woff2', 'PeydaWebFaNum-Thin.woff2', 'IRANSansWeb_FaNum.woff2', 'DanaFaNum-DemiBold.woff2', 'PeydaWebFaNum-Regular.woff2', 'RokhFaNum-SemiBold.woff2', 'PeydaWeb-SemiBold.woff2', 'Dana-Medium.woff2', 'IRANYekanXFaNum-Bold.woff2', 'IRANSansWeb_Medium.woff2', 'Rokh-Regular.woff2', 'RokhFaNum-Medium.woff2', 'PeydaWeb-Medium.woff2', 'Rokh-UltraBold.woff2', 'IRANYekanWebLight.woff2', 'robotolight.woff2', 'Dana-Thin.woff2', 'DanaFaNum-Medium.woff2', 'Dana-Bold.woff2', 'IRANSansWeb_Black.woff2', 'DanaFaNum-ExtraBold.woff2', 'DanaFaNum-Light.woff2', 'KalamehWeb_Regular.woff2', 'PeydaWebFaNum-Bold.woff2', 'IRANSansWeb_UltraLight.woff2', 'Dana-Light.woff2', 'robotobold.woff2', 'iransansdnweb.woff2', 'YekanBakhFaNum-Black.woff2', 'PeydaWeb-Regular.woff2', 'IRANYekanWebBold.woff2', 'Rokh-Light.woff2', 'IRANYekanXFaNum-Regular.woff2', 'DanaFaNum-Black.woff2', 'IRANSansWeb_Light.woff2', 'YekanBakhFaNum-Regular.woff2', 'YekanBakh-Regular.woff2', 'YekanBakhFaNum-Thin.woff2', 'YekanBakhFaNum-SemiBold.woff2', 'IRANYekanWebThin.woff2', 'Dana-UltraLight.woff2', 'iransansdnbold.woff2', 'DanaFaNum-Bold.woff2', 'RokhFaNum-Regular.woff2', 'iransansdnwebbold.woff2', 'Rokh-SemiBold.woff2', 'YekanBakhFaNum-ExtraBold.woff2', 'DanaFaNum-Thin.woff2', 'PeydaWeb-Black.woff2', 'YekanBakh-Bold.woff2', 'IRANYekanWebRegular.woff2', 'iransansdn.woff2', 'RokhFaNum-Normal.woff2', 'IRANYekanX-Regular.woff2', 'RokhFaNum-UltraBold.woff2', 'KalamehWeb_Black.woff2', 'Dana-Black.woff2', 'IRANYekanX-Bold.woff2', 'PeydaWebFaNum-Light.woff2', 'robotoregular.woff2', 'RokhFaNum-ExtraLight.woff2', 'IRANSansWeb_FaNum_Bold.woff2', 'RokhFaNum-Black.woff2', 'Dana-Regular.woff2', 'PeydaWeb-Bold.woff2', 'YekanBakhFaNum-Bold.woff2', 'Rokh-ExtraLight.woff2', 'YekanBakh-ExtraBlack.woff2', 'RokhFaNum-Light.woff2', 'Rokh-Bold.woff2', 'IRANSansWeb_FaNum_Medium.woff2', 'PeydaWeb-Light.woff2', 'IRANSansWeb_Bold.woff2', 'IRANSansWeb_FaNum_Light.woff2', 'PeydaWeb-Thin.woff2', 'YekanBakh-ExtraBold.woff2', 'IRANSansWeb_FaNum_Black.woff2', 'YekanBakh-Thin.woff2', 'DanaFaNum-Regular.woff2', 'YekanBakh-SemiBold.woff2', 'PeydaWebFaNum-SemiBold.woff2', 'Dana-DemiBold.woff2', 'PeydaWebFaNum-ExtraBold.woff2', 'IRANSansWeb_FaNum_UltraLight.woff2', 'Rokh-Medium.woff2', 'PeydaWebFaNum-Medium.woff2', 'YekanBakhFaNum-ExtraBlack.woff2', 'KalamehWeb_thin.woff2', 'iransansdnlight.woff2', 'PeydaWeb-ExtraBold.woff2', 'Dana-ExtraBold.woff2', 'RokhFaNum-Bold.woff2', 'Rokh-Normal.woff2', 'PeydaWebFaNum-ExtraLight.woff2', 'KalamehWeb_Bold.woff2', 'IRANYekanWebExtraBlack.woff2', 'YekanBakh-Light.woff2', 'PeydaWeb-ExtraLight.woff2', 'IRANYekanWebMedium.woff2', 'YekanBakh-Black.woff2', 'WooCommerce.woff2']
+['SORSMAP-1320x705.jpg', 'SORSMAP-2048x1094.jpg', 'SORSMAP-1024x547.jpg', 'SORSMAP-1536x820.jpg', 'SORSMAP-768x410.jpg', 'SORSMAP-600x320.jpg', 'SORSMAP-300x160.jpg']
+Logo3-scaled.png
+Logo2-884x1024.png
+Logo2-884x1024.png
+icons8-breakfast-pastel-glyph-96.png
+MENU-ABDUQ-1-1024x1024.jpg
+menu131-1024x1024.jpg
+menu8-1024x1024.jpg
+IMG_0995-1024x1024.jpg
+menu101-1024x1024.jpg
+menu101-1024x1024.jpg
+menu121-1024x1024.jpg
+menu121-1024x1024.jpg
+s-1024x1024.jpg
+s-1024x1024.jpg
+ss-1024x1024.jpg
+ss-1024x1024.jpg
+Logo1-884x1024.png
+Logo1-884x1024.png
