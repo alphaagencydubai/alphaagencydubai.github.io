@@ -1,0 +1,1627 @@
+[
+  {
+    "name": "cozy",
+    "price_as_shown": "480.000 تومان",
+    "prices_toman": [
+      480000
+    ],
+    "description": null,
+    "listed_categories": [
+      "همه",
+      "چاکلت"
+    ],
+    "page": "product/cozy/index.html"
+  },
+  {
+    "name": "Elva",
+    "price_as_shown": "310.000 تومان",
+    "prices_toman": [
+      310000
+    ],
+    "description": null,
+    "listed_categories": [
+      "دمنوش"
+    ],
+    "page": "product/elva/index.html"
+  },
+  {
+    "name": "Hela",
+    "price_as_shown": "320.000 تومان",
+    "prices_toman": [
+      320000
+    ],
+    "description": null,
+    "listed_categories": [
+      "دمنوش"
+    ],
+    "page": "product/hela/index.html"
+  },
+  {
+    "name": "Mist",
+    "price_as_shown": "470.000 تومان",
+    "prices_toman": [
+      470000
+    ],
+    "description": null,
+    "listed_categories": [
+      "نوشیدنی سرد",
+      "همه"
+    ],
+    "page": "product/mist/index.html"
+  },
+  {
+    "name": "V60",
+    "price_as_shown": "445.000 تومان",
+    "prices_toman": [
+      445000
+    ],
+    "description": null,
+    "listed_categories": [
+      "همه",
+      "کافی گرم"
+    ],
+    "page": "product/v60/index.html"
+  },
+  {
+    "name": "willo",
+    "price_as_shown": "490.000 تومان",
+    "prices_toman": [
+      490000
+    ],
+    "description": null,
+    "listed_categories": [
+      "همه",
+      "چاکلت"
+    ],
+    "page": "product/willo/index.html"
+  },
+  {
+    "name": "آبدوغ خیار",
+    "price_as_shown": "400.000 تومان",
+    "prices_toman": [
+      400000
+    ],
+    "description": null,
+    "listed_categories": [
+      "پیش غذا"
+    ],
+    "page": "product/%D8%A2%D8%A8%D8%AF%D9%88%D8%BA-%D8%AE%DB%8C%D8%A7%D8%B1/index.html"
+  },
+  {
+    "name": "آفتاب",
+    "price_as_shown": "310.000 تومان",
+    "prices_toman": [
+      310000
+    ],
+    "description": null,
+    "listed_categories": [
+      "دمنوش",
+      "همه"
+    ],
+    "page": "product/%D8%A2%D9%81%D8%AA%D8%A7%D8%A8/index.html"
+  },
+  {
+    "name": "آفوگاتو",
+    "price_as_shown": "450.000 تومان",
+    "prices_toman": [
+      450000
+    ],
+    "description": null,
+    "listed_categories": [
+      "کافی گرم"
+    ],
+    "page": "product/%D8%A2%D9%81%D9%88%DA%AF%D8%A7%D8%AA%D9%88/index.html"
+  },
+  {
+    "name": "آمریکانو",
+    "price_as_shown": "335.000 تومان",
+    "prices_toman": [
+      335000
+    ],
+    "description": null,
+    "listed_categories": [
+      "کافی گرم"
+    ],
+    "page": "product/%D8%A2%D9%85%D8%B1%DB%8C%DA%A9%D8%A7%D9%86%D9%88/index.html"
+  },
+  {
+    "name": "آمریکانو ۱۰۰",
+    "price_as_shown": "360.000 تومان",
+    "prices_toman": [
+      360000
+    ],
+    "description": null,
+    "listed_categories": [
+      "کافی گرم"
+    ],
+    "page": "product/%D8%A2%D9%85%D8%B1%DB%8C%DA%A9%D8%A7%D9%86%D9%88-%DB%B1%DB%B0%DB%B0/index.html"
+  },
+  {
+    "name": "آووکادو حمص",
+    "price_as_shown": "449.000 تومان",
+    "prices_toman": [
+      449000
+    ],
+    "description": "دیپ نخود و ارده, آووکادو مزه دار شده",
+    "listed_categories": [
+      "همه",
+      "پیش غذا"
+    ],
+    "page": "product/%D8%A2%D9%88%D9%88%DA%A9%D8%A7%D8%AF%D9%88-%D8%AD%D9%85%D8%B5/index.html"
+  },
+  {
+    "name": "آیس آمریکانو",
+    "price_as_shown": "375.000 تومان",
+    "prices_toman": [
+      375000
+    ],
+    "description": null,
+    "listed_categories": [
+      "قهوه سرد"
+    ],
+    "page": "product/%D8%A2%DB%8C%D8%B3-%D8%A2%D9%85%D8%B1%DB%8C%DA%A9%D8%A7%D9%86%D9%88/index.html"
+  },
+  {
+    "name": "آیس آمریکانو ۱۰۰",
+    "price_as_shown": "390.000 تومان",
+    "prices_toman": [
+      390000
+    ],
+    "description": null,
+    "listed_categories": [
+      "قهوه سرد"
+    ],
+    "page": "product/%D8%A2%DB%8C%D8%B3-%D8%A2%D9%85%D8%B1%DB%8C%DA%A9%D8%A7%D9%86%D9%88-%DB%B1%DB%B0%DB%B0/index.html"
+  },
+  {
+    "name": "آیس اسپرولینا",
+    "price_as_shown": "520.000 تومان",
+    "prices_toman": [
+      520000
+    ],
+    "description": null,
+    "listed_categories": [
+      "نوشیدنی سرد",
+      "همه"
+    ],
+    "page": "product/%D8%A2%DB%8C%D8%B3-%D8%A7%D8%B3%D9%BE%D8%B1%D9%88%D9%84%DB%8C%D9%86%D8%A7/index.html"
+  },
+  {
+    "name": "آیس توت فرنگی",
+    "price_as_shown": "440.000 تومان",
+    "prices_toman": [
+      440000
+    ],
+    "description": null,
+    "listed_categories": [
+      "نوشیدنی سرد",
+      "همه"
+    ],
+    "page": "product/%D8%A2%DB%8C%D8%B3-%D8%AA%D9%88%D8%AA-%D9%81%D8%B1%D9%86%DA%AF%DB%8C/index.html"
+  },
+  {
+    "name": "آیس تی",
+    "price_as_shown": "400.000 تومان",
+    "prices_toman": [
+      400000
+    ],
+    "description": null,
+    "listed_categories": [
+      "نوشیدنی سرد",
+      "همه"
+    ],
+    "page": "product/%D8%A2%DB%8C%D8%B3-%D8%AA%DB%8C/index.html"
+  },
+  {
+    "name": "آیس لاته",
+    "price_as_shown": "310.000 تومان",
+    "prices_toman": [
+      310000
+    ],
+    "description": null,
+    "listed_categories": [
+      "قهوه سرد",
+      "همه"
+    ],
+    "page": "product/%D8%A2%DB%8C%D8%B3-%D9%84%D8%A7%D8%AA%D9%87/index.html"
+  },
+  {
+    "name": "آیس لاته",
+    "price_as_shown": "420.000 تومان",
+    "prices_toman": [
+      420000
+    ],
+    "description": null,
+    "listed_categories": [
+      "قهوه سرد",
+      "همه"
+    ],
+    "page": "product/%D8%A2%DB%8C%D8%B3-%D9%84%D8%A7%D8%AA%D9%87-2/index.html"
+  },
+  {
+    "name": "آیس لاته توت فرنگی",
+    "price_as_shown": "480.000 تومان",
+    "prices_toman": [
+      480000
+    ],
+    "description": null,
+    "listed_categories": [
+      "قهوه سرد"
+    ],
+    "page": "product/%D8%A2%DB%8C%D8%B3-%D9%84%D8%A7%D8%AA%D9%87-%D8%AA%D9%88%D8%AA-%D9%81%D8%B1%D9%86%DA%AF%DB%8C/index.html"
+  },
+  {
+    "name": "آیس لاته زعفران",
+    "price_as_shown": "520.000 تومان",
+    "prices_toman": [
+      520000
+    ],
+    "description": null,
+    "listed_categories": [
+      "قهوه سرد"
+    ],
+    "page": "product/%D8%A2%DB%8C%D8%B3-%D9%84%D8%A7%D8%AA%D9%87-%D8%B2%D8%B9%D9%81%D8%B1%D8%A7%D9%86/index.html"
+  },
+  {
+    "name": "آیس لاته طعم دار",
+    "price_as_shown": "480.000 تومان",
+    "prices_toman": [
+      480000
+    ],
+    "description": null,
+    "listed_categories": [
+      "قهوه سرد",
+      "همه"
+    ],
+    "page": "product/%D8%A2%DB%8C%D8%B3-%D9%84%D8%A7%D8%AA%D9%87-%D8%B7%D8%B9%D9%85-%D8%AF%D8%A7%D8%B1/index.html"
+  },
+  {
+    "name": "آیس ماچا توتفرنگی",
+    "price_as_shown": "500.000 تومان",
+    "prices_toman": [
+      500000
+    ],
+    "description": null,
+    "listed_categories": [
+      "نوشیدنی سرد",
+      "همه"
+    ],
+    "page": "product/%D8%A2%DB%8C%D8%B3-%D9%85%D8%A7%DA%86%D8%A7-%D8%AA%D9%88%D8%AA%D9%81%D8%B1%D9%86%DA%AF%DB%8C/index.html"
+  },
+  {
+    "name": "آیس موکا",
+    "price_as_shown": "480.000 تومان",
+    "prices_toman": [
+      480000
+    ],
+    "description": null,
+    "listed_categories": [
+      "قهوه سرد"
+    ],
+    "page": "product/%D8%A2%DB%8C%D8%B3-%D9%85%D9%88%DA%A9%D8%A7/index.html"
+  },
+  {
+    "name": "آیس نات",
+    "price_as_shown": "480.000 تومان",
+    "prices_toman": [
+      480000
+    ],
+    "description": null,
+    "listed_categories": [
+      "چاکلت"
+    ],
+    "page": "product/%D8%A2%DB%8C%D8%B3-%D9%86%D8%A7%D8%AA/index.html"
+  },
+  {
+    "name": "آیس کارامل ماکیاتو",
+    "price_as_shown": "480.000 تومان",
+    "prices_toman": [
+      480000
+    ],
+    "description": null,
+    "listed_categories": [
+      "قهوه سرد"
+    ],
+    "page": "product/%D8%A2%DB%8C%D8%B3-%DA%A9%D8%A7%D8%B1%D8%A7%D9%85%D9%84-%D9%85%D8%A7%DA%A9%DB%8C%D8%A7%D8%AA%D9%88/index.html"
+  },
+  {
+    "name": "استیک گوشت با سس دمی گلس",
+    "price_as_shown": "1.740.000 تومان",
+    "prices_toman": [
+      1740000
+    ],
+    "description": "فیله گوساله, سس دمی گلس, دوکسل قارچ, پوره سیب زمینی",
+    "listed_categories": [
+      "غذا های اصلی",
+      "همه"
+    ],
+    "page": "product/%D8%A7%D8%B3%D8%AA%DB%8C%DA%A9-%DA%AF%D9%88%D8%B4%D8%AA-%D8%A8%D8%A7-%D8%B3%D8%B3-%D8%AF%D9%85%DB%8C-%DA%AF%D9%84%D8%B3/index.html"
+  },
+  {
+    "name": "اسپرسو",
+    "price_as_shown": "325.000 تومان",
+    "prices_toman": [
+      325000
+    ],
+    "description": null,
+    "listed_categories": [
+      "کافی گرم"
+    ],
+    "page": "product/%D8%A7%D8%B3%D9%BE%D8%B1%D8%B3%D9%88/index.html"
+  },
+  {
+    "name": "اسپرسو ۱۰۰",
+    "price_as_shown": "350.000 تومان",
+    "prices_toman": [
+      350000
+    ],
+    "description": null,
+    "listed_categories": [
+      "کافی گرم"
+    ],
+    "page": "product/%D8%A7%D8%B3%D9%BE%D8%B1%D8%B3%D9%88-%DB%B1%DB%B0%DB%B0/index.html"
+  },
+  {
+    "name": "املت بیکن",
+    "price_as_shown": "498.000 تومان",
+    "prices_toman": [
+      498000
+    ],
+    "description": "بیکن، تخم مرغ، قارچ، پنیر موزارلا",
+    "listed_categories": [
+      "صبحانه"
+    ],
+    "page": "product/%D8%A7%D9%85%D9%84%D8%AA-%D8%A8%DB%8C%DA%A9%D9%86/index.html"
+  },
+  {
+    "name": "املت کینوا",
+    "price_as_shown": "490.000 تومان",
+    "prices_toman": [
+      490000
+    ],
+    "description": "تخم مرغ، کینوا، اسفناج، پیازچه، قارچ",
+    "listed_categories": [
+      "صبحانه"
+    ],
+    "page": "product/%D8%A7%D9%85%D9%84%D8%AA-%DA%A9%DB%8C%D9%86%D9%88%D8%A7/index.html"
+  },
+  {
+    "name": "املت گوجه",
+    "price_as_shown": "498.000 تومان",
+    "prices_toman": [
+      498000
+    ],
+    "description": "سس گوجه، تخم مرغ، پنیر ورقه ای چدار",
+    "listed_categories": [
+      "صبحانه"
+    ],
+    "page": "product/%D8%A7%D9%85%D9%84%D8%AA-%DA%AF%D9%88%D8%AC%D9%87/index.html"
+  },
+  {
+    "name": "اورنج کافی",
+    "price_as_shown": "480.000 تومان",
+    "prices_toman": [
+      480000
+    ],
+    "description": null,
+    "listed_categories": [
+      "قهوه سرد"
+    ],
+    "page": "product/%D8%A7%D9%88%D8%B1%D9%86%D8%AC-%DA%A9%D8%A7%D9%81%DB%8C/index.html"
+  },
+  {
+    "name": "ایبیزا",
+    "price_as_shown": "420.000 تومان",
+    "prices_toman": [
+      420000
+    ],
+    "description": null,
+    "listed_categories": [
+      "ماکتل",
+      "همه"
+    ],
+    "page": "product/%D8%A7%DB%8C%D8%A8%DB%8C%D8%B2%D8%A7/index.html"
+  },
+  {
+    "name": "ایروپرس",
+    "price_as_shown": "445.000 تومان",
+    "prices_toman": [
+      445000
+    ],
+    "description": null,
+    "listed_categories": [
+      "همه",
+      "کافی گرم"
+    ],
+    "page": "product/%D8%A7%DB%8C%D8%B1%D9%88%D9%BE%D8%B1%D8%B3/index.html"
+  },
+  {
+    "name": "بری",
+    "price_as_shown": "320.000 تومان",
+    "prices_toman": [
+      320000
+    ],
+    "description": null,
+    "listed_categories": [
+      "دمنوش"
+    ],
+    "page": "product/%D8%A8%D8%B1%DB%8C/index.html"
+  },
+  {
+    "name": "بری پنکیک",
+    "price_as_shown": "540.000 تومان",
+    "prices_toman": [
+      540000
+    ],
+    "description": "پنکیک، توت فرنگی، پوره توت فرنگی، نوتلا، بلوبری",
+    "listed_categories": [
+      "صبحانه"
+    ],
+    "page": "product/%D8%A8%D8%B1%DB%8C-%D9%BE%D9%86%DA%A9%DB%8C%DA%A9/index.html"
+  },
+  {
+    "name": "بزلیکو فرایز",
+    "price_as_shown": "315.000 تومان",
+    "prices_toman": [
+      315000
+    ],
+    "description": "سیب زمینی, ادویه, سس گشنیز",
+    "listed_categories": [
+      "پیش غذا"
+    ],
+    "page": "product/%D8%A8%D8%B2%D9%84%DB%8C%DA%A9%D9%88-%D9%81%D8%B1%D8%A7%DB%8C%D8%B2/index.html"
+  },
+  {
+    "name": "بشقاب انگلیسی",
+    "price_as_shown": "880.000 تومان",
+    "prices_toman": [
+      880000
+    ],
+    "description": "لوبیا، بیکن، چوریتسو، قارچ، گوجه فرنگی، تخم مرغ، پوره سیب زمینی سوخاری",
+    "listed_categories": [
+      "صبحانه"
+    ],
+    "page": "product/%D8%A8%D8%B4%D9%82%D8%A7%D8%A8-%D8%A7%D9%86%DA%AF%D9%84%DB%8C%D8%B3%DB%8C/index.html"
+  },
+  {
+    "name": "بشقاب هلسی",
+    "price_as_shown": "710.000 تومان",
+    "prices_toman": [
+      710000
+    ],
+    "description": "حمص، گوجه چری، خیار، پوره سیب زمینی سرخ شده، آووکادو، تخم مرغ آب پز، گوجه خشک، زیتون",
+    "listed_categories": [
+      "صبحانه"
+    ],
+    "page": "product/%D8%A8%D8%B4%D9%82%D8%A7%D8%A8-%D9%87%D9%84%D8%B3%DB%8C/index.html"
+  },
+  {
+    "name": "بلو لاو",
+    "price_as_shown": "380.000 تومان",
+    "prices_toman": [
+      380000
+    ],
+    "description": null,
+    "listed_categories": [
+      "اسموتی"
+    ],
+    "page": "product/%D8%A8%D9%84%D9%88-%D9%84%D8%A7%D9%88/index.html"
+  },
+  {
+    "name": "بلک لمون",
+    "price_as_shown": "480.000 تومان",
+    "prices_toman": [
+      480000
+    ],
+    "description": null,
+    "listed_categories": [
+      "قهوه سرد"
+    ],
+    "page": "product/%D8%A8%D9%84%DA%A9-%D9%84%D9%85%D9%88%D9%86/index.html"
+  },
+  {
+    "name": "بوفالو وینگز",
+    "price_as_shown": "390.000 تومان",
+    "prices_toman": [
+      390000
+    ],
+    "description": "بال مرغ مزه دار شده, سس چیلی و کره",
+    "listed_categories": [
+      "پیش غذا"
+    ],
+    "page": "product/%D8%A8%D9%88%D9%81%D8%A7%D9%84%D9%88-%D9%88%DB%8C%D9%86%DA%AF%D8%B2/index.html"
+  },
+  {
+    "name": "بیف کرمی پاستا",
+    "price_as_shown": "980.000 تومان",
+    "prices_toman": [
+      980000
+    ],
+    "description": "فیله گوساله, پنه, قارچ, سس خامه و پنیر",
+    "listed_categories": [
+      "غذا های اصلی"
+    ],
+    "page": "product/%D8%A8%DB%8C%D9%81-%DA%A9%D8%B1%D9%85%DB%8C-%D9%BE%D8%A7%D8%B3%D8%AA%D8%A7/index.html"
+  },
+  {
+    "name": "بیلی جین",
+    "price_as_shown": "390.000 تومان",
+    "prices_toman": [
+      390000
+    ],
+    "description": null,
+    "listed_categories": [
+      "اسموتی"
+    ],
+    "page": "product/%D8%A8%DB%8C%D9%84%DB%8C-%D8%AC%DB%8C%D9%86/index.html"
+  },
+  {
+    "name": "ترافل برگر",
+    "price_as_shown": "945.000 تومان",
+    "prices_toman": [
+      945000
+    ],
+    "description": null,
+    "listed_categories": [
+      "ساندویچ و برگر"
+    ],
+    "page": "product/%D8%AA%D8%B1%D8%A7%D9%81%D9%84-%D8%A8%D8%B1%DA%AF%D8%B1/index.html"
+  },
+  {
+    "name": "تست آووکادو گوجه",
+    "price_as_shown": "570.000 تومان",
+    "prices_toman": [
+      570000
+    ],
+    "description": "نان خمیر ترش، دیپ آووکادو، گوجه چری، روکولا، درسینگ بالزامیک، پودر پسته، پنیر ساهمزگی",
+    "listed_categories": [
+      "صبحانه"
+    ],
+    "page": "product/%D8%AA%D8%B3%D8%AA-%D8%A2%D9%88%D9%88%DA%A9%D8%A7%D8%AF%D9%88-%DA%AF%D9%88%D8%AC%D9%87/index.html"
+  },
+  {
+    "name": "سالاد آووکادو",
+    "price_as_shown": "649.000 تومان",
+    "prices_toman": [
+      649000
+    ],
+    "description": "روکولا, گوجه, دیپ آووکادو, سس آووکادو بالزامیک",
+    "listed_categories": [
+      "سالاد"
+    ],
+    "page": "product/%D8%AD%D9%85%D8%B5-%D8%A2%D9%88%D9%88%DA%A9%D8%A7%D8%AF%D9%88/index.html"
+  },
+  {
+    "name": "حمص بندیکت",
+    "price_as_shown": "580.000 تومان",
+    "prices_toman": [
+      580000
+    ],
+    "description": "نان خمیر ترش، حمص لبو، پوچد اگ، سس هالندیز، آووکادو",
+    "listed_categories": [
+      "صبحانه"
+    ],
+    "page": "product/%D8%AD%D9%85%D8%B5-%D8%A8%D9%86%D8%AF%DB%8C%DA%A9%D8%AA/index.html"
+  },
+  {
+    "name": "دمی دریپ",
+    "price_as_shown": "290.000 تومان",
+    "prices_toman": [
+      290000
+    ],
+    "description": null,
+    "listed_categories": [
+      "کافی گرم"
+    ],
+    "page": "product/%D8%AF%D9%85%DB%8C-%D8%AF%D8%B1%DB%8C%D9%BE/index.html"
+  },
+  {
+    "name": "دیپ زیتون",
+    "price_as_shown": "390.000 تومان",
+    "prices_toman": [
+      390000
+    ],
+    "description": "زیتون میکس شده, پنیر, سبزیجات تازه",
+    "listed_categories": [
+      "پیش غذا"
+    ],
+    "page": "product/%D8%AF%DB%8C%D9%BE-%D8%B2%DB%8C%D8%AA%D9%88%D9%86/index.html"
+  },
+  {
+    "name": "دیپ گوجه پسته",
+    "price_as_shown": "305.000 تومان",
+    "prices_toman": [
+      305000
+    ],
+    "description": "پنیر, گوجه خشک شده, ادویه, پسته",
+    "listed_categories": [
+      "پیش غذا"
+    ],
+    "page": "product/%D8%AF%DB%8C%D9%BE-%DA%AF%D9%88%D8%AC%D9%87-%D9%BE%D8%B3%D8%AA%D9%87/index.html"
+  },
+  {
+    "name": "راگو مرغ",
+    "price_as_shown": "580.000 تومان",
+    "prices_toman": [
+      580000
+    ],
+    "description": "سینه مرغ, سس عصاره مرغ, قارچ, خامه, چیپس سیب زمینی",
+    "listed_categories": [
+      "غذا های اصلی"
+    ],
+    "page": "product/%D8%B1%D8%A7%DA%AF%D9%88-%D9%85%D8%B1%D8%BA/index.html"
+  },
+  {
+    "name": "سالاد اسفناج بری",
+    "price_as_shown": "556.000 تومان",
+    "prices_toman": [
+      556000
+    ],
+    "description": "بی بی اسفناج, سس زرشک خردل, گردو, سیب سبز, توت فرنگی, انار",
+    "listed_categories": [
+      "سالاد"
+    ],
+    "page": "product/%D8%B3%D8%A7%D9%84%D8%A7%D8%AF-%D8%A7%D8%B3%D9%81%D9%86%D8%A7%D8%AC-%D8%A8%D8%B1%DB%8C/index.html"
+  },
+  {
+    "name": "سالاد سیتروس",
+    "price_as_shown": "434.000 تومان",
+    "prices_toman": [
+      434000
+    ],
+    "description": "پرتغال, روکولا, مغزیجات, سس پرتغال بالزامیک, کرنبری",
+    "listed_categories": [
+      "سالاد"
+    ],
+    "page": "product/%D8%B3%D8%A7%D9%84%D8%A7%D8%AF-%D8%B3%DB%8C%D8%AA%D8%B1%D9%88%D8%B3/index.html"
+  },
+  {
+    "name": "سالاد کاپرزه",
+    "price_as_shown": "380.000 تومان",
+    "prices_toman": [
+      380000
+    ],
+    "description": null,
+    "listed_categories": [
+      "صبحانه",
+      "پیش غذا"
+    ],
+    "page": "product/%D8%B3%D8%A7%D9%84%D8%A7%D8%AF-%DA%A9%D8%A7%D9%BE%D8%B1%D8%B2%D9%87/index.html"
+  },
+  {
+    "name": "سالاد کرانچی کیل",
+    "price_as_shown": "561.000 تومان",
+    "prices_toman": [
+      561000
+    ],
+    "description": "کیل, کینوا, سس سبزیجات, میکس مغزیجات, پنیر کبابی, سیب گریل",
+    "listed_categories": [
+      "سالاد"
+    ],
+    "page": "product/%D8%B3%D8%A7%D9%84%D8%A7%D8%AF-%DA%A9%D8%B1%D8%A7%D9%86%DA%86%DB%8C-%DA%A9%DB%8C%D9%84/index.html"
+  },
+  {
+    "name": "سالاد گرین فارم",
+    "price_as_shown": "620.000 تومان",
+    "prices_toman": [
+      620000
+    ],
+    "description": "میکس کاهو, نعنا, گردو, کی پرز, گوجه, خیار, پنیر, زیتون, سس هربال",
+    "listed_categories": [
+      "سالاد"
+    ],
+    "page": "product/%D8%B3%D8%A7%D9%84%D8%A7%D8%AF-%DA%AF%D8%B1%DB%8C%D9%86-%D9%81%D8%A7%D8%B1%D9%85/index.html"
+  },
+  {
+    "name": "ساندویچ بوقلمون پستو",
+    "price_as_shown": "560.000 تومان",
+    "prices_toman": [
+      560000
+    ],
+    "description": "بیکن بوقلمون، سس پستو، دیپ آووکادو، نان چاباتا، کاهو، گوجه خشک",
+    "listed_categories": [
+      "صبحانه"
+    ],
+    "page": "product/%D8%B3%D8%A7%D9%86%D8%AF%D9%88%DB%8C%DA%86-%D8%A8%D9%88%D9%82%D9%84%D9%85%D9%88%D9%86-%D9%BE%D8%B3%D8%AA%D9%88/index.html"
+  },
+  {
+    "name": "ساندویچ بیکن چدار",
+    "price_as_shown": "540.000 تومان",
+    "prices_toman": [
+      540000
+    ],
+    "description": "تخم مرغ، بیکن، پنیر چدار، سالامی، نان چاباتا",
+    "listed_categories": [
+      "صبحانه"
+    ],
+    "page": "product/%D8%B3%D8%A7%D9%86%D8%AF%D9%88%DB%8C%DA%86-%D8%A8%DB%8C%DA%A9%D9%86-%DA%86%D8%AF%D8%A7%D8%B1/index.html"
+  },
+  {
+    "name": "سودا لیمو",
+    "price_as_shown": "300.000 تومان",
+    "prices_toman": [
+      300000
+    ],
+    "description": null,
+    "listed_categories": [
+      "ماکتل"
+    ],
+    "page": "product/%D8%B3%D9%88%D8%AF%D8%A7-%D9%84%DB%8C%D9%85%D9%88/index.html"
+  },
+  {
+    "name": "سورس بول",
+    "price_as_shown": "710.000 تومان",
+    "prices_toman": [
+      710000
+    ],
+    "description": "برنج، کینوا، تخم مرغ آب پز، آووکادو، ذرت، گوجه چری، زیتون، میکس سالاد",
+    "listed_categories": [
+      "صبحانه"
+    ],
+    "page": "product/%D8%B3%D9%88%D8%B1%D8%B3-%D8%A8%D9%88%D9%84/index.html"
+  },
+  {
+    "name": "سوپ روز",
+    "price_as_shown": "156.000 تومان",
+    "prices_toman": [
+      156000
+    ],
+    "description": null,
+    "listed_categories": [
+      "پیش غذا"
+    ],
+    "page": "product/%D8%B3%D9%88%D9%BE-%D8%B1%D9%88%D8%B2/index.html"
+  },
+  {
+    "name": "سیب توت فرنگی",
+    "price_as_shown": "395.000 تومان",
+    "prices_toman": [
+      395000
+    ],
+    "description": null,
+    "listed_categories": [
+      "آبمیوه"
+    ],
+    "page": "product/%D8%B3%DB%8C%D8%A8-%D8%AA%D9%88%D8%AA-%D9%81%D8%B1%D9%86%DA%AF%DB%8C/index.html"
+  },
+  {
+    "name": "شیراز",
+    "price_as_shown": "210.000 تومان",
+    "prices_toman": [
+      210000
+    ],
+    "description": null,
+    "listed_categories": [
+      "دمنوش"
+    ],
+    "page": "product/%D8%B4%DB%8C%D8%B1%D8%A7%D8%B2/index.html"
+  },
+  {
+    "name": "شیک NewYork",
+    "price_as_shown": "400.000 تومان",
+    "prices_toman": [
+      400000
+    ],
+    "description": null,
+    "listed_categories": [
+      "شیک"
+    ],
+    "page": "product/%D8%B4%DB%8C%DA%A9-newyork/index.html"
+  },
+  {
+    "name": "شیک Twix",
+    "price_as_shown": "520.000 تومان",
+    "prices_toman": [
+      520000
+    ],
+    "description": null,
+    "listed_categories": [
+      "شیک"
+    ],
+    "page": "product/%D8%B4%DB%8C%DA%A9-twix/index.html"
+  },
+  {
+    "name": "شیک اسپرولینا",
+    "price_as_shown": "570.000 تومان",
+    "prices_toman": [
+      570000
+    ],
+    "description": null,
+    "listed_categories": [
+      "شیک"
+    ],
+    "page": "product/%D8%B4%DB%8C%DA%A9-%D8%A7%D8%B3%D9%BE%D8%B1%D9%88%D9%84%DB%8C%D9%86%D8%A7/index.html"
+  },
+  {
+    "name": "شیک اورئو انبه",
+    "price_as_shown": "520.000 تومان",
+    "prices_toman": [
+      520000
+    ],
+    "description": null,
+    "listed_categories": [
+      "شیک"
+    ],
+    "page": "product/%D8%B4%DB%8C%DA%A9-%D8%A7%D9%88%D8%B1%D8%A6%D9%88-%D8%A7%D9%86%D8%A8%D9%87/index.html"
+  },
+  {
+    "name": "شیک ترامیسو",
+    "price_as_shown": "520.000 تومان",
+    "prices_toman": [
+      520000
+    ],
+    "description": null,
+    "listed_categories": [
+      "شیک"
+    ],
+    "page": "product/%D8%B4%DB%8C%DA%A9-%D8%AA%D8%B1%D8%A7%D9%85%DB%8C%D8%B3%D9%88/index.html"
+  },
+  {
+    "name": "شیک دیزنی لند",
+    "price_as_shown": "510.000 تومان",
+    "prices_toman": [
+      510000
+    ],
+    "description": null,
+    "listed_categories": [
+      "شیک"
+    ],
+    "page": "product/%D8%B4%DB%8C%DA%A9-%D8%AF%DB%8C%D8%B2%D9%86%DB%8C-%D9%84%D9%86%D8%AF/index.html"
+  },
+  {
+    "name": "شیک لوتوس",
+    "price_as_shown": "470.000 تومان",
+    "prices_toman": [
+      470000
+    ],
+    "description": null,
+    "listed_categories": [
+      "شیک"
+    ],
+    "page": "product/%D8%B4%DB%8C%DA%A9-%D9%84%D9%88%D8%AA%D9%88%D8%B3/index.html"
+  },
+  {
+    "name": "شیک مارینو",
+    "price_as_shown": "470.000 تومان",
+    "prices_toman": [
+      470000
+    ],
+    "description": null,
+    "listed_categories": [
+      "شیک"
+    ],
+    "page": "product/%D8%B4%DB%8C%DA%A9-%D9%85%D8%A7%D8%B1%DB%8C%D9%86%D9%88/index.html"
+  },
+  {
+    "name": "شیک ماچا",
+    "price_as_shown": "520.000 تومان",
+    "prices_toman": [
+      520000
+    ],
+    "description": null,
+    "listed_categories": [
+      "شیک"
+    ],
+    "page": "product/%D8%B4%DB%8C%DA%A9-%D9%85%D8%A7%DA%86%D8%A7/index.html"
+  },
+  {
+    "name": "شیک نوتلا",
+    "price_as_shown": "420.000 تومان",
+    "prices_toman": [
+      420000
+    ],
+    "description": null,
+    "listed_categories": [
+      "شیک"
+    ],
+    "page": "product/%D8%B4%DB%8C%DA%A9-%D9%86%D9%88%D8%AA%D9%84%D8%A7/index.html"
+  },
+  {
+    "name": "شیک هانیدو",
+    "price_as_shown": "470.000 تومان",
+    "prices_toman": [
+      470000
+    ],
+    "description": null,
+    "listed_categories": [
+      "شیک"
+    ],
+    "page": "product/%D8%B4%DB%8C%DA%A9-%D9%87%D8%A7%D9%86%DB%8C%D8%AF%D9%88/index.html"
+  },
+  {
+    "name": "شیک وست",
+    "price_as_shown": "480.000 تومان",
+    "prices_toman": [
+      480000
+    ],
+    "description": null,
+    "listed_categories": [
+      "شیک"
+    ],
+    "page": "product/%D8%B4%DB%8C%DA%A9-%D9%88%D8%B3%D8%AA/index.html"
+  },
+  {
+    "name": "شیک پیناچیز",
+    "price_as_shown": "320.000 تومان",
+    "prices_toman": [
+      320000
+    ],
+    "description": null,
+    "listed_categories": [
+      "شیک"
+    ],
+    "page": "product/%D8%B4%DB%8C%DA%A9-%D9%BE%DB%8C%D9%86%D8%A7%DA%86%DB%8C%D8%B2/index.html"
+  },
+  {
+    "name": "شیک پیناچیز",
+    "price_as_shown": "470.000 تومان",
+    "prices_toman": [
+      470000
+    ],
+    "description": null,
+    "listed_categories": [
+      "شیک"
+    ],
+    "page": "product/%D8%B4%DB%8C%DA%A9-%D9%BE%DB%8C%D9%86%D8%A7%DA%86%DB%8C%D8%B2-2/index.html"
+  },
+  {
+    "name": "فراپه آیس چاکلت",
+    "price_as_shown": "400.000 تومان",
+    "prices_toman": [
+      400000
+    ],
+    "description": null,
+    "listed_categories": [
+      "فراپه"
+    ],
+    "page": "product/%D9%81%D8%B1%D8%A7%D9%BE%D9%87-%D8%A2%DB%8C%D8%B3-%DA%86%D8%A7%DA%A9%D9%84%D8%AA/index.html"
+  },
+  {
+    "name": "فراپه ماچینو",
+    "price_as_shown": "450.000 تومان",
+    "prices_toman": [
+      450000
+    ],
+    "description": null,
+    "listed_categories": [
+      "فراپه"
+    ],
+    "page": "product/%D9%81%D8%B1%D8%A7%D9%BE%D9%87-%D9%85%D8%A7%DA%86%DB%8C%D9%86%D9%88/index.html"
+  },
+  {
+    "name": "فرست ماگ",
+    "price_as_shown": "480.000 تومان",
+    "prices_toman": [
+      480000
+    ],
+    "description": null,
+    "listed_categories": [
+      "چاکلت"
+    ],
+    "page": "product/%D9%81%D8%B1%D8%B3%D8%AA-%D9%85%D8%A7%DA%AF/index.html"
+  },
+  {
+    "name": "لاته",
+    "price_as_shown": "400.000 تومان",
+    "prices_toman": [
+      400000
+    ],
+    "description": null,
+    "listed_categories": [
+      "کافی گرم"
+    ],
+    "page": "product/%D9%84%D8%A7%D8%AA%D9%87/index.html"
+  },
+  {
+    "name": "لاته طعم دار",
+    "price_as_shown": "430.000 تومان",
+    "prices_toman": [
+      430000
+    ],
+    "description": null,
+    "listed_categories": [
+      "کافی گرم"
+    ],
+    "page": "product/%D9%84%D8%A7%D8%AA%D9%87-%D8%B7%D8%B9%D9%85-%D8%AF%D8%A7%D8%B1/index.html"
+  },
+  {
+    "name": "لالا لند",
+    "price_as_shown": "400.000 تومان",
+    "prices_toman": [
+      400000
+    ],
+    "description": null,
+    "listed_categories": [
+      "اسموتی"
+    ],
+    "page": "product/%D9%84%D8%A7%D9%84%D8%A7-%D9%84%D9%86%D8%AF/index.html"
+  },
+  {
+    "name": "لمونکس",
+    "price_as_shown": "300.000 تومان",
+    "prices_toman": [
+      300000
+    ],
+    "description": null,
+    "listed_categories": [
+      "دمنوش"
+    ],
+    "page": "product/%D9%84%D9%85%D9%88%D9%86%DA%A9%D8%B3/index.html"
+  },
+  {
+    "name": "مامامیا",
+    "price_as_shown": "490.000 تومان",
+    "prices_toman": [
+      490000
+    ],
+    "description": null,
+    "listed_categories": [
+      "اسموتی"
+    ],
+    "page": "product/%D9%85%D8%A7%D9%85%D8%A7%D9%85%DB%8C%D8%A7/index.html"
+  },
+  {
+    "name": "ماچا لاته",
+    "price_as_shown": "440.000 تومان",
+    "prices_toman": [
+      440000
+    ],
+    "description": null,
+    "listed_categories": [
+      "تی"
+    ],
+    "page": "product/%D9%85%D8%A7%DA%86%D8%A7-%D9%84%D8%A7%D8%AA%D9%87/index.html"
+  },
+  {
+    "name": "موز بلوبری",
+    "price_as_shown": "430.000 تومان",
+    "prices_toman": [
+      430000
+    ],
+    "description": null,
+    "listed_categories": [
+      "فراپه"
+    ],
+    "page": "product/%D9%85%D9%88%D8%B2-%D8%A8%D9%84%D9%88%D8%A8%D8%B1%DB%8C/index.html"
+  },
+  {
+    "name": "مون بلون",
+    "price_as_shown": "450.000 تومان",
+    "prices_toman": [
+      450000
+    ],
+    "description": null,
+    "listed_categories": [
+      "اسموتی"
+    ],
+    "page": "product/%D9%85%D9%88%D9%86-%D8%A8%D9%84%D8%A7%D9%86/index.html"
+  },
+  {
+    "name": "مکزیکن",
+    "price_as_shown": "410.000 تومان",
+    "prices_toman": [
+      410000
+    ],
+    "description": null,
+    "listed_categories": [
+      "ماکتل"
+    ],
+    "page": "product/%D9%85%DA%A9%D8%B2%DB%8C%DA%A9%D9%86/index.html"
+  },
+  {
+    "name": "ناکایا",
+    "price_as_shown": "420.000 تومان",
+    "prices_toman": [
+      420000
+    ],
+    "description": null,
+    "listed_categories": [
+      "ماکتل"
+    ],
+    "page": "product/%D9%86%D8%A7%DA%A9%D8%A7%DB%8C%D8%A7/index.html"
+  },
+  {
+    "name": "هات فندق",
+    "price_as_shown": "440.000 تومان",
+    "prices_toman": [
+      440000
+    ],
+    "description": null,
+    "listed_categories": [
+      "چاکلت"
+    ],
+    "page": "product/%D9%87%D8%A7%D8%AA-%D9%81%D9%86%D8%AF%D9%82/index.html"
+  },
+  {
+    "name": "هات چاکلت",
+    "price_as_shown": "430.000 تومان",
+    "prices_toman": [
+      430000
+    ],
+    "description": null,
+    "listed_categories": [
+      "چاکلت"
+    ],
+    "page": "product/%D9%87%D8%A7%D8%AA-%DA%86%D8%A7%DA%A9%D9%84%D8%AA/index.html"
+  },
+  {
+    "name": "هربال استیک",
+    "price_as_shown": "1.860.000 تومان",
+    "prices_toman": [
+      1860000
+    ],
+    "description": "فیله گوساله, سس انتروکوت, چیپس سیب زمینی",
+    "listed_categories": [
+      "غذا های اصلی"
+    ],
+    "page": "product/%D9%87%D8%B1%D8%A8%D8%A7%D9%84-%D8%A7%D8%B3%D8%AA%DB%8C%DA%A9/index.html"
+  },
+  {
+    "name": "وایت چاکلت",
+    "price_as_shown": "490.000 تومان",
+    "prices_toman": [
+      490000
+    ],
+    "description": null,
+    "listed_categories": [
+      "چاکلت"
+    ],
+    "page": "product/%D9%88%D8%A7%DB%8C%D8%AA-%DA%86%D8%A7%DA%A9%D9%84%D8%AA/index.html"
+  },
+  {
+    "name": "پرتقال زنجبیل لیمو",
+    "price_as_shown": "390.000 تومان",
+    "prices_toman": [
+      390000
+    ],
+    "description": null,
+    "listed_categories": [
+      "آبمیوه"
+    ],
+    "page": "product/%D9%BE%D8%B1%D8%AA%D9%82%D8%A7%D9%84-%D8%B2%D9%86%D8%AC%D8%A8%DB%8C%D9%84-%D9%84%DB%8C%D9%85%D9%88/index.html"
+  },
+  {
+    "name": "پرشین",
+    "price_as_shown": "400.000 تومان",
+    "prices_toman": [
+      400000
+    ],
+    "description": null,
+    "listed_categories": [
+      "ماکتل"
+    ],
+    "page": "product/%D9%BE%D8%B1%D8%B4%DB%8C%D9%86/index.html"
+  },
+  {
+    "name": "پولد بیف",
+    "price_as_shown": "794.000 تومان",
+    "prices_toman": [
+      794000
+    ],
+    "description": null,
+    "listed_categories": [
+      "ساندویچ و برگر"
+    ],
+    "page": "product/%D9%BE%D9%88%D9%84%D8%AF-%D8%A8%DB%8C%D9%81/index.html"
+  },
+  {
+    "name": "پپر پیچ",
+    "price_as_shown": "490.000 تومان",
+    "prices_toman": [
+      490000
+    ],
+    "description": null,
+    "listed_categories": [
+      "ماکتل"
+    ],
+    "page": "product/%D9%BE%D9%BE%D8%B1-%D9%BE%DB%8C%DA%86/index.html"
+  },
+  {
+    "name": "پیتزا بیکن",
+    "price_as_shown": "840.000 تومان",
+    "prices_toman": [
+      840000
+    ],
+    "description": null,
+    "listed_categories": [
+      "پیتزا"
+    ],
+    "page": "product/%D9%BE%DB%8C%D8%AA%D8%B2%D8%A7-%D8%A8%DB%8C%DA%A9%D9%86/index.html"
+  },
+  {
+    "name": "پیتزا سالامی",
+    "price_as_shown": "808.000 تومان",
+    "prices_toman": [
+      808000
+    ],
+    "description": null,
+    "listed_categories": [
+      "پیتزا"
+    ],
+    "page": "product/%D9%BE%DB%8C%D8%AA%D8%B2%D8%A7-%D8%B3%D8%A7%D9%84%D8%A7%D9%85%DB%8C/index.html"
+  },
+  {
+    "name": "پیتزا مارگاریتا",
+    "price_as_shown": "580.000 تومان",
+    "prices_toman": [
+      580000
+    ],
+    "description": null,
+    "listed_categories": [
+      "پیتزا"
+    ],
+    "page": "product/%D9%BE%DB%8C%D8%AA%D8%B2%D8%A7-%D9%85%D8%A7%D8%B1%DA%AF%D8%A7%D8%B1%DB%8C%D8%AA%D8%A7/index.html"
+  },
+  {
+    "name": "پیتزا پولد بیف",
+    "price_as_shown": "925.000 تومان",
+    "prices_toman": [
+      925000
+    ],
+    "description": null,
+    "listed_categories": [
+      "پیتزا"
+    ],
+    "page": "product/%D9%BE%DB%8C%D8%AA%D8%B2%D8%A7-%D9%BE%D9%88%D9%84%D8%AF-%D8%A8%DB%8C%D9%81/index.html"
+  },
+  {
+    "name": "پیتزا چیکن پستو",
+    "price_as_shown": "760.000 تومان",
+    "prices_toman": [
+      760000
+    ],
+    "description": null,
+    "listed_categories": [
+      "پیتزا"
+    ],
+    "page": "product/%D9%BE%DB%8C%D8%AA%D8%B2%D8%A7-%DA%86%DB%8C%DA%A9%D9%86-%D9%BE%D8%B3%D8%AA%D9%88/index.html"
+  },
+  {
+    "name": "پیتزا گارلیک استیک",
+    "price_as_shown": "980.000 تومان",
+    "prices_toman": [
+      980000
+    ],
+    "description": null,
+    "listed_categories": [
+      "پیتزا"
+    ],
+    "page": "product/%D9%BE%DB%8C%D8%AA%D8%B2%D8%A7-%DA%AF%D8%A7%D8%B1%D9%84%DB%8C%DA%A9-%D8%A7%D8%B3%D8%AA%DB%8C%DA%A9/index.html"
+  },
+  {
+    "name": "پینک پنتر",
+    "price_as_shown": "450.000 تومان",
+    "prices_toman": [
+      450000
+    ],
+    "description": null,
+    "listed_categories": [
+      "ماکتل"
+    ],
+    "page": "product/%D9%BE%DB%8C%D9%86%DA%A9-%D9%BE%D9%86%D8%AA%D8%B1/index.html"
+  },
+  {
+    "name": "چای ترش",
+    "price_as_shown": "210.000 تومان",
+    "prices_toman": [
+      210000
+    ],
+    "description": null,
+    "listed_categories": [
+      "دمنوش"
+    ],
+    "page": "product/%DA%86%D8%A7%DB%8C-%D8%AA%D8%B1%D8%B4/index.html"
+  },
+  {
+    "name": "چای زعفران",
+    "price_as_shown": "190.000 تومان",
+    "prices_toman": [
+      190000
+    ],
+    "description": null,
+    "listed_categories": [
+      "تی"
+    ],
+    "page": "product/%DA%86%D8%A7%DB%8C-%D8%B2%D8%B9%D9%81%D8%B1%D8%A7%D9%86/index.html"
+  },
+  {
+    "name": "چای سبز",
+    "price_as_shown": "210.000 تومان",
+    "prices_toman": [
+      210000
+    ],
+    "description": null,
+    "listed_categories": [
+      "دمنوش"
+    ],
+    "page": "product/%DA%86%D8%A7%DB%8C-%D8%B3%D8%A8%D8%B2/index.html"
+  },
+  {
+    "name": "چای سیاه",
+    "price_as_shown": "170.000 تومان",
+    "prices_toman": [
+      170000
+    ],
+    "description": null,
+    "listed_categories": [
+      "تی"
+    ],
+    "page": "product/%DA%86%D8%A7%DB%8C-%D8%B3%DB%8C%D8%A7%D9%87/index.html"
+  },
+  {
+    "name": "چای شیر دارچین",
+    "price_as_shown": "360.000 تومان",
+    "prices_toman": [
+      360000
+    ],
+    "description": null,
+    "listed_categories": [
+      "تی"
+    ],
+    "page": "product/%DA%86%D8%A7%DB%8C-%D8%B4%DB%8C%D8%B1-%D8%AF%D8%A7%D8%B1%DA%86%DB%8C%D9%86/index.html"
+  },
+  {
+    "name": "چای شیر عسل",
+    "price_as_shown": "360.000 تومان",
+    "prices_toman": [
+      360000
+    ],
+    "description": null,
+    "listed_categories": [
+      "تی"
+    ],
+    "page": "product/%DA%86%D8%A7%DB%8C-%D8%B4%DB%8C%D8%B1-%D8%B9%D8%B3%D9%84/index.html"
+  },
+  {
+    "name": "چای شیر لوتوس",
+    "price_as_shown": "460.000 تومان",
+    "prices_toman": [
+      460000
+    ],
+    "description": null,
+    "listed_categories": [
+      "تی"
+    ],
+    "page": "product/%DA%86%D8%A7%DB%8C-%D8%B4%DB%8C%D8%B1-%D9%84%D9%88%D8%AA%D9%88%D8%B3/index.html"
+  },
+  {
+    "name": "چای شیر کارامل",
+    "price_as_shown": "235.000 تومان",
+    "prices_toman": [
+      235000
+    ],
+    "description": null,
+    "listed_categories": [
+      "تی"
+    ],
+    "page": "product/%DA%86%D8%A7%DB%8C-%D8%B4%DB%8C%D8%B1-%DA%A9%D8%A7%D8%B1%D8%A7%D9%85%D9%84/index.html"
+  },
+  {
+    "name": "چای ماسالا",
+    "price_as_shown": "430.000 تومان",
+    "prices_toman": [
+      430000
+    ],
+    "description": null,
+    "listed_categories": [
+      "تی"
+    ],
+    "page": "product/%DA%86%D8%A7%DB%8C-%D9%85%D8%A7%D8%B3%D8%A7%D9%84%D8%A7/index.html"
+  },
+  {
+    "name": "چای یلو",
+    "price_as_shown": "430.000 تومان",
+    "prices_toman": [
+      430000
+    ],
+    "description": null,
+    "listed_categories": [
+      "تی"
+    ],
+    "page": "product/%DA%86%D8%A7%DB%8C-%DB%8C%D9%84%D9%88/index.html"
+  },
+  {
+    "name": "چیز برگر",
+    "price_as_shown": "794.000 تومان",
+    "prices_toman": [
+      794000
+    ],
+    "description": null,
+    "listed_categories": [
+      "ساندویچ و برگر"
+    ],
+    "page": "product/%DA%86%DB%8C%D8%B2-%D8%A8%D8%B1%DA%AF%D8%B1/index.html"
+  },
+  {
+    "name": "چیز وینگز",
+    "price_as_shown": "420.000 تومان",
+    "prices_toman": [
+      420000
+    ],
+    "description": "بال مرغ مزه دار شده, سس پنیر",
+    "listed_categories": [
+      "پیش غذا"
+    ],
+    "page": "product/%DA%86%DB%8C%D8%B2-%D9%88%DB%8C%D9%86%DA%AF%D8%B2/index.html"
+  },
+  {
+    "name": "چیلی فرایز",
+    "price_as_shown": "415.000 تومان",
+    "prices_toman": [
+      415000
+    ],
+    "description": "سیب زمینی, سس پنیر, دیپ لوبیا, بیکن",
+    "listed_categories": [
+      "پیش غذا"
+    ],
+    "page": "product/%DA%86%DB%8C%D9%84%DB%8C-%D9%81%D8%B1%D8%A7%DB%8C%D8%B2/index.html"
+  },
+  {
+    "name": "چیکن آووکادو",
+    "price_as_shown": "650.000 تومان",
+    "prices_toman": [
+      650000
+    ],
+    "description": null,
+    "listed_categories": [
+      "ساندویچ و برگر"
+    ],
+    "page": "product/%DA%86%DB%8C%DA%A9%D9%86-%D8%A2%D9%88%D9%88%DA%A9%D8%A7%D8%AF%D9%88/index.html"
+  },
+  {
+    "name": "چیکن استیک با سس اسفناج",
+    "price_as_shown": "890.000 تومان",
+    "prices_toman": [
+      890000
+    ],
+    "description": "سینه مرغ, پوره سیب زمینی, سس پنیر اسفناج, دوکسل قارچ",
+    "listed_categories": [
+      "غذا های اصلی"
+    ],
+    "page": "product/%DA%86%DB%8C%DA%A9%D9%86-%D8%A7%D8%B3%D8%AA%DB%8C%DA%A9-%D8%A8%D8%A7-%D8%B3%D8%B3-%D8%A7%D8%B3%D9%81%D9%86%D8%A7%D8%AC/index.html"
+  },
+  {
+    "name": "چیکن ناتز",
+    "price_as_shown": "420.000 تومان",
+    "prices_toman": [
+      420000
+    ],
+    "description": "فیله مرغ, روکش مغزیجات, سس پنیر و ریحان",
+    "listed_categories": [
+      "پیش غذا"
+    ],
+    "page": "product/%DA%86%DB%8C%DA%A9%D9%86-%D9%86%D8%A7%D8%AA%D8%B2/index.html"
+  },
+  {
+    "name": "چیکن پستو",
+    "price_as_shown": "610.000 تومان",
+    "prices_toman": [
+      610000
+    ],
+    "description": null,
+    "listed_categories": [
+      "ساندویچ و برگر"
+    ],
+    "page": "product/%DA%86%DB%8C%DA%A9%D9%86-%D9%BE%D8%B3%D8%AA%D9%88/index.html"
+  },
+  {
+    "name": "چیکن کرمی پاستا",
+    "price_as_shown": "570.000 تومان",
+    "prices_toman": [
+      570000
+    ],
+    "description": "سینه مرغ, پنه, قارچ, سس خامه و پنیر",
+    "listed_categories": [
+      "غذا های اصلی"
+    ],
+    "page": "product/%DA%86%DB%8C%DA%A9%D9%86-%DA%A9%D8%B1%D9%85%DB%8C-%D9%BE%D8%A7%D8%B3%D8%AA%D8%A7/index.html"
+  },
+  {
+    "name": "کارپاچو",
+    "price_as_shown": "1.200.000 تومان",
+    "prices_toman": [
+      1200000
+    ],
+    "description": "فیله گوساله ورقه ای خام, سس ترافل, درسینگ لیمو",
+    "listed_categories": [
+      "پیش غذا"
+    ],
+    "page": "product/%DA%A9%D8%A7%D8%B1%D9%BE%D8%A7%DA%86%D9%88/index.html"
+  },
+  {
+    "name": "کاپوچینو",
+    "price_as_shown": "400.000 تومان",
+    "prices_toman": [
+      400000
+    ],
+    "description": null,
+    "listed_categories": [
+      "کافی گرم"
+    ],
+    "page": "product/%DA%A9%D8%A7%D9%BE%D9%88%DA%86%DB%8C%D9%86%D9%88/index.html"
+  },
+  {
+    "name": "کرفس لیمو",
+    "price_as_shown": "360.000 تومان",
+    "prices_toman": [
+      360000
+    ],
+    "description": null,
+    "listed_categories": [
+      "آبمیوه"
+    ],
+    "page": "product/%DA%A9%D8%B1%D9%81%D8%B3-%D9%84%DB%8C%D9%85%D9%88/index.html"
+  },
+  {
+    "name": "کلد برو",
+    "price_as_shown": "495.000 تومان",
+    "prices_toman": [
+      495000
+    ],
+    "description": null,
+    "listed_categories": [
+      "قهوه سرد"
+    ],
+    "page": "product/%DA%A9%D9%84%D8%AF-%D8%A8%D8%B1%D9%88/index.html"
+  },
+  {
+    "name": "کوکو بری",
+    "price_as_shown": "460.000 تومان",
+    "prices_toman": [
+      460000
+    ],
+    "description": null,
+    "listed_categories": [
+      "ماکتل"
+    ],
+    "page": "product/%DA%A9%D9%88%DA%A9%D9%88-%D8%A8%D8%B1%DB%8C/index.html"
+  },
+  {
+    "name": "گرادل",
+    "price_as_shown": "445.000 تومان",
+    "prices_toman": [
+      445000
+    ],
+    "description": null,
+    "listed_categories": [
+      "تی"
+    ],
+    "page": "product/%DA%AF%D8%B1%D8%A7%D8%AF%D9%84/index.html"
+  },
+  {
+    "name": "گرانولا",
+    "price_as_shown": "550.000 تومان",
+    "prices_toman": [
+      550000
+    ],
+    "description": "ماست میوه ای، گرانولا جو دوسر پرک، موز، توت فرنگی، بلوبری، پوره توت فرنگی",
+    "listed_categories": [
+      "صبحانه"
+    ],
+    "page": "product/%DA%AF%D8%B1%D8%A7%D9%86%D9%88%D9%84%D8%A7/index.html"
+  },
+  {
+    "name": "گریپ فروت",
+    "price_as_shown": "380.000 تومان",
+    "prices_toman": [
+      380000
+    ],
+    "description": null,
+    "listed_categories": [
+      "آبمیوه"
+    ],
+    "page": "product/%DA%AF%D8%B1%DB%8C%D9%BE-%D9%81%D8%B1%D9%88%D8%AA/index.html"
+  },
+  {
+    "name": "گل گاوزبان",
+    "price_as_shown": "210.000 تومان",
+    "prices_toman": [
+      210000
+    ],
+    "description": null,
+    "listed_categories": [
+      "دمنوش"
+    ],
+    "page": "product/%DA%AF%D9%84-%DA%AF%D8%A7%D9%88%D8%B2%D8%A8%D8%A7%D9%86/index.html"
+  }
+]
