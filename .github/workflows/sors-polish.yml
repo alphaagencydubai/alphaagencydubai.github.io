@@ -18,6 +18,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP" --ignore-scripts lucide-static@0.468.0
           mkdir -p qa out/sors-cafe
           python sors-build/sitegen.py
+          python sors-build/check.py
           git add -f -- qa out/sors-cafe
           tree=$(git write-tree)
           subtree=$(git rev-parse "$tree:out/sors-cafe")

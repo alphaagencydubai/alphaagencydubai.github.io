@@ -187,7 +187,7 @@ def page(path,title,body,section='menu',extra='',desc=''):
 page('index.html','خانه',f'''<section class="hero"><div class="wrap">
 <div class="tagline"><h1 dir="ltr">Have a Good Time<br>With Sors</h1>{search()}</div>
 <a href="{link(popular[0]['page'])}" class="dish"><img src="@/media/hero.webp" alt="آبدوغ خیار" fetchpriority="high"><span class="glass">آبدوغ خیار {ico('arrow-up-left')}</span></a>
-</div></section><div class="wrap start">{categories()}{heading("محبوب‌ترین‌ها","menu/")}{grid(popular)}{heading("رویدادهای اخیر","event/")}{stories()}</div>''','home')
+</div></section><div class="wrap start">{categories()}{heading("محبوب‌ترین‌ها","menu/")}{grid(sorted(popular,key=lambda p:bool(p.get("no_photo"))))}{heading("رویدادهای اخیر","event/")}{stories()}</div>''','home')
 def top(title,has_search=False):
     return '<div class="mast"><div class="wrap"><h1>'+esc(title)+'</h1>'+(search() if has_search else '')+'</div></div>'
 def menu(path,cat):
