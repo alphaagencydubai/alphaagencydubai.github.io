@@ -1,0 +1,33 @@
+name: Sors logo alignment study
+on:
+  push:
+    branches: [polish/sors-20261216]
+    paths: ['.github/workflows/sors-artwork.yml']
+permissions:
+  contents: write
+jobs:
+  artwork:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python -m pip install Pillow==11.3.0
+          python - <<'PY'
+          from PIL import Image,ImageDraw
+          for name in ['logo','word','symbol']:
+              img=Image.open('out/sors-cafe/media/'+name+'.webp').convert('RGBA')
+              w,h=img.size
+              out=Image.new('RGB',(w+24,h+20),'#09625f')
+              out.paste(img,(0,0),img)
+              d=ImageDraw.Draw(out,'RGBA')
+              for x in range(0,w+1,20):
+                  d.line((x,0,x,h),fill=(255,255,255,52))
+                  if x%40==0:d.text((x,h),str(x))
+              for y in range(0,h+1,20):
+                  d.line((0,y,w,y),fill=(255,255,255,52))
+                  d.text((w,y),str(y))
+              out.save('qa/trace-'+name+'.png')
+          PY
+          git add -f -- qa/trace-*.png
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Measure original Sors artwork for motion masks"
+          git push origin HEAD:refs/heads/polish/sors-20261216
