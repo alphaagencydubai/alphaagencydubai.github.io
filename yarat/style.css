@@ -223,3 +223,37 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2.1;font-family:inhe
 @media(prefers-reduced-motion:reduce){
  *,*:after,*:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}#intro{display:none!important}
 }
+/* Soft grounding under each pastry, independent of the menu image's crop. */
+main:focus-visible{outline:none}
+.pic .piece,.display .piece{filter:none}
+.pic:before,.display:before{content:'';position:absolute;inset:auto 21% 9%;height:8%;background:radial-gradient(ellipse,#51250926,transparent 70%);filter:blur(3px);pointer-events:none}
+.spotlight{background:#11271b73}
+.dock{transition:transform .38s var(--ease),opacity .26s}
+body.locked .dock{transform:translate(-50%,115%);opacity:0}
+#intro:not([hidden]){pointer-events:all}
+#intro.done{display:none}
+@media(max-width:700px){
+ .hero .ctas{flex-wrap:nowrap;gap:clamp(14px,5.3vw,26px)}
+ .hero .ctas a{flex-shrink:0;white-space:nowrap}
+ .hero .ivory{padding-inline:15px}
+ .pic:before{bottom:8%}
+ .pic .piece{height:56%;top:7%}
+ .spotlight{min-height:36px}
+ .board .slot{min-height:35px}
+}
+@media(max-width:380px){
+ .hero .ctas{gap:12px;justify-content:space-between}
+ .hero .ctas a{font-size:13px;gap:6px}
+ .hero .ctas .ivory{padding-inline:13px}
+ .hero .quiet svg{width:17px}
+ .heroText{padding-inline:16px}
+ .hero:after{background:linear-gradient(0deg,#002b1e 0%,#002b1e 32%,#002b1ee8 38%,#002b1e44 53%,transparent 67%)}
+}
+@media(max-width:335px){
+ .hero .ctas .ivory{padding-inline:11px}
+ .hero .ctas{gap:8px}.hero .ctas .quiet{font-size:12px}
+ .hero .ivory svg{width:17px}.hero .quiet svg{width:15px}
+}
+@media(min-width:701px) and (max-width:780px){
+ .hero .ctas{flex-wrap:nowrap;gap:10px}.hero .ctas a{font-size:13px;gap:5px}
+}

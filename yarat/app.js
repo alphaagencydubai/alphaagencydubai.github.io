@@ -28,7 +28,7 @@ const branches=[['ائل‌گلی','میدان ائل‌گلی، نبش فردو
 const storeKey='yarat:tabriz:v1';
 let state={bag:{},favs:[],size:6,draft:[],boxes:[],saved:[],branch:0,delivery:false,city:'',message:''},storage=true;
 try{Object.assign(state,JSON.parse(localStorage.getItem(storeKey)||'{}'))}catch{storage=false}
-const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify(state))}catch{storage=false}};
+const save=()=>{state.editing=activeBox;try{localStorage.setItem(storeKey,JSON.stringify(state))}catch{storage=false}};
 const amount=list=>list.reduce((sum,id)=>sum+P(id).price,0);
 const bagQty=()=>Object.values(state.bag).reduce((a,b)=>a+b,0)+state.boxes.reduce((s,b)=>s+b.length,0);
 const total=()=>Object.entries(state.bag).reduce((s,[id,n])=>s+n*P(id).price,0)+state.boxes.reduce((s,x)=>s+amount(x),0);
@@ -39,7 +39,7 @@ const ell=(a,i,n)=>button(a,ico(i),'circle',n);
 const bigTitle=(title,desc='')=>`<div class="pageTitle"><h1>${title}</h1>${desc?'<p>'+desc+'</p>':''}</div>`;
 const logo=nav('index','<img src="./assets/logo.png" alt="باقلوای یارات | YARAT" width="116" height="69">','brand');
 const feature=[10,4,14,1],refmenu='<a class="textLink" href="https://lezzatyarat.ir/?menu=view" target="_blank" rel="noopener">منوی کامل کافه '+ico('diag',17)+'</a>';
-let filter=0,search='',qty=1,selected=0,busy=false,toastTimer,closeTimer,activeBox=-1,promptInstall=null,previousFocus;
+let filter=0,search='',qty=1,selected=0,toastTimer,closeTimer,activeBox=Number.isInteger(state.editing)&&state.boxes[state.editing]?state.editing:-1,promptInstall=null,previousFocus;
 let route=()=>location.pathname.split('/').pop().replace('.html','')||'index';
 const categories=['همه','پسته‌ای','گردویی','شکلاتی','سایر'], keys=['menu','pistachio','walnut','chocolate','others'];
 const group=id=>{let i=B.sections.findIndex(s=>s.items.includes(id-1));return i===-1?4:i+1};
@@ -162,7 +162,7 @@ function install(){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e});
 
 const titles={index:'باقلوای تنوری یارات',review:'سبد خرید',history:'جعبه‌های من',box:'جعبه دلخواه',saved:'علاقه‌مندی‌ها',branches:'شعبه‌ها',studio:'داستان یارات'};
-let lastPage='',hasBack=false;
+let lastPage='';
 function render(top=true){
  const u=route(), id=Number(u.split('-')[1]), page=u.startsWith('piece-')&&P(id)?'piece':u;
  document.title=(page==='piece'?P(id).name:titles[page]||'منوی باقلوا')+' | YARAT';
@@ -189,7 +189,7 @@ function hide(){
  clearTimeout(closeTimer);dialog.classList.add('closing');
  closeTimer=setTimeout(()=>{dialog.close();document.body.classList.remove('locked');dialog.classList.remove('closing');dialog.innerHTML='';if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})},matchMedia('(prefers-reduced-motion: reduce)').matches?0:210)
 }
-function close(){
+function dismissPanel(){
  if(route().startsWith('piece-')){
   if(history.state?.product){history.back();return}
   history.replaceState({},'','menu.html');document.title='منوی باقلوا | YARAT'
@@ -207,8 +207,8 @@ window.addEventListener('popstate',()=>{
  if(dialog.open&&!route().startsWith('piece-')){hide();if(route()===lastPage){document.title=(titles[lastPage]||'منوی باقلوا')+' | YARAT';return}}
  render()
 });
-dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
-dialog.addEventListener('click',e=>{if(e.target===dialog&&e.clientY<dialog.getBoundingClientRect().top||e.target===dialog&&e.clientX<dialog.getBoundingClientRect().left||e.target===dialog&&e.clientX>dialog.getBoundingClientRect().right||e.target===dialog&&e.clientY>dialog.getBoundingClientRect().bottom)close()});
+dialog.addEventListener('cancel',e=>{e.preventDefault();dismissPanel()});
+dialog.addEventListener('click',e=>{if(e.target===dialog&&e.clientY<dialog.getBoundingClientRect().top||e.target===dialog&&e.clientX<dialog.getBoundingClientRect().left||e.target===dialog&&e.clientX>dialog.getBoundingClientRect().right||e.target===dialog&&e.clientY>dialog.getBoundingClientRect().bottom)dismissPanel()});
 function repaint(){
  const pos=scrollY;render(false);scrollTo({top:pos,behavior:'instant'})
 }
@@ -226,7 +226,7 @@ function addBag(id,n){
  const prior=state.bag[id]||0;
  if(prior+n>99){if(dialog.open)dialog.querySelector('.description p').textContent='حداکثر ۹۹ عدد از هر طعم';else toast('حداکثر ۹۹ عدد از هر طعم');return}
  state.bag[id]=prior+n;save();updateCounts();
- if(dialog.open){if(lastPage==='review')lastPage='';close()}
+ if(dialog.open){if(lastPage==='review')lastPage='';dismissPanel()}
  toast(ico('check',19)+'به سبد اضافه شد '+nav('review','دیدن سبد'))
 }
 function filtering(){
@@ -260,10 +260,10 @@ document.addEventListener('click',async e=>{
   history.replaceState(history.state,'',P(id).url);document.title=P(id).name+' | YARAT';dialog.querySelector('.product').outerHTML=detail(id);break;
  case 'inc':case 'dec':
   qty=Math.min(99,Math.max(1,qty+(action==='inc'?1:-1)));dialog.querySelector('.product').outerHTML=detail(selected);dialog.querySelector('[data-do="'+action+'"]')?.focus({preventScroll:true});break;
- case 'close':close();break;
+ case 'close':dismissPanel();break;
  case 'add':addBag(id,dialog.open?qty:1);break;
  case 'pieceBox':
-  if(state.size-state.draft.length<qty){dialog.querySelector('.description p').textContent='به این تعداد جای خالی نیست. تعداد را کم کن یا جعبه را تغییر بده.';break}
+  if(state.size-state.draft.length<qty){dialog.querySelector('.description p').textContent='به این تعداد جای خالی نیست. تعداد را کم کن یا جعبه را تغییر بده.';b.outerHTML=nav('box','ویرایش جعبه دلخواه'+ico('left',18),'textLink middle');break}
   state.draft.push(...Array(qty).fill(id));save();go('box.html');break;
  case 'put':
   if(state.draft.length>=state.size){toast('جعبه پر است. ابتدا یک تکه را حذف کن.');break}
@@ -280,6 +280,7 @@ document.addEventListener('click',async e=>{
   if(full)state.draft=[];
   const pick=filter?products.filter(getFilterItem).map(p=>p.id):[10,4,14,18,2,7,13,16,20,5,8,11,12,17,26,6,9,23];
   let from=full?Math.floor(Math.random()*(pick.length-1))+1:0;
+  if(!full)pick.sort((a,b)=>Number(state.draft.includes(a))-Number(state.draft.includes(b)));
   while(state.draft.length<state.size)state.draft.push(pick[from++%pick.length]);
   updateBoard();break}
  case 'saveBox':
@@ -307,6 +308,8 @@ document.addEventListener('click',async e=>{
  case 'promptInstall':if(promptInstall){promptInstall.prompt();await promptInstall.userChoice;promptInstall=null;hide()}break;
  }
 });
+const launch=$('#intro');
+launch.addEventListener('animationend',e=>{if(e.animationName==='depart')launch.hidden=true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&route()==='branches')repaint()});
 render();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));
