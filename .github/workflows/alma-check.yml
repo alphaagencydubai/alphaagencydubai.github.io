@@ -67,15 +67,15 @@ jobs:
                   for (const chunk of jpeg.toString('base64').match(/.{1,3500}/g)) console.log('PREVIEW391 '+chunk);
                 }
                 await page.click('[data-scroll="-1"]');
-                await page.waitForFunction(()=>Math.abs(document.querySelector('.days').scrollLeft)>10);
-                await page.click('[data-scroll="1"]');
+                await page.waitForFunction(()=>Math.abs(document.querySelector('.days').scrollLeft)>10);await page.waitForTimeout(470);
+                await page.click('[data-scroll="1"]');await page.waitForTimeout(470);
                 await page.locator('.days input').nth(2).check();
                 await page.locator('.times input').nth(1).check();
-                await page.click('#request button');
+                await page.click('#request button.primary');
                 assert.match(await page.getAttribute('a[data-outgoing]','href'),/^sms:09144180923/);
                 await page.click('button[data-edit]');
                 await page.locator('.times input').nth(2).check();
-                await page.click('#request button');
+                await page.click('#request button.primary');
                 await page.click('[data-action="simulate"]');
                 await page.selectOption('[data-status]','2');
                 await page.click('.tabs a[href="history.html"]');
