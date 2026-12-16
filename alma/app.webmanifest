@@ -1,0 +1,15 @@
+{
+  "name": "Alma", "short_name": "Alma", "id": "./", "scope": "./", "start_url": "./",
+  "display": "standalone", "background_color": "#fcfafc", "theme_color": "#fcfafc",
+  "lang":"en","dir":"ltr","description":"Alma Health & Beauty Center, Tabriz",
+  "icons":[
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ],
+  "shortcuts":[
+    {"name":"خدمات آلما","url":"./services.html"},
+    {"name":"درخواست نوبت","url":"./book.html"},
+    {"name":"تماس با آلما","url":"./studio.html"}
+  ]
+}
