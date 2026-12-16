@@ -123,6 +123,13 @@ function stepper(n,p,detail=false){
   <button data-action="${detail?'subtract':'less'}" data-id="${p.id}" ${detail&&n<=1?'disabled':''} aria-label="${t('کاهش','Decrease')} ${name(p)}">${icon(n===1&&!detail?'bin':'minus',18)}</button>
   <b>${num(n)}</b><button data-action="${detail?'plus':'more'}" data-id="${p.id}" ${n>=99?'disabled':''} aria-label="${t('افزایش','Increase')} ${name(p)}">${icon('plus',18)}</button></div>`;
 }
+function pairing(){
+ const chosen=Object.keys(bag).map(find);
+ if(chosen.length===0||chosen.some(p=>p.group==='ice'))return '';
+ const p=find(chosen.some(p=>p.group==='coffee')?'ice0':'ice2');
+ return `<div class="line suggestion">${photo(p)}<button class="pair" data-id="${p.id}" data-action="detail"><span class="muted">${t('کنار نوشیدنیت','Pair it with')}</span><strong>${name(p)}</strong>${money(p.price)}</button>
+ <button class="circle" data-id="${p.id}" data-action="add" aria-label="${t('افزودن','Add')} ${name(p)}">${icon('plus')}</button></div>`;
+}
 function basket(){
  if(!amount())return empty('bag',t('سبدت خالیه','Your bag is empty'),t('از منو انتخاب کن تا لیستت آماده بشه.','Pick a few things from the menu.'));
  return `<section class="basket"><h2>${t('سبد من','My bag')} <small>${num(amount())}</small></h2>
@@ -130,7 +137,7 @@ function basket(){
   <div class="total"><b>${t('جمع کل','Total')}</b>${money(total())}</div>
   <button class="dark wide" data-action="ticket">${t('نمایش به صندوق‌دار','Show at counter')}${icon('next',20)}</button>
   <p class="muted">${t('تحویل حضوری در لیو ائل‌گلی · این نسخه سفارشی ارسال نمی‌کند.','El Goli pickup · This demo sends no orders.')}</p>
-  <a class="textLink" href="#menu">${t('افزودن از منو','Add more items')}</a></section>`;
+  ${pairing()}<a class="textLink" href="#menu">${t('افزودن از منو','Add more items')}</a></section>`;
 }
 function render(top=false){
  const page=route();
@@ -210,7 +217,7 @@ function ticket(){
 }
 function install(){
  if(appMode()){toast(t('اپ نصب شده','Already installed'));return}
- if(installPrompt){installPrompt.prompt();installPrompt=null;return}
+ if(installPrompt){const prompt=installPrompt;installPrompt=null;prompt.prompt().catch(install);return}
  info(t('نصب لیو','Install Liu'),`<div class="installLogo">${brand}<b>Liu</b></div>
  <p>${t('در آیفون، این صفحه را در Safari باز کن.','On iPhone, open this page in Safari.')}</p>
  <p>${icon('install',19)} ${t('روی «اشتراک‌گذاری» بزن و گزینهٔ','Tap Share, then choose')} <b dir="ltr">Add to Home Screen</b> ${t('را انتخاب کن.','.')}</p>
@@ -218,8 +225,13 @@ function install(){
  <p class="muted">${t('در اندروید، از منوی Chrome گزینهٔ نصب برنامه یا افزودن به صفحهٔ اصلی را انتخاب کن.','On Android, use Install app or Add to Home screen from the Chrome menu.')}</p>`);
 }
 function reset(){category='all';sort='default';query=''}
+let pageTimer;
 function changePage(){
- closeSheet(true);reset();render(true);
+ clearTimeout(pageTimer);closeSheet(true);
+ const finish=()=>{reset();render(true)};
+ if(reduced.matches)return finish();
+ $('.screen').classList.add('exit');
+ pageTimer=setTimeout(finish,140);
 }
 window.addEventListener('hashchange',changePage);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
@@ -229,7 +241,7 @@ document.addEventListener('click',async e=>{
  if(!el)return;
  const {action,id}=el.dataset,p=find(id);
  if(!action){
-   if(el.hash==='#'+route()){e.preventDefault();changePage()}
+   if(el.hash==='#'+route()){e.preventDefault();clearTimeout(pageTimer);closeSheet(true);reset();render(true)}
    return;
  }
  switch(action){
@@ -290,4 +302,3 @@ else {
  setTimeout(()=>enter(),2350);
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
-

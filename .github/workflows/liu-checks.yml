@@ -24,7 +24,7 @@ jobs:
           npm install --no-audit --no-fund --no-save sharp@0.34.5 playwright@1.56.1
           if [ "$BROWSER" = webkit ]; then npx playwright install --with-deps webkit; fi
           python3 -m http.server 8555 --bind 127.0.0.1 --directory .. >/dev/null 2>&1 &
-          node check.cjs
+          ORIGIN_PID=$! node check.cjs
         env:
           BROWSER: ${{ matrix.browser }}
           LIVE: 'false'

@@ -16,7 +16,7 @@ async function snap(page,tag){
 async function run(){
  const browser=await engine.launch({...(engine===chromium?{channel:'chrome'}:{})});
  try{
- for(const width of (engine===webkit?[390,320]:[390,1440,320,768,430])){
+ for(const width of (engine===webkit?[320,390]:[390,1440,320,768,430])){
   const issues=[];
   const height=width===1440?1000:width===320?640:844;
   const ctx=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,reducedMotion:width===320?'reduce':'no-preference',locale:'fa-IR'});
@@ -27,15 +27,15 @@ async function run(){
   const click=async selector=>page.locator(selector).first().click();
   const tap=action=>click('[data-action="'+action+'"]');
   const nav=async k=>{await click('[data-page="'+k+'"]');await page.waitForSelector('[data-page="'+k+'"][aria-current]')};
-  const go=await page.goto(url);assert.equal(go.status(),200);
+  const go=await page.goto(url,{waitUntil:'domcontentloaded'});if(width===390&&visual){await page.waitForTimeout(1780);await snap(page,'BRAND')}assert.equal(go.status(),200);
   await page.evaluate(()=>document.fonts.ready);console.log('Opening',width);
-  if(width===390){await page.waitForTimeout(1620);await snap(page,'OPEN')}
+  if(width===390){if(!visual)await page.waitForTimeout(1150)}
   if(width===320)assert.equal(await page.locator('#intro').count(),0);
   if(width!==390&&width!==320&&await page.locator('#intro').isVisible())await click('#intro');
   await page.waitForSelector('#intro',{state:'detached'});
   await page.waitForTimeout(550);
   if([390,1440,320,768].includes(width))await snap(page,'HOME'+width);
-  if(visual&&width!==390){await ctx.close();continue}
+  if(visual){await ctx.close();continue}
   await testWidth();
   assert.equal(await page.locator('article').count(),8);
   assert(await page.evaluate(()=>document.fonts.check('700 16px Vazir')));
@@ -45,7 +45,7 @@ async function run(){
   await page.waitForSelector('dialog',{state:'hidden'});
   await nav('bag');
   assert.equal(await page.evaluate(()=>total()),370000);
-  await tap('less');assert.equal(await page.evaluate(()=>total()),185000);
+  await tap('less');assert.equal(await page.evaluate(()=>total()),185000);await click('.suggestion>.circle');assert.equal(await page.evaluate(()=>total()),345000);await click('.line:nth-child(3) [data-action=less]');assert.equal(await page.evaluate(()=>total()),185000);
   await tap('more');await tap('ticket');assert(await page.locator('.ticketLine').isVisible());
   if(width===390){await page.waitForTimeout(450);await snap(page,'TICKET')}
   await tap('close');await nav('menu');
@@ -75,10 +75,20 @@ async function run(){
     return [reg.scope,manifest.name,manifest.display,images];
    });console.log('PWA',JSON.stringify(data));
    assert.deepEqual(data,[url,'Liu','standalone',[192,512,512,180]]);
-   await nav('bag');await ctx.setOffline(true);await page.reload({waitUntil:'domcontentloaded'});
+   await nav('bag');
+   const cacheOK=await page.evaluate(async()=>{
+    const c=await caches.open('liu-elgoli-v1'); const files=await c.keys();
+    console.log(files.length,'cached');
+    return [!!navigator.serviceWorker.controller,files.length,!!(await c.match('./'))];
+   });console.log('CACHE',JSON.stringify(cacheOK));assert.deepEqual(cacheOK,[true,17,true]);
+   if(engine===webkit){
+    if(!live)process.kill(+process.env.ORIGIN_PID,'SIGTERM');
+    else await ctx.route('**/*',r=>r.abort('internetdisconnected'));
+   }else await ctx.setOffline(true);
+   await page.reload({waitUntil:'domcontentloaded'});
    await page.waitForSelector('.line');assert.equal(await page.evaluate(()=>total()),495000);
    await nav('menu');assert.equal(await page.locator('article').count(),41);
-   await ctx.setOffline(false);
+   if(engine===chromium)await ctx.setOffline(false);
   }
   assert.deepEqual(issues,[]);console.log('PASS',width,'layout, interactions, prices and persistence');
   await ctx.close();
