@@ -9,16 +9,16 @@ if(intro&&Element.prototype.animate){
  const duration=4400;
  const scene=[],listeners=new AbortController();
  const signal=listeners.signal;
- let finished=false,safety,frame,cover;
+ let finished=false,safety,frame,cover,sync;
  root.classList.add('enter');
  function stop(){
   if(finished)return;
   finished=true;
   clearTimeout(safety);
+  clearTimeout(sync);
   cancelAnimationFrame(frame);
   listeners.abort();
   root.classList.replace('enter','arrived');
-  root.classList.add('arrived');
   for(const a of scene)a.cancel();
   cover?.remove();
  }
@@ -49,10 +49,9 @@ if(intro&&Element.prototype.animate){
    // All reveals, including Alpha's lettering, share the document timeline.
    const glide='cubic-bezier(.22,.74,.19,1)',flow='cubic-bezier(.4,0,.2,1)';
    const write='cubic-bezier(.37,.04,.32,1)';
+   const cues=[];
    function move(el,frames,start,end,easing=glide){
-    const a=el.animate(frames,{duration:end-start,delay:start,easing,fill:'both'});
-    a.pause();a.currentTime=0;scene.push(a);
-    return a;
+    cues.push(()=>el.animate(frames,{duration:end-start,delay:start,easing,fill:'both'}));
    }
    const svgNS='http://www.w3.org/2000/svg';
    function node(tag,attrs,parent){
@@ -136,16 +135,34 @@ if(intro&&Element.prototype.animate){
    // Unveil from below the moving lockup and soften the last edge over the header.
    move(pool,{clipPath:['ellipse(96% 120% at 50% 0%)','ellipse(96% 3% at 50% 0%)']},3360,4380,'cubic-bezier(.53,0,.31,1)');
    move(pool,{opacity:[1,0]},3950,4370,flow);
-   const clock=move(cover,{visibility:['visible','visible']},0,duration,'linear');
-   clock.onfinish=stop;
    const different=()=>{if(Math.abs(bounds.width-cover.clientWidth)>3||Math.abs(bounds.height-cover.clientHeight)>95)stop()};
    window.addEventListener('resize',different,{passive:true,signal});
    frame=requestAnimationFrame(()=>{
     if(finished)return;
-    const epoch=document.timeline.currentTime;
-    cover.classList.add('playing');
-    for(const a of scene){a.play();a.startTime=epoch}
-    arm(duration+350);
+    // Start every effect on one paint cycle.
+    try{
+     for(const run of cues)scene.push(run());
+     const clock=cover.animate({visibility:['visible','visible']},{duration});
+     scene.push(clock);
+     clock.onfinish=stop;
+     cover.classList.add('playing');
+     arm(duration+150);
+     // Some cold WebKit starts leave the document timeline pending. Only intervene if it stalls.
+     const began=performance.now();
+     let stalled=false;
+     function checkTime(){
+      if(finished)return;
+      const elapsed=performance.now()-began;
+      if(elapsed>=duration)return stop();
+      const lag=elapsed-(clock.currentTime||0);
+      if(lag>100||stalled&&lag>18){
+       stalled=true;
+       for(const effect of scene)effect.currentTime=elapsed;
+      }else if(lag<10)stalled=false;
+      sync=setTimeout(checkTime,stalled?32:100);
+     }
+     sync=setTimeout(checkTime,120);
+    }catch{stop()}
    });
   }catch{stop()}
  },{once:true,signal});

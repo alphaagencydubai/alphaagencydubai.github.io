@@ -120,6 +120,7 @@ dialog#zoom{padding:0;width:min(94%,80vh,800px);background:white}
 /* Opening scene. The artwork is always the café's own transparent master. */
 #intro{display:none}
 .enter #intro{display:block;position:fixed;inset:0;isolation:isolate;z-index:20;overflow:hidden;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:#063c40}
+.enter #intro:not(.playing)>*{visibility:hidden}
 .enter #intro.playing{background:none}
 #intro .pool{position:absolute;inset:-1px;overflow:hidden;contain:paint;background:
  radial-gradient(ellipse at 50% 45%,#237d7b 0%,#0b5b5e 46%,#032d34 87%);pointer-events:none}
