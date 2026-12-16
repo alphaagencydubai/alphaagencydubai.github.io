@@ -49,7 +49,7 @@ const shot=c=>`<div class="pic pic${c.i}" role="img" aria-label="تصویر نم
 const featured=[cars[5],cars[1],cars[0]]
 function hero(){
  const i=state.slide,c=featured[i]
- return `<section class="hero" aria-label="منتخب لاچین" aria-roledescription="اسلاید"><div class="scene scene${i}">${i?shot(c):'<img fetchpriority="high" src="hero.png" alt="نمای ولوو XC90 در کوهستان">'}</div>
+ return `<section class="hero" aria-label="منتخب لاچین" aria-roledescription="اسلاید"><div class="scene scene${i}">${i?shot(c):'<img fetchpriority="high" src="hero.webp" alt="نمای ولوو XC90 در کوهستان">'}</div>
  <div class="wrap pitch" aria-live="polite"><div class="headline"><div class="eyebrow">منتخب لاچین خودرو</div>
  <h1 class="latin" dir="ltr">${i===1?'Benz E300':c.name}</h1>
  <p class="meta"><span>${c.group}</span><b></b><span>${c.seats} نفره</span><b></b><span>پلاک منطقه آزاد</span></p>

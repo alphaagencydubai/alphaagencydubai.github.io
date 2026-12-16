@@ -31,7 +31,7 @@ header{background:var(--navy);color:white;position:relative;z-index:5;padding-to
 .dock a{padding:0 clamp(16px,1.58vw,31px);border-radius:48px;display:grid;place-items:center;min-height:40px;font-size:14px;font-weight:590}
 .dock a[aria-current]{background:white;color:var(--navy);box-shadow:0 3px 14px #081e3512}
 .dock svg{display:none}.tools{justify-self:end}.contact{padding-inline:19px;font-size:14px}
-.pic{aspect-ratio:1.5;width:100%;background-image:url(cars.png);background-size:201.8% 302.7%;background-color:#d6e0e9;background-repeat:no-repeat}
+.pic{aspect-ratio:1.5;width:100%;background-image:url(cars.webp);background-size:201.8% 302.7%;background-color:#d6e0e9;background-repeat:no-repeat}
 .pic0{background-position:.4% .25%}.pic1{background-position:99.6% .25%}.pic2{background-position:.4% 50%}.pic3{background-position:99.6% 50%}.pic4{background-position:.4% 99.75%}.pic5{background-position:99.6% 99.75%}
 .hero{isolation:isolate;position:relative;overflow:hidden;height:clamp(480px,45.6vw,990px);background:#102338;color:white;touch-action:pan-y pinch-zoom}
 .scene,.scene:after{position:absolute;inset:0}
@@ -217,3 +217,25 @@ dialog.closing{animation:exit .23s ease-in both}dialog.closing::backdrop{animati
 @media(max-width:365px){.dock a{font-size:10px}.tabs a{min-width:auto;padding-inline:12px}.range{gap:10px}.shelf-head{gap:7px}.headline{margin-top:82px}.card .like{width:37px;min-height:37px}.interior .shelf-head h1{font-size:22px}.data>div{font-size:12px}.actions{gap:7px}}
 @keyframes up{from{transform:translateY(100%)}}@keyframes down{to{transform:translateY(100%)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-delay:0s!important;transition:none!important;scroll-behavior:auto!important}#boot{display:none}}
+/* Keep both image controls and the sales action reachable on a phone. */
+.vehicle .round.share{left:66px}
+html{scroll-padding-bottom:calc(96px + var(--safe))}
+@media(max-width:900px){
+ .summary{display:flex;flex-direction:column}
+ .summary .actions{order:1;margin-top:16px}
+ .summary dl{order:2;margin:20px 0 0}
+ .summary .tip{order:3;margin-top:15px}
+ .summary .actions a{padding-inline:13px;gap:7px}
+ .dock{transition:translate .33s var(--ease),opacity .24s}
+ .showing .dock{translate:0 115%;opacity:0}
+ .dock a[aria-current]{animation:selectTab .34s var(--ease)}
+ .vehicle .round.share{left:62px}
+}
+@media(min-width:741px) and (max-width:1100px){
+ .scene .pic{mask-image:linear-gradient(to right,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 22%);mask-composite:intersect}
+}
+@media(max-width:370px){
+ .summary .actions a{padding-inline:9px;font-size:13px;gap:5px}
+ .summary .actions{gap:7px}
+}
+@keyframes selectTab{from{opacity:.6;transform:scale(.91)}to{opacity:1;transform:none}}

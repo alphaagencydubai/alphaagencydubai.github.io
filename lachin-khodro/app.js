@@ -48,6 +48,7 @@ async function go(href,isBack=false){
  if(jumping&&!isBack)return
  const token=++seq
  jumping=true
+ toast.classList.remove('visible')
  if(modal.open)closeModal(true)
  $('#boot')?.remove()
  if(!isBack)history.replaceState({scroll:window.scrollY},'',location.href)
@@ -126,7 +127,7 @@ document.addEventListener('click',async e=>{
   case 'like':{
    const added=!state.saved.includes(k)
    state.saved=added?[...state.saved,k]:state.saved.filter(t=>t!==k)
-   el.setAttribute('aria-pressed',String(added))
+   document.querySelectorAll(`[data-act=like][data-id="${k}"]`).forEach(b=>b.setAttribute('aria-pressed',String(added)))
    if(id==='saved')refresh('.like')
    notify(added?'به علاقه‌مندی‌ها اضافه شد':'از علاقه‌مندی‌ها حذف شد')
    persist();break}

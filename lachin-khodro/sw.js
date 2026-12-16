@@ -1,7 +1,7 @@
 'use strict'
-const cacheName='lachin-khodro-showroom-v1'
+const cacheName='lachin-khodro-showroom-v2'
 const root=self.registration.scope
-const assets=["hero.png","cars.png","Vazirmatn.woff2","alpha.png","icon-180.png","icon-192.png","icon-512.png","logo.svg","views.js","app.js","style.css","index.html","cars.html","compare.html","saved.html","studio.html","xc60.html","e300.html","corolla.html","s90.html","jetta.html","xc90.html","sedan.html","suv.html","review.html","history.html","app.webmanifest"]
+const assets=["hero.webp","cars.webp","Vazirmatn.woff2","alpha.png","icon-180.png","icon-192.png","icon-512.png","logo.svg","views.js","app.js","style.css","index.html","cars.html","compare.html","saved.html","studio.html","xc60.html","e300.html","corolla.html","s90.html","jetta.html","xc90.html","sedan.html","suv.html","review.html","history.html","app.webmanifest"]
 const known=new Set(assets)
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
