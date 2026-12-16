@@ -59,7 +59,7 @@ p{color:var(--dim);line-height:1.6}
 .status{gap:9px;font-size:14px}
 .status:before{content:'';width:7px;height:7px;background:#9bd4a3;box-shadow:0 0 10px #aaf2b45c;border-radius:50%}
 .closed:before{background:var(--warm);box-shadow:none}
-.lead h1{font-family:"Helvetica Neue",Arial,sans-serif;letter-spacing:-.07em;font-size:clamp(76px,7.45vw,137px);line-height:.98;font-weight:500;color:#fffaf4;text-align:left}
+.lead h1{font-family:"Helvetica Neue",Arial,sans-serif;letter-spacing:-.063em;font-size:clamp(76px,7.45vw,137px);line-height:.98;font-weight:500;color:#fffaf4;text-align:left}
 .lead em{font-family:"Times New Roman",Times,serif;font-size:1.095em;font-weight:400;letter-spacing:-.065em;color:#f2bd90;padding-right:.09em}
 .heroactions{margin-top:clamp(30px,2.75vw,57px);gap:13px}
 .pager{position:absolute;right:0;bottom:7.9%;gap:10px}
@@ -342,3 +342,34 @@ dialog.closing::backdrop{animation:fade .26s reverse forwards}
  *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
  #intro{display:none}
 }
+
+.count{min-height:42px}
+.search:focus-within{outline:2px solid var(--warm);outline-offset:2px}
+.search input:focus-visible{outline:none}
+.search input{border-radius:0}
+.search input::placeholder{color:#c3b9b0}
+.select select{text-overflow:ellipsis}
+.menurow,.card{scroll-margin-block:125px}
+@media(min-width:821px){
+ .pager{bottom:4.7%}.pager .count{color:#f6e8dfd9;text-shadow:0 1px 5px #160a05}
+ .pager .line{width:53px}
+ .menurow a{min-height:82px}
+}
+@media(max-width:650px){
+ .pager{bottom:89px}
+ .filters{grid-template-columns:1fr minmax(128px,43%)}
+ .sub .filters{position:sticky;top:calc(73px + var(--top));z-index:3;padding:10px 0;background:#130f0df5}
+ .chips{padding-top:7px}
+ .menurow{scroll-margin-top:calc(143px + var(--top))}
+ .menurow .amount{font-size:13px}
+ .menurow .names{overflow-wrap:anywhere}
+ .sub .select select{padding-inline-end:26px}
+ .group{margin-bottom:36px}
+}
+@media(max-width:365px){
+ .select select{font-size:12px}
+ .search input::placeholder{font-size:13px}
+ .primary,.secondary{padding-inline:19px}
+ .usual .primary{padding:0 13px;font-size:13px;gap:6px}
+}
+@media(max-height:600px) and (max-width:650px){#hero{min-height:calc(492px + var(--top))}}

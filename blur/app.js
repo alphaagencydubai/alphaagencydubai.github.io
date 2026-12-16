@@ -2,6 +2,7 @@
 const $=s=>document.querySelector(s);
 const bar=$('#bar'),dock=$('#dock'),stage=$('#stage'),foot=$('#foot'),sheet=$('#sheet');
 const symbols={
+ pastry:'<path d="M8 5q4-2 8 0l-2 9a5 5 0 0 1-4 0ZM8 6q-4 1-5 5l6 4m7-9q4 1 5 5l-6 4M3 11q-3 6 1 9l4-6m13-3q3 6-1 9l-4-6"/>',
  home:'<path d="M3 10 12 3l9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2Z"/>',
  menu:'<path d="M3 6h14v8a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6Zm14 1h1.7a3.3 3.3 0 0 1 0 6.6H17M6 2v1m4-1v1m4-1v1"/>',
  saved:'<path d="M20.5 5.7a5.6 5.6 0 0 0-8.5.7 5.6 5.6 0 0 0-8.5-.7c-5.3 5.6 2.4 11.6 8.5 15 6.1-3.4 13.8-9.4 8.5-15Z"/>',
@@ -35,6 +36,7 @@ const price=x=>'<bdi class="amount">'+number(x*1000)+' '+t('T','تومان')+'</
 const unit=r=>items.get(r.id).variants[r.v]?.[2]||items.get(r.id).price;
 const total=rows=>rows.reduce((n,r)=>n+unit(r)*r.q,0);
 const amount=()=>data.bag.reduce((n,r)=>n+r.q,0);
+function alternate(r){const p=items.get(r.id),v=p.variants[r.v];return t(p.local,p.name)+(v?' · '+t(v[1],v[0]):'')}
 const entry=(r)=>{let p=items.get(r.id),v=p.variants[r.v];return label(p)+(v?' · '+t(v[0],v[1]):'')};
 const action=(a,txt,cls='',attrs='')=>'<button type="button" class="'+cls+'" data-do="'+a+'" '+attrs+'>'+txt+'</button>';
 const iconBtn=(a,k,title,cls='')=>action(a,ic(k),'circle '+cls,'aria-label="'+title+'"');
@@ -73,14 +75,14 @@ function heroText(){
  return '<div class="eyebrow">'+link('visit',ic('visit')+t('Valiasr, Tabriz','تبریز، ولیعصر'))+'<i></i><div id="hours">'+hours()+'</div></div><h1 lang="en" dir="ltr">'+titles[slide]+'</h1><div class="heroactions">'+link(['menu','menu/tonic','visit'][slide],[t('Explore menu','مشاهده منو'),t('Explore tonics','مشاهده تونیک‌ها'),t('Visit Blur','نشانی بلار')][slide]+ic('arrow'),'primary')+action('match',ic('spark')+t('Find my drink','انتخاب نوشیدنی'),'glass secondary')+'</div>';
 }
 function homepage(){
- return '<section id="hero" data-slide="'+slide+'"><div class="backdrop">'+['pour','summer','station'].map((src,i)=>'<img src="img/'+src+'.webp" alt="" class="shot s'+i+(i===slide?' current':'')+'" '+(i?'loading="lazy"':'fetchpriority="high"')+'>').join('')+'</div><div class="wrap lead"><div id="copy">'+heroText()+'</div><div class="pager" dir="ltr"><div class="count"><span id="counter">0'+(slide+1)+'</span><span class="line"><i></i></span>03</div>'+iconBtn('prev','prev',t('Previous photo','تصویر قبلی'),'glass')+iconBtn('next','next',t('Next photo','تصویر بعدی'),'glass')+'</div></div></section><section class="wrap featured"><div class="row heading"><h2>'+t('House picks','انتخاب بلار')+'</h2>'+link('menu',t('Full menu','منوی کامل')+ic('arrow'),'inline')+'</div>'+cards(picks)+'</section><section class="wrap homevisit">'+photo('station')+'<div><h2>'+t('Visit Blur','کافه بلار')+'</h2><p>'+address()+'</p>'+link('visit',t('Hours & location','ساعت کاری و نشانی')+ic('out'),'inline')+'</div></section>'
+ return '<section id="hero" data-slide="'+slide+'"><div class="backdrop">'+['pour','summer','station'].map((src,i)=>'<img src="img/'+src+'.webp" alt="" class="shot s'+i+(i===slide?' current':'')+'" '+(i?'loading="lazy"':'fetchpriority="high"')+'>').join('')+'</div><div class="wrap lead"><div id="copy">'+heroText()+'</div><div class="pager" dir="ltr"><button type="button" class="count" data-do="next" aria-label="'+t('Advance photo','عکس بعدی')+'"><span id="counter">0'+(slide+1)+'</span><span class="line"><i></i></span>03</button>'+iconBtn('prev','prev',t('Previous photo','تصویر قبلی'),'glass')+iconBtn('next','next',t('Next photo','تصویر بعدی'),'glass')+'</div></div></section><section class="wrap featured"><div class="row heading"><h2>'+t('House picks','انتخاب بلار')+'</h2>'+link('menu',t('Full menu','منوی کامل')+ic('arrow'),'inline')+'</div>'+cards(picks)+'</section><section class="wrap homevisit">'+photo('station')+'<div><h2>'+t('Visit Blur','کافه بلار')+'</h2><p>'+address()+'</p>'+link('visit',t('Hours & location','ساعت کاری و نشانی')+ic('out'),'inline')+'</div></section>'
 }
 function changeSlide(by){
  slide=(slide+by+3)%3;$('#hero').dataset.slide=slide; document.querySelectorAll('.shot').forEach((v,i)=>v.classList.toggle('current',i===slide)); $('#copy').innerHTML=heroText();$('#counter').textContent='0'+(slide+1);
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#copy h1').animate([{opacity:0,filter:'blur(8px)',transform:'translateY(8px)'},{opacity:1,filter:'blur(0px)',transform:'none'}],{duration:480})
 }
 function menuPage(){
- return '<div class="wrap sub"><div class="row heading"><h1>'+t('Menu','منو')+'</h1>'+action('match',ic('spark')+t('Find my drink','انتخاب نوشیدنی'),'inline')+'</div><div class="filters"><label class="search">'+ic('search')+'<input type="search" dir="auto" placeholder="'+t('Search the menu','جستجو در منو')+'" aria-label="'+t('Search the menu','جستجو در منو')+'"></label><label class="select"><select aria-label="'+t('Category','دسته‌بندی')+'"><option value="">'+t('All categories','همه دسته‌ها')+'</option>'+sections.map(([key,en,ir])=>'<option value="'+key+'" '+(category===key?'selected':'')+'>'+t(en,ir)+'</option>').join('')+'</select>'+ic('down')+'</label></div><div class="chips">'+[['','All','همه'],...sections].map(([id,en,ir])=>link('menu'+(id?'/'+id:''),t(en,ir),category===id?'selected':'')).join('')+'</div><div id="results"></div><p class="fine">'+t('T = tomans. Menu figures are shown in thousands of tomans and expanded here.','مبالغ منو با فرض هزار تومان به تومان نمایش داده شده‌اند.')+' <a href="https://blurstation.ir/" '+external+'>'+t('Original menu ↗','منوی اصلی ↗')+'</a></p></div>'
+ return '<div class="wrap sub"><div class="row heading"><h1>'+t('Menu','منو')+'</h1>'+action('match',ic('spark')+t('Find my drink','انتخاب نوشیدنی'),'inline')+'</div><div class="filters"><label class="search">'+ic('search')+'<input type="search" placeholder="'+t('Search','جستجو')+'" aria-label="'+t('Search the menu','جستجو در منو')+'"></label><label class="select"><select aria-label="'+t('Category','دسته‌بندی')+'"><option value="">'+t('All','همه')+'</option>'+sections.map(([key,en,ir])=>'<option value="'+key+'" '+(category===key?'selected':'')+'>'+t(en,ir)+'</option>').join('')+'</select>'+ic('down')+'</label></div><div class="chips">'+[['','All','همه'],...sections].map(([id,en,ir])=>link('menu'+(id?'/'+id:''),t(en,ir),category===id?'selected':'')).join('')+'</div><div id="results"></div><p class="fine">'+t('T = tomans. This demo treats 199 on the café menu as 199,000 tomans.','در این نسخه نمایشی، عدد ۱۹۹ در منوی کافه معادل ۱۹۹٬۰۰۰ تومان در نظر گرفته شده است.')+' <a href="https://blurstation.ir/" '+external+'>'+t('Original menu ↗','منوی اصلی ↗')+'</a></p></div>'
 }
 function menuRow(p){
  const small=picks.includes(p.id)?photo(p.id):'';
@@ -116,6 +118,7 @@ function navigate(path,replace=false){
  render()
 }
 function dismiss(){
+ if(!paths.includes(location.hash.slice(2).split('/')[0]))return;
  if(history.state?.back)history.back();
  else navigate((history.state?.parent||'#/home').slice(2),true)
 }
@@ -202,7 +205,7 @@ function order(refresh=false){
 }
 function counter(){
  if(!data.bag.length){navigate('order',true);return}
- panel('<div class="inside ticket">'+logo+'<h2 id="sheetTitle">'+(data.take?t('To go','بیرون‌بر'):t('For here','داخل کافه'))+'</h2>'+data.bag.map(r=>'<div class="row"><bdi>'+number(r.q)+' ×</bdi><strong>'+entry(r)+'<small>'+items.get(r.id)[t('local','name')]+'</small></strong></div>').join('')+'<div class="sum row">'+t('Total','مجموع')+price(total(data.bag))+'</div><p>'+t('Demo · No order sent or payment taken.','نسخه نمایشی · سفارش ارسال نشده و پرداختی انجام نشده است.')+'</p>'+action('bag',t('Edit order','ویرایش سفارش'),'secondary glass wide')+'</div>')
+ panel('<div class="inside ticket">'+logo+'<h2 id="sheetTitle">'+(data.take?t('To go','بیرون‌بر'):t('For here','داخل کافه'))+'</h2>'+data.bag.map(r=>'<div class="row"><bdi>'+number(r.q)+' ×</bdi><strong>'+entry(r)+'<small>'+alternate(r)+'</small></strong></div>').join('')+'<div class="sum row">'+t('Total','مجموع')+price(total(data.bag))+'</div><p>'+t('Demo · No order sent or payment taken.','نسخه نمایشی · سفارش ارسال نشده و پرداختی انجام نشده است.')+'</p>'+action('bag',t('Edit order','ویرایش سفارش'),'secondary glass wide')+'</div>')
 }
 const pairings=[
  [['dent','roll'],['coldbrew','nutella'],['cbtonic','suisse']],
@@ -216,7 +219,7 @@ function recommend(){
  if(step<2)html+=sets[step].map((s,i)=>action('choose:'+i,s+ic('arrow'),'choice')).join('');
  else {
   const ids=pairings[drinkType][taste];
-  html+=ids.map((id,i)=>{const p=items.get(id);return '<div class="pair">'+(picks.includes(id)?photo(id):ic(i?'plus':'menu'))+'<div><small>'+t(p.en,p.fa)+'</small><strong>'+label(p)+'</strong>'+price(p.price)+'</div>'+iconBtn('one:'+id,'plus',t('Add ','افزودن ')+label(p),'glass')+'</div>'}).join('');
+  html+=ids.map((id,i)=>{const p=items.get(id);return '<div class="pair">'+(picks.includes(id)?photo(id):ic(i?'pastry':'menu'))+'<div><small>'+t(p.en,p.fa)+'</small><strong>'+label(p)+'</strong>'+price(p.price)+'</div>'+iconBtn('one:'+id,'plus',t('Add ','افزودن ')+label(p),'glass')+'</div>'}).join('');
   html+=action('both',t('Add both','افزودن هر دو')+' · '+price(ids.reduce((s,id)=>s+items.get(id).price,0)),'primary wide')
  }
  if(step)html+=action('retry',t('Start over','شروع دوباره'),'inline center');
@@ -274,17 +277,18 @@ function handle(cmd,id){
  }
 }
 document.addEventListener('click',e=>{
+ if(sheet.open&&sheet.classList.contains('closing'))return;
  const anchor=e.target.closest('a[href^="#/"]');
  if(anchor&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){
   e.preventDefault();const path=anchor.getAttribute('href').slice(2);
-  if(path==='menu'&&section==='menu'&&search){search='';if(!category){$('.search input').value='';results()}}
+  if(path.startsWith('menu')&&section==='menu'&&search){search='';$('.search input').value='';results()}
   navigate(path,sheet.open);return
  }
  const button=e.target.closest('[data-do]');
  if(button){handle(...button.dataset.do.split(':'));return}
  if(e.target===sheet)dismiss()
 });
-document.addEventListener('change',e=>{if(e.target.matches('select'))navigate('menu'+(e.target.value?'/'+e.target.value:''))});
+document.addEventListener('change',e=>{if(e.target.matches('select')){search='';navigate('menu'+(e.target.value?'/'+e.target.value:''))}});
 document.addEventListener('input',e=>{if(e.target.matches('.search input')){search=e.target.value;results()}});
 sheet.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
 let swipe;
@@ -296,7 +300,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
 addEventListener('appinstalled',()=>{installEvent=null;document.body.classList.add('installed')});
 addEventListener('popstate',()=>render());
 if('scrollRestoration' in history)history.scrollRestoration='manual';
-setInterval(()=>{if($('#hours'))$('#hours').innerHTML=hours()},60000);
+setInterval(()=>{const node=$('.status');if(node)node.outerHTML=hours()},60000);
 if(navigator.standalone)document.body.classList.add('installed');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 if(location.hash.length>2||matchMedia('(prefers-reduced-motion: reduce)').matches)$('#intro').remove();

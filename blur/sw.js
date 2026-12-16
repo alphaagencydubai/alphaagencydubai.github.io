@@ -1,7 +1,7 @@
-const version = 'blur-station-01';
+const version = 'blur-station-02';
 const assets=['./','./index.html','./style.css','./menu.js','./app.js','./app.webmanifest','./Vazirmatn-Variable.woff2','./icon-180.png','./icon-192.png','./icon-512.png','./img/blur.png','./img/alpha.png',...['pour','station','summer','dent','matcha','nutella','tropica'].map(i=>'./img/'+i+'.webp')];
 const known=new Set(assets.map(x=>new URL(x,self.registration.scope).href));
-self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(assets.map(url=>new Request(new URL(url,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const key of await caches.keys()) if(key.startsWith('blur-station-')&&key!==version) await caches.delete(key);
  await self.clients.claim();
