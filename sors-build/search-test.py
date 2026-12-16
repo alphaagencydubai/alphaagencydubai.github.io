@@ -27,7 +27,10 @@ def keyboard(top,height):
         assert rect and rect['y']>=top-1 and rect['y']+rect['height']<=top+height+1,(css,rect,top,height)
     assert page.locator('#results').bounding_box()['height']>=min(120,height*.32)
 def counts(n):
-    page.wait_for_function("n=>document.querySelectorAll('#results a').length===n",arg=n,polling=100)
+    for _ in range(75):
+        if page.locator('#results a').count()==n:return
+        page.wait_for_timeout(100)
+    raise AssertionError((w,n,page.locator('#results a').count(),page.locator('#query').input_value(),errors[:3]))
 def check():
     assert not errors,errors[:4]
     assert page.evaluate("document.querySelector('.find-panel').scrollWidth<=document.querySelector('.find-panel').clientWidth+1")

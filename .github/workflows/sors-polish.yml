@@ -21,10 +21,13 @@ jobs:
           python sors-build/update-search.py
       - name: Test search in WebKit with the keyboard open
         run: |
+          python sors-build/check.py > "$RUNNER_TEMP/chrome.txt" 2>&1 &
+          chrome=$!
           python -m playwright install --with-deps webkit
-          python sors-build/search-test.py
-      - name: Validate links and run browser tests
-        run: python sors-build/check.py
+          python sors-build/search-test.py || result=$?
+          wait "$chrome" || result=$?
+          cat "$RUNNER_TEMP/chrome.txt"
+          exit "${result:-0}"
       - name: Save QA images for review if a check fails
         if: failure()
         run: |
