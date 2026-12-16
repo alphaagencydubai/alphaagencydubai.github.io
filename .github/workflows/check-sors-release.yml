@@ -53,9 +53,20 @@ jobs:
               for attempt in range(12):
                   if 'const duration=4400' in page.request.get(base+'media/app.js?v=ink44').text(): break
                   time.sleep(5)
-              page.goto(base+'?v=ink44')
-              page.locator('#intro.playing svg.emblem').wait_for()
-              page.wait_for_timeout(1750)
+              page.on('requestfailed',lambda r:print("request failed",r.url,r.failure))
+              page.on('response',lambda r:print(r.status,r.url) if r.status>=400 or 'app.js' in r.url else None)
+              assert page.goto(base+'?v=ink44',wait_until='domcontentloaded').status==200
+              for n in range(75):
+                  data=page.evaluate("""() => {
+                      let box=document.getElementById('intro');
+                      return [Math.round(performance.now()),document.documentElement.className,box?.className,box?.getAnimations()[0]?.currentTime,document.querySelector('.emblem')?.getBoundingClientRect().width,document.querySelectorAll('.sign img').length];
+                  }""")
+                  if n%4==0:print(data,problems,flush=True)
+                  if data[3] and data[3]>1720:break
+                  page.wait_for_timeout(90)
+              assert data[2]=='playing' and data[4]>30, (data,problems)
+              print("Sors visible",data)
+
               frame=Image.open(io.BytesIO(page.screenshot(type='png'))).convert('RGB')
               def visible(rect):
                   return sum(1 for r,g,b in frame.crop(rect).getdata() if r>214 and g>225 and b>224)
