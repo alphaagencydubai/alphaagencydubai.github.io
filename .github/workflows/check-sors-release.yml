@@ -36,9 +36,11 @@ jobs:
       contents: read
     steps:
       - run: |
-          python -m pip install playwright==1.52.0
+          python -m pip install playwright==1.52.0 Pillow==11.3.0
           python -m playwright install --with-deps webkit
           python - <<'PY'
+          import io
+          from PIL import Image
           from playwright.sync_api import sync_playwright
           base='https://alphaagencydubai.github.io/sors-cafe/'
           with sync_playwright() as pw:
@@ -49,11 +51,20 @@ jobs:
               page.on('pageerror',lambda e:problems.append(str(e)))
               import time
               for attempt in range(12):
-                  if 'const curl=pen' in page.request.get(base+'media/app.js').text(): break
+                  if 'const duration=4400' in page.request.get(base+'media/app.js?v=ink44').text(): break
                   time.sleep(5)
-              page.goto(base)
-              page.locator('#intro.playing canvas.emblem').wait_for()
-              page.wait_for_timeout(2600)
+              page.goto(base+'?v=ink44')
+              page.locator('#intro.playing svg.emblem').wait_for()
+              page.wait_for_timeout(1750)
+              frame=Image.open(io.BytesIO(page.screenshot(type='png'))).convert('RGB')
+              def visible(rect):
+                  return sum(1 for r,g,b in frame.crop(rect).getdata() if r>214 and g>225 and b>224)
+              assert visible((85,237,305,440))>800,'Missing Sors ink'
+              assert visible((88,690,302,807))>150,'Missing Alpha credit'
+              assert page.locator('#intro .sign img').count()==3
+              assert page.locator('#intro .byline').evaluate("e=>Number(getComputedStyle(e).opacity)>.95")
+              assert page.locator('#intro .letters mask path').count()==12
+              assert page.locator('#intro').evaluate("e=>e.getAnimations().some(a=>a.effect.getTiming().duration===4400)")
               assert page.locator('#intro.playing').is_visible()
               page.locator('#intro').wait_for(state='hidden',timeout=4600)
               assert not problems,problems
