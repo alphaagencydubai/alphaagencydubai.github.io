@@ -18,7 +18,7 @@ jobs:
         run: |
           python - <<'PY'
           import urllib.request,time, pathlib
-          for path in ['index.html','media/site.css','media/app.js','catalog.json']:
+          for path in ['index.html','media/site.css','media/app.js','catalog.json','event/index.html','menu/index.html','product/cozy/index.html']:
               target=pathlib.Path('out/sors-cafe',path).read_bytes()
               for i in range(20):
                   try:
@@ -32,59 +32,11 @@ jobs:
   mobile-webkit:
     runs-on: ubuntu-24.04
     timeout-minutes: 7
-    permissions:
-      contents: read
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - run: |
           python -m pip install playwright==1.52.0 Pillow==11.3.0
           python -m playwright install --with-deps webkit
-          python - <<'PY'
-          import io
-          from PIL import Image
-          from playwright.sync_api import sync_playwright
-          base='https://alphaagencydubai.github.io/sors-cafe/'
-          with sync_playwright() as pw:
-              browser=pw.webkit.launch()
-              page=browser.new_page(viewport=dict(width=390,height=844),is_mobile=True,has_touch=True)
-              page.set_default_timeout(10000)
-              problems=[]
-              page.on('pageerror',lambda e:problems.append(str(e)))
-              import time
-              for attempt in range(12):
-                  if 'const duration=4400' in page.request.get(base+'media/app.js?v=ink44').text(): break
-                  time.sleep(5)
-              page.on('requestfailed',lambda r:print("request failed",r.url,r.failure))
-              page.on('response',lambda r:print(r.status,r.url) if r.status>=400 or 'app.js' in r.url else None)
-              assert page.goto(base+'?v=ink44',wait_until='domcontentloaded').status==200
-              for n in range(75):
-                  data=page.evaluate("""() => {
-                      let box=document.getElementById('intro');
-                      return [Math.round(performance.now()),document.documentElement.className,box?.className,box?.getAnimations()[0]?.currentTime,document.querySelector('.emblem')?.getBoundingClientRect().width,document.querySelectorAll('.sign img').length];
-                  }""")
-                  if n%4==0:print(data,problems,flush=True)
-                  if data[3] and data[3]>1720:break
-                  page.wait_for_timeout(90)
-              assert data[2]=='playing' and data[4]>30, (data,problems)
-              print("Sors visible",data)
-
-              frame=Image.open(io.BytesIO(page.screenshot(type='png'))).convert('RGB')
-              def visible(rect):
-                  return sum(1 for r,g,b in frame.crop(rect).getdata() if r>214 and g>225 and b>224)
-              assert visible((85,237,305,440))>800,'Missing Sors ink'
-              assert visible((88,690,302,807))>150,'Missing Alpha credit'
-              assert page.locator('#intro .sign img').count()==3
-              assert page.locator('#intro .byline').evaluate("e=>Number(getComputedStyle(e).opacity)>.95")
-              assert page.locator('#intro .letters mask path').count()==12
-              assert page.locator('#intro').evaluate("e=>e.getAnimations().some(a=>a.effect.getTiming().duration===4400)")
-              assert page.locator('#intro.playing').is_visible()
-              page.locator('#intro').wait_for(state='hidden',timeout=4600)
-              assert not problems,problems
-              assert page.locator('header .brand img').evaluate("e=>getComputedStyle(e).opacity")=='1'
-              page.reload()
-              page.locator('#intro.playing').tap(position={'x':90,'y':210})
-              page.locator('#intro').wait_for(state='hidden',timeout=1200)
-              page.locator('.tagline button').tap()
-              assert page.locator('#query').is_visible()
-              browser.close()
-              print('Mobile WebKit animation, reload, tap to skip and search passed')
-          PY
+          python sors-build/search-test.py https://alphaagencydubai.github.io/sors-cafe/
