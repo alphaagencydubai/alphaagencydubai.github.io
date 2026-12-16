@@ -62,14 +62,21 @@ with sync_playwright() as pw:
             page.locator('#intro.playing').wait_for(timeout=4000)
             import time
             start=time.monotonic()
+            assert page.locator('#intro .sign img').count()==3
+            assert page.locator('#intro .emblem mask path').count()==2
+            assert page.locator('#intro .letters mask path').count()==12
+            assert page.locator('#intro').evaluate("e => e.getAnimations().some(a=>a.effect.getTiming().duration===4400)")
+            if live:
+                page.wait_for_timeout(1750)
+                assert page.locator('#intro .alpha .byline').evaluate("e=>parseFloat(getComputedStyle(e).opacity) > .95")
             if not live:
-                for pos in [540,1150,1720,2290,2990,3670,4280,4560,4750,4940,5120]:
+                for pos in [240,570,900,1230,1550,2010,2500,2970,3340,3610,3880,4070,4270]:
                     page.wait_for_timeout(max(1,pos-(time.monotonic()-start)*1000))
                     shot('moment-'+str(pos)+'-')
             page.locator('#intro').wait_for(state='hidden',timeout=6200)
             elapsed=time.monotonic()-start
             print('Observed opening',w,round(elapsed,2),flush=True)
-            assert 4.25<elapsed<6.2
+            assert 3.2<elapsed<5.4
             assert page.locator('header .brand img').evaluate("e=>getComputedStyle(e).opacity")=='1'
         else:
             assert page.locator('#intro').is_hidden()

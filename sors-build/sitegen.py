@@ -162,8 +162,8 @@ def page(path,title,body,section='menu',extra='',desc=''):
 <meta name="theme-color" content="#74c4c2"><title>{headingtitle}</title><meta name="description" content="{descr}">
 <link rel="icon" href="@/media/icon.png"><link rel="apple-touch-icon" href="@/media/icon.png">
 <link rel="preload" href="@/media/IRANSansWeb_Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="@/media/site.css">
-<script src="@/media/app.js"></script></head>
+<link rel="stylesheet" href="@/media/site.css?v=ink44">
+<script src="@/media/app.js?v=ink44"></script></head>
 <body class="{section}" id="top">
 <div id="intro" aria-hidden="true"><div class="lockup"><img src="@/media/symbol.webp" alt="" fetchpriority="high"><img src="@/media/word.webp" alt="" fetchpriority="high"></div>{badge}</div>
 <a class="skip" href="#content">رفتن به محتوا</a>

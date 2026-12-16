@@ -21,6 +21,12 @@ jobs:
           icons=original[original.rindex('}\n.i-',0,original.index('--src:url(icons/'))+2:]
           assert 'keyframes' not in icons
           file.write_text(Path('sors-build/site.css').read_text()+icons)
+          for f in Path("out/sors-cafe").rglob("index.html"):
+              page=f.read_text()
+              for p in ["media/site.css","media/app.js"]:
+                  page=page.replace(p+'"',p+'?v=ink44"')
+              assert page.count("?v=ink44")==2, f
+              f.write_text(page)
           PY
       - name: Validate links and run browser tests
         run: python sors-build/check.py
