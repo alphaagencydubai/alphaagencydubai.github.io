@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   status.textContent=term?(items.length?digits(items.length)+' نتیجه':'موردی پیدا نشد. نام دیگری را امتحان کنید.'):'محبوب‌ترین‌ها';
   results.replaceChildren();
   for(const item of items){
-   const url=local(item.page),img=local(item.image);
+   const url=local(item.page.replace(/index\.html$/,'')),img=local(item.image);
    if(!url.href.startsWith(base.href+'product/')||!img.href.startsWith(base.href+'media/'))continue;
    const a=document.createElement('a'),pic=new Image(),title=document.createElement('bdi'),price=document.createElement('small');
    pic.alt='';pic.loading='lazy';pic.src=img;
@@ -50,6 +50,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   const mode=['#food','#drinks'].includes(location.hash)?location.hash.slice(1):'all';
   all('[data-group]').forEach(a=>a.hidden=mode!=='all'&&mode!==a.dataset.group);
   all('[data-mode]').forEach(a=>a.setAttribute('aria-current',a.dataset.mode===mode?'true':'false'));
+  if($('#total')){
+   all('.dock [aria-current],.dock a[href$="#food"],.dock a[href$="#drinks"],.dock a[href$="menu/"]').forEach(a=>{
+    if(mode==='all'?a.href.endsWith('/menu/'):a.hash==='#'+mode)a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+   });
+  }
   if($('#total'))$('#total').textContent=digits(all('.grid [data-group]:not([hidden])').length)+' آیتم';
  }
  window.addEventListener('hashchange',filter);filter();
