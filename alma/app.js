@@ -104,7 +104,7 @@ function book(){
  <label for="service">انتخاب خدمت</label>
  <select name="service" id="service" required><option value="" disabled ${!validId(draft.i)?'selected':''}>خدمت مورد نظر را انتخاب کنید</option>
  ${categories.map(([,label,ids])=>`<optgroup label="${label}">${ids.map(i=>`<option value="${i}" ${draft.i===i?'selected':''}>${items[i].name}</option>`).join('')}</optgroup>`).join('')}</select>
- <fieldset><legend>روز پیشنهادی</legend><div class="days"><label><input type="radio" name="day" value="0" ${!draft.day?'checked':''}><span>اولین<br>فرصت</span></label>
+ <fieldset><legend>روز پیشنهادی</legend><div class="dayTools"><button type="button" aria-label="روزهای قبلی" data-scroll="1"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" aria-label="روزهای بعدی" data-scroll="-1"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button></div><div class="days"><label><input type="radio" name="day" value="0" ${!draft.day?'checked':''}><span>اولین<br>فرصت</span></label>
  ${days.map(day=>`<label><input type="radio" name="day" value="${day}" ${day===draft.day?'checked':''}><span>${dateText(day,{weekday:'short'})}<b>${dateText(day,{day:'numeric'})}</b>${dateText(day,{month:'short'})}</span></label>`).join('')}</div></fieldset>
  <fieldset><legend>زمان ترجیحی</legend><div class="times">${periods.map((time,j)=>`<label><input type="radio" name="time" value="${j}" ${j===draft.time?'checked':''}><span>${time}</span></label>`).join('')}</div></fieldset>
  <p class="note">این زمان‌ها پیشنهادی هستند. نوبت شما پس از هماهنگی با پذیرش قطعی می‌شود.</p>
@@ -179,6 +179,7 @@ function init(){
   }
   const picked=$('.days input:checked')?.parentElement,group=$('.chips .selected');
   if(picked)picked.parentNode.scrollLeft=picked.offsetLeft-picked.parentNode.clientWidth/2+picked.offsetWidth/2;
+  if(picked){const strip=picked.parentNode;const arrows=()=>{const left=Math.abs(strip.scrollLeft);$('[data-scroll="1"]').disabled=left<2;$('[data-scroll="-1"]').disabled=left+strip.clientWidth>=strip.scrollWidth-2};strip.addEventListener('scroll',arrows,{passive:true});arrows()}
   if(group)group.parentNode.scrollLeft=group.offsetLeft-group.parentNode.clientWidth/2+group.offsetWidth/2;
   prevPath=url;
  }
@@ -190,7 +191,7 @@ function init(){
   dialog.classList.add('closing');closeId=setTimeout(end,225)
  }
  function go(to){
-  closeSheet(true);
+  clearTimeout(noticeTimeout);msg.classList.remove('visible');closeSheet(true);
   if(local){location.assign(to);return}
   const before=scrollY;
   history.replaceState({...history.state,y:before},'');
@@ -236,6 +237,7 @@ function init(){
  document.addEventListener('click',e=>{
   const el=e.target.closest('button,a');if(!el||e.defaultPrevented||e.metaKey||e.shiftKey||e.altKey||e.ctrlKey)return;
   const d=el.dataset;
+  if(d.scroll){const strip=$('.days');strip.scrollBy({left:Math.max(85,Math.floor(strip.clientWidth/85)*85)*Number(d.scroll),behavior:reduce.matches?'instant':'smooth'});return}
   if(d.action){actions[d.action]?.();return}
   if(d.save!=null){
    const i=+d.save,remove=data.saved.includes(i);if(!validId(i))return;
