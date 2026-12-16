@@ -19,7 +19,12 @@ async function run(){
  const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
  const files=fs.readdirSync('../liu',{recursive:true}).filter(x=>fs.statSync('../liu/'+x).isFile());
  for(const path of files){
-  const res=await fetch(url+path);
+  let res;
+  for(let n=0;n<5;n++){
+    res=await fetch(url+path);
+    if(res.status===200)break;
+    console.log("Retry after",res.status,path);await new Promise(r=>setTimeout(r,1500*(n+1)));
+  }
   assert.equal(res.status,200,path);
   assert.equal(hash(Buffer.from(await res.arrayBuffer())),hash(fs.readFileSync('../liu/'+path)),path);
  }
