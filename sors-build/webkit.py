@@ -27,6 +27,7 @@ with sync_playwright() as pw:
         page.set_default_timeout(10000)
         problems=[]
         page.on('pageerror',lambda e:problems.append(str(e)))
+        page.add_init_script("""let testFrames=0;requestAnimationFrame(function tick(){testFrames++;requestAnimationFrame(tick)})""")
         page.goto(base)
         page.locator('#intro.playing').wait_for()
         start=time.monotonic()
@@ -41,7 +42,7 @@ with sync_playwright() as pw:
                 return sum(1 for r,g,b in frame.crop(rect).getdata() if r>214 and g>225 and b>224)
             dots=white((w//2-120,int(h*.16),w//2+120,int(h*.76)))
             signature=white((w//2-110,int(h*.79),w//2+110,h))
-            stamp=page.evaluate("document.querySelector('#intro')?.getAnimations()[0]?.currentTime")
+            stamp=page.evaluate("[performance.now(),testFrames,document.timeline.currentTime,document.querySelector('#intro')?.getAnimations()[0]?.currentTime,getComputedStyle(document.querySelector('#intro .alpha')||document.body).opacity]")
             print(w,t,stamp,dots,signature,flush=True)
             visible.append((dots,signature))
         strip.thumbnail((1280,1280))

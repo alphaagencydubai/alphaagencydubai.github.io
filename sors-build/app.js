@@ -9,12 +9,13 @@ if(intro&&Element.prototype.animate){
  const duration=4400;
  const scene=[],listeners=new AbortController();
  const signal=listeners.signal;
- let finished=false,safety,frame,cover;
+ let finished=false,safety,frame,cover,sync;
  root.classList.add('enter');
  function stop(){
   if(finished)return;
   finished=true;
   clearTimeout(safety);
+  clearTimeout(sync);
   cancelAnimationFrame(frame);
   listeners.abort();
   root.classList.replace('enter','arrived');
@@ -138,14 +139,29 @@ if(intro&&Element.prototype.animate){
    window.addEventListener('resize',different,{passive:true,signal});
    frame=requestAnimationFrame(()=>{
     if(finished)return;
-    // Start in a single paint cycle. A queued pause can freeze the first frame in WebKit.
+    // Start every effect on one paint cycle.
     try{
      for(const run of cues)scene.push(run());
      const clock=cover.animate({visibility:['visible','visible']},{duration});
      scene.push(clock);
      clock.onfinish=stop;
      cover.classList.add('playing');
-     arm(duration+350);
+     arm(duration+150);
+     // Some cold WebKit starts leave the document timeline pending. Only intervene if it stalls.
+     const began=performance.now();
+     let stalled=false;
+     function checkTime(){
+      if(finished)return;
+      const elapsed=performance.now()-began;
+      if(elapsed>=duration)return stop();
+      const lag=elapsed-(clock.currentTime||0);
+      if(lag>100||stalled&&lag>18){
+       stalled=true;
+       for(const effect of scene)effect.currentTime=elapsed;
+      }else if(lag<10)stalled=false;
+      sync=setTimeout(checkTime,stalled?32:100);
+     }
+     sync=setTimeout(checkTime,120);
     }catch{stop()}
    });
   }catch{stop()}
