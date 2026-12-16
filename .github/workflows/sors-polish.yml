@@ -1,0 +1,25 @@
+name: Sors visual and functional QA
+on:
+  push:
+    branches: [polish/sors-20261216]
+    paths: ['sors-build/**', '.github/workflows/sors-polish.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git fetch --depth=1 origin 0159dd4da887d1af946318897c3d50f914e5bd32
+          git archive 0159dd4da887d1af946318897c3d50f914e5bd32 sors-cafe | tar -xf - -C "$RUNNER_TEMP"
+          python -m pip install beautifulsoup4==4.13.4 Pillow==11.3.0 playwright==1.52.0
+          npm install --prefix "$RUNNER_TEMP" --ignore-scripts lucide-static@0.468.0
+          mkdir -p qa out/sors-cafe
+          python sors-build/sitegen.py
+          git add -f -- qa out/sors-cafe
+          tree=$(git write-tree)
+          subtree=$(git rev-parse "$tree:out/sors-cafe")
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Verified Sors Cafe site tree $subtree"
+          git push origin HEAD:refs/heads/polish/sors-20261216
