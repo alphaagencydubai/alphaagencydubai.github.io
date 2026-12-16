@@ -1,0 +1,304 @@
+'use strict';
+const $=s=>document.querySelector(s);
+const bar=$('#bar'),dock=$('#dock'),stage=$('#stage'),foot=$('#foot'),sheet=$('#sheet');
+const symbols={
+ home:'<path d="M3 10 12 3l9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2Z"/>',
+ menu:'<path d="M3 6h14v8a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6Zm14 1h1.7a3.3 3.3 0 0 1 0 6.6H17M6 2v1m4-1v1m4-1v1"/>',
+ saved:'<path d="M20.5 5.7a5.6 5.6 0 0 0-8.5.7 5.6 5.6 0 0 0-8.5-.7c-5.3 5.6 2.4 11.6 8.5 15 6.1-3.4 13.8-9.4 8.5-15Z"/>',
+ visit:'<path d="M20 10c0 5-6 10-8 12-2-2-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
+ bag:'<path d="M5 7h14l1.3 12c.1 1.4-.7 2-2 2H5.7c-1.3 0-2.1-.6-2-2L5 7Z"/><path d="M8.5 9V6a3.5 3.5 0 0 1 7 0v3"/>',
+ globe:'<circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4.3" ry="9.4"/><path d="M3 12h18"/>',
+ spark:'<path d="M10 4c1.2 6.7 2.3 7.8 9 9-6.7 1.2-7.8 2.3-9 9-1.2-6.7-2.3-7.8-9-9 6.7-1.2 7.8-2.3 9-9Z"/><path d="M19 1v6m-3-3h6"/>',
+ next:'<path d="m9 5 7 7-7 7"/>',prev:'<path d="m15 5-7 7 7 7"/>',
+ arrow:'<path d="M3 12h17m-7-7 7 7-7 7"/>',out:'<path d="M5 19 19 5M6 5h13v13"/>',
+ search:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
+ close:'<path d="m5 5 14 14m0-14L5 19"/>',plus:'<path d="M5 12h14M12 5v14"/>',minus:'<path d="M5 12h14"/>',
+ ok:'<path d="m4 13 5 5L20 6"/>',down:'<path d="m5 9 7 7 7-7"/>',
+ share:'<path d="M12 15V2m-5 5 5-5 5 5M7 10H4v11h16V10h-3"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ insta:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.4" cy="6.8" r=".55" fill="currentColor"/>',
+ edit:'<path d="M4 20l5-1L21 7l-4-4L5 15l-1 5Zm10-14 4 4"/>'
+};
+function ic(k){return '<svg class="icon '+k+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+symbols[k]+'</svg>'}
+const logo='<img class="logo" src="img/blur.png" alt="Blur">';
+const social='https://www.instagram.com/blurstation.ir/';
+const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('کافه بلار، رودکی، ولیعصر، تبریز');
+const external='target="_blank" rel="noopener noreferrer"';
+const key='blur.station.v1';
+let data={lang:'en',saved:[],bag:[],usual:[],take:false};
+try{Object.assign(data,JSON.parse(localStorage.getItem(key))||{})}catch{}
+for (const k of ['bag','usual']) data[k]=(Array.isArray(data[k])?data[k]:[]).filter(r=>r&&items.has(r.id)&&Number.isInteger(r.q)&&r.q>0&&r.q<=99&&Number.isInteger(r.v)&&r.v>=0&&r.v<Math.max(1,items.get(r.id).variants.length));
+data.saved=Array.isArray(data.saved)?data.saved.filter(id=>items.has(id)):[];
+function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{notice(t('Storage unavailable. Changes last for this visit.','ذخیره‌سازی در دسترس نیست.'))}}
+const fa=()=>data.lang==='fa', t=(en,ir)=>fa()?ir:en, number=n=>n.toLocaleString(fa()?'fa-IR':'en-US'), label=p=>t(p.name,p.local);
+const price=x=>'<bdi class="amount">'+number(x*1000)+' '+t('T','تومان')+'</bdi>';
+const unit=r=>items.get(r.id).variants[r.v]?.[2]||items.get(r.id).price;
+const total=rows=>rows.reduce((n,r)=>n+unit(r)*r.q,0);
+const amount=()=>data.bag.reduce((n,r)=>n+r.q,0);
+const entry=(r)=>{let p=items.get(r.id),v=p.variants[r.v];return label(p)+(v?' · '+t(v[0],v[1]):'')};
+const action=(a,txt,cls='',attrs='')=>'<button type="button" class="'+cls+'" data-do="'+a+'" '+attrs+'>'+txt+'</button>';
+const iconBtn=(a,k,title,cls='')=>action(a,ic(k),'circle '+cls,'aria-label="'+title+'"');
+const link=(a,txt,cls='')=>'<a href="#/'+a+'" class="'+cls+'">'+txt+'</a>';
+const heart=id=>action('heart:'+id,ic('saved'),'circle heart','aria-label="'+t('Save ','ذخیره ')+label(items.get(id))+'" aria-pressed="'+data.saved.includes(id)+'"');
+const photo=id=>'<img alt="" loading="lazy" src="img/'+id+'.webp">';
+let timer;
+function notice(message){
+ const box=$('#toast');box.textContent=message;box.classList.add('on');
+ clearTimeout(timer);timer=setTimeout(()=>box.classList.remove('on'),2200)
+}
+let section='',category='',slide=0,search='',focusBefore,draft,step=0,drinkType=0,taste=0,installEvent=null;
+const navs=[['home','Home','خانه'],['menu','Menu','منو'],['saved','Saved','ذخیره‌ها'],['visit','Visit','نشانی']];
+function header(){
+ const a=amount();
+ bar.innerHTML=link('home',logo,'brand')+'<div class="tools">'+action('lang',ic('globe')+'<span>'+t('فا','EN')+'</span>','glass language','aria-label="'+t('فارسی','English')+'"')+action('bag',ic('bag')+(a?'<b>'+number(a)+'</b>':''),'glass circle basket','aria-label="'+t('My order','سفارش من')+' · '+a+'"')+'</div>';
+ if(dock.lang!==data.lang){
+  dock.lang=data.lang;
+  dock.setAttribute('aria-label',t('Navigation','بخش‌ها'));
+  dock.innerHTML='<i></i>'+navs.map(([id,en,ir])=>link(id,ic(id)+'<span>'+t(en,ir)+'</span>')).join('')
+ }
+ dock.querySelectorAll('a').forEach((el,i)=>{const active=navs[i][0]===section;el.setAttribute('aria-current',active?'page':'false');if(active)dock.style.setProperty('--pos',i)});
+}
+function footer(){
+ foot.innerHTML='<div class="wrap footbar"><div>'+link('home',logo)+'<span>'+t('Valiasr, Tabriz','تبریز، ولیعصر')+'</span></div><div class="social">'+action('install',ic('share')+t('Add to Home Screen','افزودن به صفحه اصلی'),'inline install')+'<a href="'+social+'" '+external+' aria-label="Instagram">'+ic('insta')+'</a></div><a class="agency" dir="ltr" href="https://alphaa.agency/" '+external+'><img src="img/alpha.png" alt=""><span><small>Powered by</small>Alpha Agency</span></a></div><div class="wrap fine">'+t('Independent concept · Illustrative product photos · Confirm prices at the café.','نسخه نمایشی · تصاویر محصولات نمونه‌اند. قیمت نهایی را از کافه بپرسید.')+'</div>'
+}
+function hours(){
+ const h=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',hourCycle:'h23'}).format(new Date()))%24;
+ return '<span class="status '+(h<8?'closed':'')+'">'+(h>=8?t('Open now','اکنون باز است'):t('Opens at 8 AM','بازگشایی ساعت ۸'))+'</span>'
+}
+function cards(ids){
+ return '<div class="cards">'+ids.map(id=>{const p=items.get(id);return '<article class="card">'+link('item/'+id,'<div class="photo">'+photo(id)+'</div><h3>'+label(p)+'</h3>'+price(p.price)) + heart(id)+iconBtn('quick:'+id,'plus',t('Add ','افزودن ')+label(p),'quick')+'</article>'}).join('')+'</div>'
+}
+function heroText(){
+ const titles=['Pace smells<br>like <em>coffee.</em>','A taste of<br><em>summer.</em>','Inside<br><em>Blur Station.</em>'];
+ return '<div class="eyebrow">'+link('visit',ic('visit')+t('Valiasr, Tabriz','تبریز، ولیعصر'))+'<i></i><div id="hours">'+hours()+'</div></div><h1 lang="en" dir="ltr">'+titles[slide]+'</h1><div class="heroactions">'+link(['menu','menu/tonic','visit'][slide],[t('Explore menu','مشاهده منو'),t('Explore tonics','مشاهده تونیک‌ها'),t('Visit Blur','نشانی بلار')][slide]+ic('arrow'),'primary')+action('match',ic('spark')+t('Find my drink','انتخاب نوشیدنی'),'glass secondary')+'</div>';
+}
+function homepage(){
+ return '<section id="hero" data-slide="'+slide+'"><div class="backdrop">'+['pour','summer','station'].map((src,i)=>'<img src="img/'+src+'.webp" alt="" class="shot s'+i+(i===slide?' current':'')+'" '+(i?'loading="lazy"':'fetchpriority="high"')+'>').join('')+'</div><div class="wrap lead"><div id="copy">'+heroText()+'</div><div class="pager" dir="ltr"><div class="count"><span id="counter">0'+(slide+1)+'</span><span class="line"><i></i></span>03</div>'+iconBtn('prev','prev',t('Previous photo','تصویر قبلی'),'glass')+iconBtn('next','next',t('Next photo','تصویر بعدی'),'glass')+'</div></div></section><section class="wrap featured"><div class="row heading"><h2>'+t('House picks','انتخاب بلار')+'</h2>'+link('menu',t('Full menu','منوی کامل')+ic('arrow'),'inline')+'</div>'+cards(picks)+'</section><section class="wrap homevisit">'+photo('station')+'<div><h2>'+t('Visit Blur','کافه بلار')+'</h2><p>'+address()+'</p>'+link('visit',t('Hours & location','ساعت کاری و نشانی')+ic('out'),'inline')+'</div></section>'
+}
+function changeSlide(by){
+ slide=(slide+by+3)%3;$('#hero').dataset.slide=slide; document.querySelectorAll('.shot').forEach((v,i)=>v.classList.toggle('current',i===slide)); $('#copy').innerHTML=heroText();$('#counter').textContent='0'+(slide+1);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#copy h1').animate([{opacity:0,filter:'blur(8px)',transform:'translateY(8px)'},{opacity:1,filter:'blur(0px)',transform:'none'}],{duration:480})
+}
+function menuPage(){
+ return '<div class="wrap sub"><div class="row heading"><h1>'+t('Menu','منو')+'</h1>'+action('match',ic('spark')+t('Find my drink','انتخاب نوشیدنی'),'inline')+'</div><div class="filters"><label class="search">'+ic('search')+'<input type="search" dir="auto" placeholder="'+t('Search the menu','جستجو در منو')+'" aria-label="'+t('Search the menu','جستجو در منو')+'"></label><label class="select"><select aria-label="'+t('Category','دسته‌بندی')+'"><option value="">'+t('All categories','همه دسته‌ها')+'</option>'+sections.map(([key,en,ir])=>'<option value="'+key+'" '+(category===key?'selected':'')+'>'+t(en,ir)+'</option>').join('')+'</select>'+ic('down')+'</label></div><div class="chips">'+[['','All','همه'],...sections].map(([id,en,ir])=>link('menu'+(id?'/'+id:''),t(en,ir),category===id?'selected':'')).join('')+'</div><div id="results"></div><p class="fine">'+t('T = tomans. Menu figures are shown in thousands of tomans and expanded here.','مبالغ منو با فرض هزار تومان به تومان نمایش داده شده‌اند.')+' <a href="https://blurstation.ir/" '+external+'>'+t('Original menu ↗','منوی اصلی ↗')+'</a></p></div>'
+}
+function menuRow(p){
+ const small=picks.includes(p.id)?photo(p.id):'';
+ return '<article class="menurow">'+link('item/'+p.id,small+'<span class="names"><strong>'+label(p)+'</strong><small dir="'+t('rtl','ltr')+'">'+t(p.local,p.name)+'</small></span><span>'+(p.variants.some(v=>v[2]>p.price)?'<small>'+t('From','از')+'</small>':'')+price(p.price)+'</span>')+heart(p.id)+'</article>'
+}
+const norm=v=>v.toLowerCase().replace(/ك/g,'ک').replace(/[يى]/g,'ی').replace(/آ/g,'ا').replace(/[\s\u200c\u064b-\u065f]/g,'');
+function results(){
+ const q=norm(search);
+ $('#results').innerHTML=sections.map(([id,en,ir,rows])=>{
+  if(category&&category!==id)return '';
+  const shown=rows.map(r=>items.get(r[0])).filter(p=>norm([p.name,p.local,en,ir,p.details,p.desc,...p.variants.flat()].join(' ')).includes(q));
+  if(!shown.length)return '';
+  return '<section class="group"><h2>'+t(en,ir)+'</h2><div class="list">'+shown.map(menuRow).join('')+'</div></section>'
+ }).join('')||'<div class="empty"><h2>'+t('No matches','چیزی پیدا نشد')+'</h2>'+action('reset',t('Clear filters','حذف فیلترها'),'primary')+'</div>'
+}
+function savedPage(){
+ let a=data.usual;
+ return '<div class="wrap sub"><h1>'+t('Saved','ذخیره‌ها')+'</h1>'+(a.length?'<section class="usual"><h2>'+t('My usual','سفارش همیشگی من')+'</h2>'+a.map(r=>'<p>'+number(r.q)+' × '+entry(r)+'</p>').join('')+'<div class="row">'+action('repeat',t('Add to order','افزودن به سفارش')+' · '+price(total(a)),'primary')+action('forget',t('Remove','حذف'),'inline')+'</div></section>':'')+(data.saved.length?'<div class="list">'+data.saved.map(id=>menuRow(items.get(id))).join('')+'</div>':'<div class="empty">'+ic('saved')+'<h2>'+t('Save your favorites','علاقه‌مندی‌ها')+'</h2><p>'+t('Tap the heart on a menu item to keep it here.','قلب کنار هر آیتم را بزن تا اینجا ذخیره شود.')+'</p>'+link('menu',t('Explore menu','مشاهده منو')+ic('arrow'),'primary')+'</div>')+'</div>'
+}
+function address(){return t('Roudaki St, towards Moallem · Valiasr, Tabriz','تبریز، ولیعصر، رودکی، به سمت معلم')}
+function visitPage(){
+ return '<section class="wrap sub visitpage"><div>'+photo('station')+'</div><div><h1>'+t('Visit Blur','نشانی بلار')+'</h1>'+hours()+'<p>'+ic('clock')+'<bdi dir="ltr">08:00 – 00:00</bdi></p><p>'+ic('visit')+address()+'</p><a class="primary" href="'+maps+'" '+external+'>'+t('Find on Maps','جستجو روی نقشه')+ic('out')+'</a><a href="'+social+'" class="inline" dir="ltr" '+external+'>'+ic('insta')+'@blurstation.ir</a><a href="mailto:info@blurstation.ir" class="inline" dir="ltr">info@blurstation.ir</a></div></section>'
+}
+
+// In-app links keep the screen and sheet addressable, including on an offline launch.
+const paths=['item','order','match','counter','install','edit'];
+function navigate(path,replace=false){
+ const hash='#/'+path;
+ if(location.hash===hash){if(!sheet.open)scrollTo({top:0,behavior:'smooth'});return}
+ const modal=paths.includes(path.split('/')[0]);
+ const parent=modal?(history.state?.parent||location.hash||'#/home'):null;
+ history[replace?'replaceState':'pushState']({parent,back:modal&&(history.state?.back||!replace)},'',hash);
+ render()
+}
+function dismiss(){
+ if(history.state?.back)history.back();
+ else navigate((history.state?.parent||'#/home').slice(2),true)
+}
+function render(force=false){
+ const [route,arg]=location.hash.slice(2).split('/');
+ const modal=paths.includes(route);
+ const [base,cat]=(modal?(history.state?.parent||'#/home').slice(2):location.hash.slice(2)).split('/');
+ const page=navs.some(n=>n[0]===base)?base:'home';
+ const filter=page==='menu'&&sections.some(x=>x[0]===cat)?cat:'';
+ const first=!section, changed=page!==section||category!==filter;
+ const was=section;
+ if(page!==section)search='';
+ section=page;category=filter;
+ document.documentElement.lang=data.lang;
+ document.documentElement.dir=t('ltr','rtl');
+ header();
+ if(changed||force||!modal){
+  const y=scrollY;
+  stage.innerHTML=({home:homepage,menu:menuPage,saved:savedPage,visit:visitPage})[page]();
+  footer();
+  if(page==='menu'){
+    $('.search input').value=search;results();
+    const chip=$('.chips .selected'),pos=chip.getBoundingClientRect();
+    $('.chips').scrollLeft+=(pos.left+pos.right-innerWidth)/2;
+  }
+  if(changed&&!first&&was!==page){
+   stage.getAnimations().forEach(x=>x.cancel());
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)stage.animate([{opacity:.25,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.22,.8,.2,1)'});
+  }
+  scrollTo(0,changed?0:y);
+ }
+ document.title=page==='home'?'Blur Coffee · Tabriz':t(...navs.find(n=>n[0]===page).slice(1))+' · Blur';
+ scrolled();
+ if(!modal){closePanel();return}
+ if(route==='item'||route==='edit'){
+  const index=route==='edit'&&/^\d+$/.test(arg)?Number(arg):-1;
+  const line=index>=0?data.bag[index]:null;
+  if((route==='edit'&&!line)||(!line&&!items.has(arg))){dismiss();return}
+  draft={...(line||{id:arg,v:0,q:1}),index};detail()
+ }else if(route==='order')order();
+ else if(route==='counter')counter();
+ else if(route==='match'){step=0;recommend()}
+ else if(route==='install')installHelp()
+}
+let closing;
+function panel(body,focus=true){
+ clearTimeout(closing);sheet.classList.remove('closing');
+ if(!sheet.open)focusBefore=document.activeElement;
+ const scroll=focus?0:sheet.scrollTop;
+ const active=!focus?document.activeElement?.dataset.do:null;
+ sheet.innerHTML='<div class="sheetin"><div class="handle"></div>'+iconBtn('close','close',t('Close','بستن'),'x glass')+body+'</div>';
+ if(!sheet.open){document.body.classList.add('overlay');sheet.showModal()}
+ if(active)sheet.querySelector('[data-do="'+active+'"]')?.focus({preventScroll:true});
+ else if(focus)sheet.querySelector('.x').focus({preventScroll:true});
+ sheet.scrollTop=scroll;
+}
+function closePanel(){
+ if(!sheet.open)return;
+ sheet.classList.add('closing');document.body.classList.remove('overlay');
+ clearTimeout(closing);
+ closing=setTimeout(()=>{sheet.close();sheet.classList.remove('closing');if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true})},matchMedia('(prefers-reduced-motion: reduce)').matches?0:255)
+}
+function stepper(n,key){
+ return '<div class="stepper" dir="ltr">'+iconBtn('less:'+key,'minus',t('Decrease','کاهش'),n===1&&key==='draft'?'off':'')+'<b>'+number(n)+'</b>'+iconBtn('more:'+key,'plus',t('Increase','افزایش'),n>=99?'off':'')+'</div>'
+}
+function detail(refresh=false){
+ const p=items.get(draft.id);
+ document.title=label(p)+' · Blur';
+ const opts=p.variants.map(([en,ir,cost],i)=>action('option:'+i, '<span>'+t(en,ir)+'</span>'+(cost?price(cost):'')+(i===draft.v?ic('ok'):''),'choice','aria-pressed="'+(i===draft.v)+'"')).join('');
+ panel((picks.includes(p.id)?'<div class="detailphoto">'+photo(p.id)+'</div>':'')+'<div class="inside"><span class="kicker">'+t(p.en,p.fa)+'</span><div class="row"><h2 id="sheetTitle">'+label(p)+'</h2>'+heart(p.id)+'</div><p>'+t(p.details,p.desc)+'</p>'+opts+'<div class="row quantity">'+stepper(draft.q,'draft')+price(unit(draft)*draft.q)+'</div>'+action('add',draft.index===-1?t('Add to order','افزودن به سفارش'):t('Update order','ویرایش سفارش'),'primary wide')+'</div>',!refresh)
+}
+function put(row){
+ const old=data.bag.find(r=>row.id===r.id&&row.v===r.v);
+ if(old)old.q=Math.min(99,old.q+row.q);else data.bag.push({id:row.id,q:row.q,v:row.v});
+ save();header()
+}
+function order(refresh=false){
+ const rows=data.bag;
+ const content=rows.map((r,i)=>'<div class="orderline"><div class="row">'+action('edit:'+i,entry(r)+ic('edit'),'editline')+price(unit(r)*r.q)+'</div><div class="row">'+stepper(r.q,i)+action('remove:'+i,t('Remove','حذف'),'remove')+'</div></div>').join('');
+ const suggest=rows.length&&rows.every(r=>!['bakery','dessert','sandwich','waffle'].includes(items.get(r.id).group))?(rows.some(r=>items.get(r.id).group==='matcha')?'lotus':'nutella'):null;
+ const pair=suggest?'<div class="addon"><div><small>'+t('Pair it with','پیشنهاد کنار نوشیدنی')+'</small><strong>'+label(items.get(suggest))+'</strong>'+price(items.get(suggest).price)+'</div>'+iconBtn('extra:'+suggest,'plus',t('Add pastry','افزودن شیرینی'),'glass')+'</div>':'';
+ const service='<div class="toggle">'+[t('For here','داخل کافه'),t('To go','بیرون‌بر')].map((s,i)=>action('mode:'+i,s,'','aria-pressed="'+(+data.take===i)+'"')).join('')+'</div>';
+ panel('<div class="inside"><h2 id="sheetTitle">'+t('My order','سفارش من')+'</h2>'+(rows.length?service+content+pair+'<div class="row sum">'+t('Total','مجموع')+price(total(rows))+'</div>'+action('show',t('Show barista','نمایش به باریستا')+ic('arrow'),'primary wide')+action('usual',ic('saved')+t('Save as my usual','ذخیره به عنوان سفارش همیشگی'),'inline center')+'<p class="fine">'+t('Demo only. Show your list at the counter to order and pay.','نسخه نمایشی است. برای ثبت سفارش و پرداخت، این فهرست را به باریستا نشان دهید.')+'</p>':'<div class="empty">'+ic('bag')+'<p>'+t('Your order is empty.','سفارشت خالی است.')+'</p>'+link('menu',t('Explore menu','مشاهده منو'),'primary')+'</div>')+'</div>',!refresh)
+}
+function counter(){
+ if(!data.bag.length){navigate('order',true);return}
+ panel('<div class="inside ticket">'+logo+'<h2 id="sheetTitle">'+(data.take?t('To go','بیرون‌بر'):t('For here','داخل کافه'))+'</h2>'+data.bag.map(r=>'<div class="row"><bdi>'+number(r.q)+' ×</bdi><strong>'+entry(r)+'<small>'+items.get(r.id)[t('local','name')]+'</small></strong></div>').join('')+'<div class="sum row">'+t('Total','مجموع')+price(total(data.bag))+'</div><p>'+t('Demo · No order sent or payment taken.','نسخه نمایشی · سفارش ارسال نشده و پرداختی انجام نشده است.')+'</p>'+action('bag',t('Edit order','ویرایش سفارش'),'secondary glass wide')+'</div>')
+}
+const pairings=[
+ [['dent','roll'],['coldbrew','nutella'],['cbtonic','suisse']],
+ [['salted','roll'],['espresso','nutella'],['coconut','suisse']],
+ [['matcha','lotus'],['dirty','roll'],['berrymatcha','suisse']],
+ [['tropica','roll'],['ginger','lotus'],['cherryberry','nutella']]
+];
+function recommend(){
+ const sets=[[t('Iced coffee','قهوه سرد'),t('Hot coffee','قهوه گرم'),t('Matcha','ماچا'),t('Something fruity','میوه‌ای')],[t('Smooth & sweet','ملایم و شیرین'),t('Bold','قوی'),t('Bright & fruity','میوه‌ای و تازه')]];
+ let html='<div class="inside quiz"><div class="kicker">'+ic('spark')+t('Find my drink','انتخاب نوشیدنی')+'</div><h2 id="sheetTitle">'+[t('What sounds good?','چی دوست داری؟'),t('Pick a flavor','چه طعمی؟'),t('Your pairing','پیشنهاد برای تو')][step]+'</h2>';
+ if(step<2)html+=sets[step].map((s,i)=>action('choose:'+i,s+ic('arrow'),'choice')).join('');
+ else {
+  const ids=pairings[drinkType][taste];
+  html+=ids.map((id,i)=>{const p=items.get(id);return '<div class="pair">'+(picks.includes(id)?photo(id):ic(i?'plus':'menu'))+'<div><small>'+t(p.en,p.fa)+'</small><strong>'+label(p)+'</strong>'+price(p.price)+'</div>'+iconBtn('one:'+id,'plus',t('Add ','افزودن ')+label(p),'glass')+'</div>'}).join('');
+  html+=action('both',t('Add both','افزودن هر دو')+' · '+price(ids.reduce((s,id)=>s+items.get(id).price,0)),'primary wide')
+ }
+ if(step)html+=action('retry',t('Start over','شروع دوباره'),'inline center');
+ panel(html+'</div>')
+}
+function installHelp(){
+ panel('<div class="inside installhelp"><img src="icon-180.png" alt=""><h2 id="sheetTitle">'+t('Add Blur to Home Screen','افزودن Blur به صفحه اصلی')+'</h2><h3>iPhone · Safari</h3><p>'+t('Open this page in Safari. Tap Share, then Add to Home Screen. Keep the name Blur and tap Add.','این صفحه را در سافاری باز کن. از منوی Share گزینهٔ Add to Home Screen را بزن و با نام Blur گزینهٔ Add را انتخاب کن.')+'</p><h3>Android · Chrome</h3><p>'+t('In Chrome, open the ⋮ menu and choose Install app or Add to Home screen.','در کروم، از منوی ⋮ گزینهٔ Install app یا Add to Home screen را انتخاب کن.')+'</p></div>')
+}
+function handle(cmd,id){
+ const i=Number(id);
+ switch(cmd){
+ case 'lang':data.lang=t('fa','en');save();render(true);break;
+ case 'prev':case 'next':changeSlide(cmd==='prev'?-1:1);break;
+ case 'close':dismiss();break;
+ case 'bag':navigate('order',sheet.open);break;
+ case 'match':navigate('match');break;
+ case 'install':if(installEvent){installEvent.prompt();installEvent=null}else navigate('install');break;
+ case 'reset':search='';if(category)navigate('menu');else{$('.search input').value='';results()}break;
+ case 'heart':{
+  const adding=!data.saved.includes(id);
+  data.saved=adding?[...data.saved,id]:data.saved.filter(k=>k!==id);
+  save();
+  document.querySelectorAll('[data-do="heart:'+id+'"]').forEach(el=>el.setAttribute('aria-pressed',String(adding)));
+  if(section==='saved'&&!sheet.open)render(true);
+  if(!sheet.open)notice(adding?t('Saved to favorites','ذخیره شد'):t('Removed from favorites','از ذخیره‌ها حذف شد'));break
+ }
+ case 'option':draft.v=i;detail(true);break;
+ case 'more':case 'less':{
+  const r=id==='draft'?draft:data.bag[i];
+  r.q=Math.min(99,Math.max(id==='draft'?1:0,r.q+(cmd==='more'?1:-1)));
+  if(id==='draft'){detail(true);break}
+  if(!r.q)data.bag.splice(i,1);
+  save();header();order(true);break
+ }
+ case 'add':{
+  if(draft.index!==-1)data.bag.splice(draft.index,1);
+  put(draft);
+  if(draft.index!==-1)navigate('order',true);
+  else{dismiss();notice(t('Added to order','به سفارش اضافه شد'))}
+  break
+ }
+ case 'quick':case 'extra':case 'one':
+  if(items.get(id).variants.length)navigate('item/'+id,sheet.open);
+  else{put({id,v:0,q:1});if(cmd==='extra')order(true);else if(cmd==='one')navigate('order',true);else notice(t('Added to order','به سفارش اضافه شد'))}break;
+ case 'mode':data.take=!!i;save();order(true);break;
+ case 'show':navigate('counter',true);break;
+ case 'remove':data.bag.splice(i,1);save();header();order(true);break;
+ case 'edit':navigate('edit/'+i,true);break;
+ case 'usual':data.usual=data.bag.map(r=>({...r}));data.usualTake=data.take;save();dismiss();notice(t('Your usual is in Saved','سفارش همیشگی در ذخیره‌هاست'));break;
+ case 'repeat':if(!data.bag.length)data.take=!!data.usualTake;data.usual.forEach(put);navigate('order');break;
+ case 'forget':data.usual=[];save();render(true);break;
+ case 'choose':if(!step)drinkType=i;else taste=i;step++;recommend();break;
+ case 'retry':step=0;recommend();break;
+ case 'both':pairings[drinkType][taste].forEach(k=>put({id:k,v:0,q:1}));navigate('order',true);break;
+ }
+}
+document.addEventListener('click',e=>{
+ const anchor=e.target.closest('a[href^="#/"]');
+ if(anchor&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){
+  e.preventDefault();const path=anchor.getAttribute('href').slice(2);
+  if(path==='menu'&&section==='menu'&&search){search='';if(!category){$('.search input').value='';results()}}
+  navigate(path,sheet.open);return
+ }
+ const button=e.target.closest('[data-do]');
+ if(button){handle(...button.dataset.do.split(':'));return}
+ if(e.target===sheet)dismiss()
+});
+document.addEventListener('change',e=>{if(e.target.matches('select'))navigate('menu'+(e.target.value?'/'+e.target.value:''))});
+document.addEventListener('input',e=>{if(e.target.matches('.search input')){search=e.target.value;results()}});
+sheet.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
+let swipe;
+document.addEventListener('touchstart',e=>{const el=e.target.closest('#hero,.handle');swipe=el?[e.touches[0].clientX,e.touches[0].clientY,el.id]:null},{passive:true});
+document.addEventListener('touchend',e=>{if(!swipe)return;const x=e.changedTouches[0].clientX-swipe[0],y=e.changedTouches[0].clientY-swipe[1];if(swipe[2]&&Math.abs(x)>60&&Math.abs(y)<45)changeSlide(x<0?1:-1);else if(!swipe[2]&&y>55)dismiss();swipe=null},{passive:true});
+function scrolled(){bar.classList.toggle('solid',section!=='home'||scrollY>45)}
+addEventListener('scroll',scrolled,{passive:true});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
+addEventListener('appinstalled',()=>{installEvent=null;document.body.classList.add('installed')});
+addEventListener('popstate',()=>render());
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+setInterval(()=>{if($('#hours'))$('#hours').innerHTML=hours()},60000);
+if(navigator.standalone)document.body.classList.add('installed');
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if(location.hash.length>2||matchMedia('(prefers-reduced-motion: reduce)').matches)$('#intro').remove();
+else setTimeout(()=>$('#intro')?.remove(),2900);
+render();
