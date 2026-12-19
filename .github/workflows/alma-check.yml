@@ -6,7 +6,7 @@ permissions: {}
 jobs:
   public-demo:
     runs-on: ubuntu-24.04
-    timeout-minutes: 4
+    timeout-minutes: 6
     steps:
       - name: Install browser test library
         run: |
@@ -42,10 +42,6 @@ jobs:
                 await page.waitForSelector('.splash',{state:'detached'});
                 if(ios)await page.waitForTimeout(900);
                 await quality('home');
-                if(width===390&&!ios){
-                  const jpeg=await page.screenshot({type:'jpeg',quality:68});
-                  for (const chunk of jpeg.toString('base64').match(/.{1,3500}/g)) console.log('PREVIEW'+width+' '+chunk);
-                }
                 await page.click('[data-action="install"]');
                 await page.waitForSelector('dialog[open]');
                 await page.keyboard.press('Escape');
@@ -61,11 +57,6 @@ jobs:
                 await page.click('main [data-book]');
                 assert.equal(await page.inputValue('#service'),'4');
                 await quality('date');
-                if(ios&&width===390){
-                  await page.waitForTimeout(500);
-                  const jpeg=await page.screenshot({type:'jpeg',quality:67});
-                  for (const chunk of jpeg.toString('base64').match(/.{1,3500}/g)) console.log('PREVIEW391 '+chunk);
-                }
                 await page.click('[data-scroll="-1"]');
                 await page.waitForFunction(()=>Math.abs(document.querySelector('.days').scrollLeft)>10);await page.waitForTimeout(470);
                 await page.click('[data-scroll="1"]');await page.waitForTimeout(470);
@@ -114,20 +105,7 @@ jobs:
                 await page.click('nav a[href="studio.html"]');
                 await page.waitForSelector('a[href="tel:+989397710845"]');
                 await quality('offline in-app contact');
-                if(ios){
-                  const probe=await page.evaluate(async()=> {
-                    try { const r=await fetch('./studio.html');return r.status }catch(e){return String(e)}
-                  });
-                  console.log('WebKit fetch while offline',probe);
-                  const fresh=await ctx.newPage();
-                  try {
-                    const response=await fresh.goto(base+'studio.html',{timeout:6500});
-                    console.log('WebKit full offline navigation',response?.status());
-                  } catch(err) {
-                    console.log('WebKit offline navigation diagnostic',String(err).slice(0,200));
-                  }
-                  await fresh.close();
-                } else{
+                if(!ios){
                   await visit('studio.html');
                   await quality('offline page launch');
                 }
@@ -136,5 +114,85 @@ jobs:
               assert.deepEqual(errors,[]);
             }finally{await browser.close()}
           }
-          check(false).then(()=>check(true)).catch(err=>{console.error(err);process.exitCode=1});
+          const http=require('node:http');
+          const {once}=require('node:events');
+          async function launchWithoutServer(){
+            // Fetch the public build verbatim. Serve it at the same subpath with the HTTP
+            // cache disabled, install its worker, close the tab and stop the server.
+            const files=new Map();
+            async function collect(path){
+              assert(/^[A-Za-z0-9._\/-]+$/.test(path)&&!path.includes('..'));
+              const res=await fetch(base+path,{redirect:'error',signal:AbortSignal.timeout(15000)});
+              assert.equal(res.status,200,path);
+              files.set('/alma/'+path,{body:Buffer.from(await res.arrayBuffer()),type:res.headers.get('content-type')});
+            }
+            await collect('sw.js');
+            const js=files.get('/alma/sw.js').body.toString();
+            const urls=JSON.parse(js.match(/files=(\[[^\]]+\])/)[1]);
+            for(let n=0;n<urls.length;n+=6)await Promise.all(urls.slice(n,n+6).map(collect));
+            const manifest=JSON.parse(files.get('/alma/app.webmanifest').body);
+            assert.equal(manifest.start_url,'./');
+            assert.equal(manifest.short_name,'Alma');
+            console.log('Copied live resources',files.size);
+            for(const engine of [webkit,chromium]){
+              const browser=await (engine===webkit?webkit.launch():chromium.launch({channel:'chrome'}));
+              const server=http.createServer((req,res)=>{
+                const path=new URL(req.url,'http://localhost').pathname;
+                const record=files.get(path==='/alma/'?'/alma/index.html':path);
+                if(!record){res.writeHead(404).end();return}
+                res.writeHead(200,{'Content-Type':record.type,'Cache-Control':'no-store'});
+                res.end(record.body);
+              });
+              try{
+                server.listen(0,'127.0.0.1');
+                await once(server,'listening');
+                const url='http://127.0.0.1:'+server.address().port+'/alma/';
+                const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+                ctx.setDefaultTimeout(8000);
+                const online=await ctx.newPage();
+                await online.goto(url);
+                // The live app self-registers on HTTPS. The local HTTP test origin needs explicit registration.
+                const count=await online.evaluate(async()=>{
+                  await navigator.serviceWorker.register('./sw.js',{scope:'./'});
+                  await navigator.serviceWorker.ready;
+                  const storage=await caches.open((await caches.keys())[0]);
+                  return (await storage.keys()).length;
+                });
+                assert.equal(count,urls.length);
+                await online.waitForFunction(()=>!!navigator.serviceWorker.controller);
+                await online.click('a[href="laser.html"]');
+                await online.click('.detailPic [data-save]');
+                await online.close();
+                server.close();
+                server.closeAllConnections();
+                assert.equal(server.listening,false);
+                const alive=await fetch(url,{signal:AbortSignal.timeout(1000)}).then(()=>true,()=>false);
+                assert.equal(alive,false);
+                console.log(engine.name(),'Server stopped, tabs closed, cached',count);
+                for(const path of [manifest.start_url,'studio.html','services.html?group=laser','book.html']){
+                  const cold=await ctx.newPage();
+                  const response=await cold.goto(new URL(path,url).href);
+                  assert.equal(response.status(),200);
+                  await cold.waitForSelector('nav [aria-current]');
+                  if(path===manifest.start_url){
+                    await cold.waitForSelector('.tools a.has');
+                    await cold.click('.tools a');
+                    await cold.waitForSelector('.listing a[href="laser.html"]');
+                  }
+                  if(path==='studio.html') await cold.waitForSelector('a[href="tel:+989397710845"]');
+                  if(path.includes('group='))assert.equal(await cold.locator('article.listing').count(),1);
+                  if(path==='book.html')await cold.waitForSelector('#service');
+                  assert(await cold.evaluate(async()=>{
+                    await document.fonts.ready;
+                    await Promise.all([...document.images].map(im=>im.decode()));
+                    return !!navigator.serviceWorker.controller && document.fonts.check('16px Vazirmatn');
+                  }));
+                  console.log(engine.name(),'Offline new page passed',path);
+                  await cold.close();
+                }
+                await ctx.close();
+              }finally{if(server.listening)server.close();await browser.close()}
+            }
+          }
+          launchWithoutServer().then(()=>check(false)).then(()=>check(true)).catch(err=>{console.error(err);process.exitCode=1});
           TEST
