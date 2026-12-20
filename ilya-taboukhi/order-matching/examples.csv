@@ -1,0 +1,7 @@
+﻿fictional_case,order_A_tomans,order_B_tomans,transfer_tomans,bank_previously_recognized,exact_match_count,amount_matches,interpretation,توضیح
+1,2000000,2000000,2000000,yes,2,A and B,Two possible orders,هر دو سفارش با این مبلغ منطبق‌اند
+2,2000037,2000064,2000037,yes,1,A,Order A only. Other checks required,فقط سفارش اول منطبق است و بررسی‌های دیگر لازم است
+3,2000037,2000064,2000000,yes,0,none,No match. Rounded transfer,مبلغ گرد شده با هیچ سفارشی منطبق نیست
+4,2000037,2000064,2000064,no,1,B,Order B only. First deposit needs seller review,مبلغ سفارش دوم است ولی فروشنده باید اولین واریز را بررسی کند
+5,2000037,2000064,2000064,yes,1,B,Order B only. Other checks required,فقط سفارش دوم منطبق است و بررسی‌های دیگر لازم است
+6,2000037,2000064,2000063,yes,0,none,No match. One toman short of order B,با وجود اختلاف یک تومان با سفارش دوم هیچ تطبیق دقیقی وجود ندارد
