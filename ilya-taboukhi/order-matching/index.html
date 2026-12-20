@@ -9,8 +9,8 @@
 <link rel="canonical" href="https://alphaagencydubai.github.io/ilya-taboukhi/order-matching/">
 <link rel="alternate" hreflang="en" href="https://alphaagencydubai.github.io/ilya-taboukhi/order-matching/">
 <link rel="alternate" hreflang="fa" href="https://alphaagencydubai.github.io/ilya-taboukhi/order-matching/fa.html">
-<link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<link rel="stylesheet" href="style.css?v=6">
+<script src="app.js?v=6" defer></script>
 </head>
 <body>
 <header><a class="person" href="../"><img src="../mark.svg" alt="" width="32" height="32">Ilya Taboukhi</a>
@@ -20,7 +20,7 @@
 <p class="tag">Tayidshod · Interactive example</p>
 <h1>Which order does the payment belong to?</h1>
 <p>Two customers each order the same item for 2,000,000 tomans. A single transfer arrives. Change the scenario to see what the seller can learn from the amount.</p></div>
-<div class="control"><span id="label">Choose a scenario</span><div role="group" aria-labelledby="label" class="choices" id="choices"></div></div>
+<div class="control"><div class="case-nav"><span id="label">Choose a scenario</span><a id="permalink" href="#case-1" hidden></a></div><div role="group" aria-labelledby="label" class="choices" id="choices"></div></div>
 <noscript>Enable JavaScript to change the example.</noscript>
 <div class="figure">
 <div class="tickets"><article class="ticket" id="first"><div class="line"><strong>Order A</strong><bdi class="small" id="deltaA">Base price</bdi></div><div class="number"><bdi dir="ltr" id="amountA">2,000,000</bdi> <small>tomans</small></div></article><article class="ticket" id="second"><div class="line"><strong>Order B</strong><bdi class="small" id="deltaB">Base price</bdi></div><div class="number"><bdi dir="ltr" id="amountB">2,000,000</bdi> <small>tomans</small></div></article></div>
@@ -31,6 +31,7 @@
 <section aria-live="polite" aria-atomic="true" class="outcome" id="outcome">
 <h2 id="decision">Two possible orders</h2><p id="why">The amount alone cannot distinguish these two orders.</p>
 </section>
+<nav class="downloads" aria-label="Example files"><a href="Ilya-Taboukhi-Merchant-Brief-EN.pdf" type="application/pdf">One-page brief (PDF)</a><a href="Ilya-Taboukhi-Merchant-Brief-FA.pdf" hreflang="fa" lang="fa" dir="rtl" type="application/pdf">برگهٔ فارسی (PDF)</a><a href="examples.csv" download>Six examples (CSV)</a></nav>
 <div class="source"><p><strong>Why the extra tomans?</strong> The seller shows a slightly different total for each order before the buyer transfers money. In this example the last two digits distinguish the orders. An exact amount is only one of the checks.</p>
 <p>This illustration uses fictional orders and a simplified version of the process described by Tayidshod. It does not process or confirm real payments.</p>
 <p><a href="https://tayidshod.ir/#how">Product example (Persian)</a> &nbsp;·&nbsp; <a href="https://tayidshod.ir/auto-confirm">Rules for automatic confirmation (Persian)</a></p></div>

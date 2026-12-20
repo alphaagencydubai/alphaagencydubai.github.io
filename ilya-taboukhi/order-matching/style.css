@@ -78,3 +78,22 @@ footer{border-top:1px solid var(--line);padding:20px 0 35px;font-size:14px;flex-
  footer{gap:10px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none}}
+
+/* The numbers match the printable briefs and CSV in both languages. */
+.control{display:block}
+.case-nav,.downloads{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.case-nav{margin-bottom:12px}
+.case-nav a,.downloads a{font-size:14px;color:var(--red);font-weight:600}
+.choices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.choices button{display:flex;gap:7px;justify-content:center;align-items:center;min-height:44px;border-radius:7px;line-height:1.4;font-size:14px;padding:10px 6px}
+.choices .case-index{font-size:12px;font-weight:600;color:var(--red);font-variant-numeric:tabular-nums}
+[aria-pressed=true] .case-index{color:#edcfac}
+.ticket.review{background:#f3e7d6;border-color:#916a36}
+.downloads{justify-content:flex-start;gap:12px 24px;padding:17px 0;border-bottom:1px solid var(--line)}
+.downloads a:hover,.case-nav a:hover{color:var(--ink)}
+.source{margin-top:22px}
+.outcome h2{flex:0 0 31%}
+@media(max-width:1090px){.choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:740px){.choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.case-nav{gap:5px}.case-nav a{font-size:13px}.downloads{gap:9px 17px}.outcome{margin-bottom:0}.tickets{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ticket .number{font-size:clamp(16px,5vw,30px)}}
+@media(max-width:375px){.case-nav a,.case-nav span,.choices button,.downloads a{font-size:12px}.choices button{padding:8px 3px;gap:5px}.ticket{padding:11px 9px}}
+@media print{.choices button:not([aria-pressed=true]),.case-nav,.lang,.downloads{display:none}.choices{display:block}.outcome,.outcome.yes,button[aria-pressed=true]{background:none;color:#222;border:1px solid #222}.control,.figure,.outcome{break-inside:avoid}h1{font-size:35px}.intro{padding:14px 0}.source p{font-size:12px}}
