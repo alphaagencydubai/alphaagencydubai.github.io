@@ -59,7 +59,12 @@
       ],
       "isPartOf": {
         "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#site"
-      }
+      },
+      "relatedLink": [
+        "https://alphaa.agency/blog/brand-storytelling-guide/",
+        "https://alphaa.agency/fa/work/tayidshod/",
+        "https://alphaa.agency/blog/payment-status-persian-checkout/"
+      ]
     },
     {
       "@type": "Person",
@@ -74,15 +79,26 @@
       "url": "https://alphaagencydubai.github.io/ilya-taboukhi/",
       "sameAs": [
         "https://www.instagram.com/ilyataboukhi/",
-        "https://alphaa.agency/about.php#founder"
+        "https://alphaa.agency/about.php#founder",
+        "https://alphaa.agency/fa/about.php#founder"
       ],
       "worksFor": {
-        "@id": "https://alphaa.agency/#agency"
-      }
+        "@id": "https://alphaa.agency/#organization"
+      },
+      "subjectOf": [
+        {
+          "@type": "AboutPage",
+          "url": "https://alphaa.agency/about.php"
+        },
+        {
+          "@type": "AboutPage",
+          "url": "https://alphaa.agency/fa/about.php"
+        }
+      ]
     },
     {
       "@type": "Organization",
-      "@id": "https://alphaa.agency/#agency",
+      "@id": "https://alphaa.agency/#organization",
       "name": "Alpha Agency",
       "url": "https://alphaa.agency/",
       "foundingDate": "2021",
@@ -99,7 +115,10 @@
         "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#ilya"
       },
       "@id": "https://tayidshod.ir/#organization",
-      "alternateName": "تأیید شد"
+      "alternateName": "تأیید شد",
+      "sameAs": [
+        "https://tayidshod.ir/about"
+      ]
     },
     {
       "@type": "Organization",
@@ -129,6 +148,20 @@
         "en",
         "fa"
       ]
+    },
+    {
+      "@type": "Article",
+      "@id": "https://alphaa.agency/blog/brand-storytelling-guide/#article",
+      "url": "https://alphaa.agency/blog/brand-storytelling-guide/",
+      "headline": "The Power of Brand Storytelling: How to Make Customers Care",
+      "datePublished": "2026-03-26",
+      "author": {
+        "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#ilya"
+      },
+      "publisher": {
+        "@id": "https://alphaa.agency/#organization"
+      },
+      "inLanguage": "en"
     }
   ]
 }
@@ -265,6 +298,7 @@ figcaption{font-style:normal}
 @media(max-width:740px){.hero{padding:30px 0 46px;gap:26px}h1{font-size:min(14vw,76px);margin:0}h1 em{display:inline}.intro{margin-top:-4px}.row h3{font-size:25px}.links{margin-top:20px}.identity .links{margin-top:-6px}nav a:lang(fa),.action{font-size:14px}.kicker{font-size:14px}h2.kicker{margin-bottom:21px}footer{font-size:12px}footer a{font-size:12px}}
 @media(max-width:390px){.identity .links{gap:15px}nav{gap:12px}.links .action,nav a:lang(fa){font-size:13px}}
 @media print{main h1{font-size:32pt;margin:4mm 0}main .intro,main .row p,main .press p{line-height:1.8}main .row h3{font-size:14pt}main .row p{font-size:10pt}main .intro,main .press p{font-size:11pt}.kicker{font-size:10pt}main section.listing{padding:4mm 0}.output-only{font-family:Arial,sans-serif}}
+@media print{section.reading{display:none}}
 </style>
 </head>
 <body id="top">
@@ -280,7 +314,7 @@ figcaption{font-style:normal}
 <p class="kicker">بنیان‌گذار و مدیرعامل آلفا</p>
 <h1 id="name">ایلیا <em>تبوخی</em></h1>
 <p class="intro">سال ۲۰۲۱ آژانس آلفا را راه‌اندازی کردم. امروز روی طراحی برند، نرم‌افزار بررسی پرداخت و ساخت عینک سفارشی کار می‌کنم.</p>
-<div class="links"><a class="action" href="https://www.instagram.com/ilyataboukhi/" rel="me"><bdi class="latin" dir="ltr">@ilyataboukhi</bdi><svg class="arrow" aria-hidden="true"><use href="#out"/></svg></a><a class="action" href="https://alphaa.agency/about.php#founder" rel="me">معرفی در آلفا<svg class="arrow" aria-hidden="true"><use href="#out"/></svg></a></div>
+<div class="links"><a class="action" href="https://www.instagram.com/ilyataboukhi/" rel="me"><bdi class="latin" dir="ltr">@ilyataboukhi</bdi><svg class="arrow" aria-hidden="true"><use href="#out"/></svg></a><a class="action" href="https://alphaa.agency/fa/about.php#founder" rel="me">معرفی در آلفا<svg class="arrow" aria-hidden="true"><use href="#out"/></svg></a></div>
 </div>
 <figure><div class="portrait"><img src="ilya-taboukhi.jpg" width="900" height="900" fetchpriority="high" alt="ایلیا تبوخی با پیراهن مشکی مقابل دیوار خاکستری"></div><figcaption><span class="latin" lang="en">Ilya Taboukhi</span><span>تبریز و دبی</span></figcaption></figure>
 </section>
@@ -295,6 +329,12 @@ figcaption{font-style:normal}
 <div><a class="row" href="order-matching/fa.html"><div><h3>دو سفارش، یک واریز</h3><small>شش موقعیت فرضی در تأیید شد</small></div><p>دو نفر یک کالا را سفارش می‌دهند. فقط یکی از آن‌ها پول واریز می‌کند. از کجا بفهمیم کدام بسته را باید فرستاد؟</p><svg class="arrow" aria-hidden="true"><use href="#out"/></svg></a>
 <div class="sample"><a class="action" href="order-matching/" hreflang="en" lang="en" dir="ltr">English demo</a><a class="action" type="application/pdf" href="order-matching/Ilya-Taboukhi-Merchant-Brief-FA.pdf">برگهٔ فارسی (PDF)</a><a class="action" lang="en" dir="ltr" hreflang="en" type="application/pdf" href="order-matching/Ilya-Taboukhi-Merchant-Brief-EN.pdf">English brief (PDF)</a><a class="action" href="order-matching/examples.csv" download>دانلود داده‌های مثال‌ها (CSV)</a><small>هر شش مثال در صفحهٔ تعاملی و فایل‌ها به یک ترتیب آمده‌اند. مثال‌های ۴ و ۵ را مقایسه کنید تا ببینید آشنایی قبلی با بانک چه تأثیری در تصمیم فروشنده دارد. همه اعداد فرضی و به تومان هستند.</small></div>
 <a class="row" href="frame-brief/fa.html"><div><h3>چه چیزی در عینک بماند؟</h3><small>عینک تبوخی · تمرین طراحی فریم</small></div><p>از عینک فعلی‌تان شروع کنید. ویژگی محبوب و تغییر دلخواهتان را انتخاب کنید و یک یادداشت کوتاه برای طراح فریم بسازید.</p><svg class="arrow" aria-hidden="true"><use href="#out"/></svg></a></div></section>
+<section class="listing reading" aria-labelledby="reading-title"><h2 id="reading-title" class="kicker">نوشته‌ها و کارهای آلفا</h2>
+<div>
+<a class="row" href="https://alphaa.agency/blog/brand-storytelling-guide/" hreflang="en"><div><h3>داستانی که مشتری می‌بیند</h3><small>ایلیا تبوخی · ۶ فروردین ۱۴۰۵ · انگلیسی</small></div><p>اگر در منو بنویسیم «دست‌ساز»، مشتری چه چیزی باید ببیند تا آن را باور کند؟ در این نوشته از نقش مواد اولیه، شیوهٔ ساخت و عادت‌های مشتری در روایت برند می‌گویم.</p><svg class="arrow" aria-hidden="true"><use href="#out"/></svg></a>
+<a class="row" href="https://alphaa.agency/fa/work/tayidshod/" hreflang="fa"><div><h3>طراحی تأیید شد</h3><small>آژانس آلفا · مطالعهٔ موردی</small></div><p>بعد از کارت‌به‌کارت، مشتری از کجا بفهمد سفارش در چه وضعیتی است؟ روند طراحی صفحه‌های تأیید شد را در نمونه‌کار آلفا ببینید.</p><svg class="arrow" aria-hidden="true"><use href="#out"/></svg></a>
+<a class="row" href="https://alphaa.agency/blog/payment-status-persian-checkout/" hreflang="en"><div><h3>چه زمانی بنویسیم «پرداخت شد»؟</h3><small>آژانس آلفا · ۱۸ آذر ۱۴۰۵ · انگلیسی</small></div><p>درخواست پرداخت، واریز در انتظار تطبیق و سفارش تأییدشده هر کدام پیام متفاوتی می‌خواهند. در هر مرحله چه اطلاعاتی باید جلوی چشم خریدار باشد؟</p><svg class="arrow" aria-hidden="true"><use href="#out"/></svg></a>
+</div></section>
 <section class="listing press" id="press" aria-labelledby="press-title">
 <h2 class="kicker" id="press-title">برای رسانه‌ها</h2>
 <div><p id="bio">ایلیا تبوخی کارآفرین ایرانی است و در تبریز و دبی فعالیت می‌کند. او در سال ۲۰۲۱ آژانس آلفا را بنیان گذاشت و مدیرعامل آن است. او همچنین «تأیید شد» را برای بررسی پرداخت‌های فروشگاهی بنیان گذاشت و اکنون روی راه‌اندازی برند عینک سفارشی تبوخی کار می‌کند.</p>

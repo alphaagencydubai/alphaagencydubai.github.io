@@ -59,7 +59,12 @@
       ],
       "isPartOf": {
         "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#site"
-      }
+      },
+      "relatedLink": [
+        "https://alphaa.agency/blog/brand-storytelling-guide/",
+        "https://alphaa.agency/work/tayidshod/",
+        "https://alphaa.agency/blog/payment-status-persian-checkout/"
+      ]
     },
     {
       "@type": "Person",
@@ -74,15 +79,26 @@
       "url": "https://alphaagencydubai.github.io/ilya-taboukhi/",
       "sameAs": [
         "https://www.instagram.com/ilyataboukhi/",
-        "https://alphaa.agency/about.php#founder"
+        "https://alphaa.agency/about.php#founder",
+        "https://alphaa.agency/fa/about.php#founder"
       ],
       "worksFor": {
-        "@id": "https://alphaa.agency/#agency"
-      }
+        "@id": "https://alphaa.agency/#organization"
+      },
+      "subjectOf": [
+        {
+          "@type": "AboutPage",
+          "url": "https://alphaa.agency/about.php"
+        },
+        {
+          "@type": "AboutPage",
+          "url": "https://alphaa.agency/fa/about.php"
+        }
+      ]
     },
     {
       "@type": "Organization",
-      "@id": "https://alphaa.agency/#agency",
+      "@id": "https://alphaa.agency/#organization",
       "name": "Alpha Agency",
       "url": "https://alphaa.agency/",
       "foundingDate": "2021",
@@ -99,7 +115,10 @@
         "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#ilya"
       },
       "@id": "https://tayidshod.ir/#organization",
-      "alternateName": "تأیید شد"
+      "alternateName": "تأیید شد",
+      "sameAs": [
+        "https://tayidshod.ir/about"
+      ]
     },
     {
       "@type": "Organization",
@@ -129,6 +148,20 @@
         "en",
         "fa"
       ]
+    },
+    {
+      "@type": "Article",
+      "@id": "https://alphaa.agency/blog/brand-storytelling-guide/#article",
+      "url": "https://alphaa.agency/blog/brand-storytelling-guide/",
+      "headline": "The Power of Brand Storytelling: How to Make Customers Care",
+      "datePublished": "2026-03-26",
+      "author": {
+        "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#ilya"
+      },
+      "publisher": {
+        "@id": "https://alphaa.agency/#organization"
+      },
+      "inLanguage": "en"
     }
   ]
 }
@@ -251,6 +284,7 @@ footer a{font-size:13px}
   .output-only{display:flex;justify-content:space-between;border-top:1px solid var(--ink);padding-top:4mm;gap:3mm;font-size:10pt}
   .output-only a{color:var(--red);text-decoration:underline}
 }
+@media print{section.reading{display:none}}
 </style>
 </head>
 <body id="top">
@@ -281,6 +315,12 @@ footer a{font-size:13px}
 <div><a class="row" href="order-matching/"><div><h3>Two orders, one transfer</h3><small>Tayidshod · Interactive demonstration</small></div><p>Two people buy the same item. Only one pays. Try six scenarios to see when a seller can match the transfer to the right order.</p><svg class="arrow" aria-hidden="true"><use href="#out"/></svg></a>
 <div class="sample"><a class="action" href="order-matching/fa.html" hreflang="fa" lang="fa" dir="rtl" style="font-family:Vazir,Tahoma,sans-serif">نمونه فارسی</a><a class="action" type="application/pdf" href="order-matching/Ilya-Taboukhi-Merchant-Brief-EN.pdf">English brief (PDF)</a><a class="action" lang="fa" dir="rtl" hreflang="fa" style="font-family:Vazir,Tahoma,sans-serif" type="application/pdf" href="order-matching/Ilya-Taboukhi-Merchant-Brief-FA.pdf">برگهٔ فارسی (PDF)</a><a class="action" href="order-matching/examples.csv" download>Download examples (CSV)</a><small>All six cases appear in the same order in the demo and the files. Compare cases 4 and 5 to see what changes when the bank is already known. These examples describe the matching rules and contain no customer data.</small></div>
 <a class="row" href="frame-brief/"><div><h3>Keep, change, try on</h3><small>TABOUKHI Eyewear · Design exercise</small></div><p>Start with your own glasses. Turn a detail you like and a change you want into a short brief you can take to a frame designer.</p><svg class="arrow" aria-hidden="true"><use href="#out"/></svg></a></div></section>
+<section class="listing reading" aria-labelledby="reading-title"><h2 id="reading-title" class="kicker">From Alpha Agency</h2>
+<div>
+<a class="row" href="https://alphaa.agency/blog/brand-storytelling-guide/" hreflang="en"><div><h3>A story the customer can see</h3><small>Ilya Taboukhi · 26 March 2026</small></div><p>A menu can say “handmade.” What would a customer have to see to believe it? A look at how ingredients, choices in production and small rituals tell a brand’s story.</p><svg class="arrow" aria-hidden="true"><use href="#out"/></svg></a>
+<a class="row" href="https://alphaa.agency/work/tayidshod/" hreflang="en"><div><h3>Designing Tayidshod</h3><small>Alpha Agency · Case study</small></div><p>A customer transfers money directly to a seller. Follow the design decisions behind a Persian checkout that has to explain what happens next.</p><svg class="arrow" aria-hidden="true"><use href="#out"/></svg></a>
+<a class="row" href="https://alphaa.agency/blog/payment-status-persian-checkout/" hreflang="en"><div><h3>When to say “paid”</h3><small>Alpha Agency · 9 December 2026</small></div><p>An instruction to pay, a transfer awaiting a match and a confirmed order need different messages. See which details belong beside each one.</p><svg class="arrow" aria-hidden="true"><use href="#out"/></svg></a>
+</div></section>
 <section class="listing press" id="press" aria-labelledby="press-title">
 <h2 class="kicker" id="press-title">Press &amp; interviews</h2>
 <div><p id="bio">Ilya Taboukhi is an Iranian entrepreneur working across Tabriz and Dubai. He founded Alpha Agency in 2021 and leads the studio as CEO. He also founded Tayidshod, a payment verification tool for merchants, and is building TABOUKHI, a made-to-order eyewear brand.</p>
