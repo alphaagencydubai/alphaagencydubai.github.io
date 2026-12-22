@@ -3,13 +3,91 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Which order does the payment belong to? · Ilya Taboukhi</title>
-<meta name="description" content="Two customers each order the same item for 2,000,000 tomans. A single transfer arrives. Change the scenario to see what the seller can learn from the amount.">
+<title>Matching card-to-card payments to orders | Ilya Taboukhi</title>
+<meta name="description" content="Try six fictional card-to-card transfers with Tayidshod founder Ilya Taboukhi. See when an amount identifies an order and when a seller needs to review it.">
 <link rel="icon" type="image/svg+xml" href="../mark.svg">
 <link rel="canonical" href="https://alphaagencydubai.github.io/ilya-taboukhi/order-matching/">
 <link rel="alternate" hreflang="en" href="https://alphaagencydubai.github.io/ilya-taboukhi/order-matching/">
 <link rel="alternate" hreflang="fa" href="https://alphaagencydubai.github.io/ilya-taboukhi/order-matching/fa.html">
+<link rel="alternate" hreflang="x-default" href="https://alphaagencydubai.github.io/ilya-taboukhi/order-matching/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alphaagencydubai.github.io/ilya-taboukhi/order-matching/">
+<meta property="og:title" content="Matching card-to-card payments to orders | Ilya Taboukhi">
+<meta property="og:description" content="Try six fictional card-to-card transfers with Tayidshod founder Ilya Taboukhi. See when an amount identifies an order and when a seller needs to review it.">
+<meta property="og:site_name" content="Ilya Taboukhi">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="fa_IR">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/order-matching/#page",
+      "url": "https://alphaagencydubai.github.io/ilya-taboukhi/order-matching/",
+      "name": "Matching card-to-card payments to orders | Ilya Taboukhi",
+      "description": "Try six fictional card-to-card transfers with Tayidshod founder Ilya Taboukhi. See when an amount identifies an order and when a seller needs to review it.",
+      "inLanguage": "en",
+      "author": {
+        "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#ilya"
+      },
+      "about": {
+        "@id": "https://tayidshod.ir/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#site"
+      },
+      "relatedLink": [
+        "https://alphaagencydubai.github.io/ilya-taboukhi/",
+        "https://tayidshod.ir/"
+      ],
+      "hasPart": {
+        "@type": "CreativeWork",
+        "name": "Six fictional order matching cases",
+        "url": "https://alphaagencydubai.github.io/ilya-taboukhi/order-matching/examples.csv",
+        "encodingFormat": "text/csv",
+        "inLanguage": [
+          "fa",
+          "en"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#site",
+      "name": "Ilya Taboukhi",
+      "url": "https://alphaagencydubai.github.io/ilya-taboukhi/",
+      "inLanguage": [
+        "en",
+        "fa"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#ilya",
+      "name": "Ilya Taboukhi",
+      "alternateName": "ایلیا تبوخی",
+      "url": "https://alphaagencydubai.github.io/ilya-taboukhi/",
+      "sameAs": [
+        "https://www.instagram.com/ilyataboukhi/"
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://tayidshod.ir/#organization",
+      "name": "Tayidshod",
+      "alternateName": "تأیید شد",
+      "url": "https://tayidshod.ir/",
+      "founder": {
+        "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#ilya"
+      }
+    }
+  ]
+}
+</script>
 <link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="comparison.css">
 <script src="app.js?v=6" defer></script>
 </head>
 <body>
@@ -32,9 +110,20 @@
 <h2 id="decision">Two possible orders</h2><p id="why">The amount alone cannot distinguish these two orders.</p>
 </section>
 <nav class="downloads" aria-label="Example files"><a href="Ilya-Taboukhi-Merchant-Brief-EN.pdf" type="application/pdf">One-page brief (PDF)</a><a href="Ilya-Taboukhi-Merchant-Brief-FA.pdf" hreflang="fa" lang="fa" dir="rtl" type="application/pdf">برگهٔ فارسی (PDF)</a><a href="examples.csv" download>Six examples (CSV)</a></nav>
+<section class="casebook" aria-labelledby="casebook-title">
+<h2 id="casebook-title">Six ways a transfer can match or miss</h2>
+<p>Read the results side by side. In cases 4 and 5, even the last digit stays the same. Only the history of the sending bank changes.</p>
+<p class="amount-key">In case 1 both orders cost 2,000,000 tomans. In cases 2–6, order A costs 2,000,037 and order B costs 2,000,064 tomans. Each amount below is the transfer received.</p>
+<ol><li><h3>1 · Same price</h3><p class="transfer"><bdi dir="ltr">2,000,000</bdi> tomans</p><p>Both orders have the same total. The amount alone cannot tell the seller which parcel to send.</p></li>
+<li><h3>2 · Exact match</h3><p class="transfer"><bdi dir="ltr">2,000,037</bdi> tomans</p><p>Only order A matches. The bank is familiar. The remaining checks must still pass before payment can be confirmed.</p></li>
+<li><h3>3 · Rounded amount</h3><p class="transfer"><bdi dir="ltr">2,000,000</bdi> tomans</p><p>The buyer paid the base price. Neither total matches. Choosing the nearest amount could send the wrong parcel.</p></li>
+<li><h3>4 · First deposit</h3><p class="transfer"><bdi dir="ltr">2,000,064</bdi> tomans</p><p>The amount matches order B. This is the first deposit from this bank, so Tayidshod asks the seller to review it. Keep the amount fixed and try case 5.</p></li>
+<li><h3>5 · Known bank</h3><p class="transfer"><bdi dir="ltr">2,000,064</bdi> tomans</p><p>The transfer still matches order B. Only the bank history has changed since case 4. The first-deposit review no longer applies. Other checks still have to pass.</p></li>
+<li><h3>6 · One toman short</h3><p class="transfer"><bdi dir="ltr">2,000,063</bdi> tomans</p><p>The buyer sent one toman less than in case 5. Order B is the nearest amount, but neither total matches. The seller needs to resolve the difference.</p></li></ol>
+</section>
 <div class="source"><p><strong>Why the extra tomans?</strong> The seller shows a slightly different total for each order before the buyer transfers money. In this example the last two digits distinguish the orders. An exact amount is only one of the checks.</p>
 <p>This illustration uses fictional orders and a simplified version of the process described by Tayidshod. It does not process or confirm real payments.</p>
 <p><a href="https://tayidshod.ir/#how">Product example (Persian)</a> &nbsp;·&nbsp; <a href="https://tayidshod.ir/auto-confirm">Rules for automatic confirmation (Persian)</a></p></div>
 </main>
-<footer><span>Ilya Taboukhi · Founder of Tayidshod</span><a href="../#press">Biography and interviews</a></footer>
+<footer><span>Ilya Taboukhi · Founder of Tayidshod</span><a href="../#press">About Ilya Taboukhi and interviews</a></footer>
 </body></html>

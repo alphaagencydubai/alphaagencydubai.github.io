@@ -1,0 +1,13 @@
+.casebook{margin:34px 0 18px}
+.casebook h2{font:440 clamp(25px,3.4vw,39px)/1.22 var(--display);letter-spacing:-.03em;text-wrap:balance}
+.casebook:lang(fa) h2{font-weight:700;line-height:1.7;font-size:clamp(22px,3vw,31px)}
+.casebook>p{max-width:48em;color:var(--quiet);margin:10px 0 22px}
+.casebook ol{list-style:none;margin:0;padding:0;display:grid;gap:0 28px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.casebook li{padding:18px 0 24px;border-top:1px solid var(--line);break-inside:avoid}
+.casebook h3{font-size:16px}
+.casebook li p{font-size:15px}
+.casebook .transfer{font-variant-numeric:tabular-nums;color:var(--red);margin:4px 0 8px;font-weight:600}
+@media(max-width:930px){.casebook ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.casebook ol{display:block}}
+@media print{.casebook{break-before:page}.casebook ol{display:grid;grid-template-columns:1fr 1fr}.casebook li p{font-size:11pt}}
+.casebook .amount-key{margin-block:-8px 26px;font-size:15px}
