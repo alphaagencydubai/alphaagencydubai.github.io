@@ -28,31 +28,55 @@ def sheet(name,rows,labels,w=215,h=136):
    out.paste(tmp,(w*j+(w-tmp.width)//2,y+17+(h-tmp.height)//2))
  out.save(qa/(name+'.jpg'),quality=84,optimize=True)
 
+import numpy as np
+assets=site/'cabin'
+def projection(src,yaw,pitch,hFov=102,width=440,height=285):
+ y,x=np.mgrid[:height,:width]
+ r=2*np.tan(np.deg2rad(hFov)/2)/width
+ u=(x-width/2)*r
+ v=(height/2-y)*r
+ sn,cs=np.sin(np.deg2rad(pitch)),np.cos(np.deg2rad(pitch))
+ z=cs-v*sn
+ a=np.arctan2(u,z)+np.deg2rad(yaw)
+ b=np.arctan2(sn+v*cs,np.hypot(u,z))
+ i=np.int32((a/(2*np.pi)+.5)*src.width)%src.width
+ j=np.int32((.5-b/np.pi)*src.height).clip(0,src.height-1)
+ return Image.fromarray(np.asarray(src)[j,i])
+def collect(job):
+ k,index=job
+ v=selections[k]
+ filename=v['files'][index]
+ number=v['stock']
+ directory=assets/k
+ directory.mkdir(parents=True,exist_ok=True)
+ path='360-images/S-I-360'+('Driver' if index==0 else 'BackSeat')+'.jpg' if index<2 else 'image/'+str(filename)+'.jpg'
+ url='https://img2.carmax.com/assets/%s/%s'%(number,path)
+ name=('open' if index==0 else 'rear') if index<2 else 'p'+str(filename)
+ orig=directory/(name+'.webp');thumb=directory/(name+'-t.webp')
+ if orig.exists() and thumb.exists():return Image.open(thumb).convert('RGB')
+ try:
+  im=photo(url)
+  assert im.width>=1000,(url,im.size)
+  if index<2:
+   assert im.width==2*im.height
+   small=projection(im,*v['aim'][index],width=670,height=440)
+  else:
+   im.thumbnail((1760,1320),Image.Resampling.LANCZOS)
+   small=im.copy()
+  im.save(orig,quality=89 if index<2 else 87,method=4)
+  small.thumbnail((320,210),Image.Resampling.LANCZOS)
+  small.save(thumb,quality=84,method=4)
+  return small
+ except Exception as e:print('photo unavailable',k,name,str(e));return None
 
-choices=[70307377,70294130,70326861,29242505,70271259,70307977,28697955,29374594,28661351,70351801,29177953,28997252,70345407]
-def get360(n):
- imgs=[]
- for param in ['Driver','BackSeat']:
-  try:
-   a=photo(f'https://img2.carmax.com/assets/{n}/360-images/S-I-360{param}.jpg')
-   if a.width!=2*a.height:imgs.append(None);continue
-   a.thumbnail((265,132))
-   imgs.append(a)
-  except:imgs.append(None)
- return imgs
-rows=pool(get360,choices,4)
-def hero(n):
- try:return photo(f'https://img2.carmax.com/assets/{n}/hero.jpg?width=400&height=300')
- except:return None
-sheet("jets",[row+[im] for row,im in zip(rows,pool(hero,choices))],[str(n) for n in choices],250,114)
-picks={"xc90":29134993,"xc60":29289621,"e300":70346222,"s90":28514532,"corolla":29169040,"jetta":70294130}
-def picUrl(n,path):return f'https://img2.carmax.com/assets/{n}/'+path
-def gridPhoto(job):
- k,j=job
- try:return photo(picUrl(picks[k],'image/%d.jpg?width=400&height=300'%j))
- except:return None
-nos=list(range(1,21))
-for k,n in picks.items():
- if k not in ['s90','e300','jetta']:continue
- imgs=pool(gridPhoto,[(k,j) for j in nos])
- sheet(k+"-list",[imgs[i:i+5] for i in range(0,20,5)],[k+' : '+str(i+1)+' to '+str(i+5) for i in range(0,20,5)],174,114)
+selections={"xc90":{"stock":29134993,"year":2024,"trim":"B5 Plus Bright Theme","paint":"نقره‌ای","aim":[[9,-29],[0,-11]],"files":["open","rear",10,11,12,15,18,13,1,2]},"xc60":{"stock":29289621,"year":2021,"trim":"T6 Inscription","paint":"آبی تیره","aim":[[10,-24],[0,-11]],"files":["open","rear",10,11,12,15,19,13,1,2]},"e300":{"stock":70346222,"year":2019,"trim":"E 300","paint":"خاکستری","aim":[[10,-24],[0,-11]],"files":["open","rear",10,11,12,15,18,13,1,2]},"s90":{"stock":28514532,"year":2023,"trim":"B6 Ultimate","paint":"خاکستری تیره","aim":[[9,-22],[0,-11]],"files":["open","rear",10,11,12,16,18,13,1,2]},"corolla":{"stock":29169040,"year":2023,"trim":"LE","paint":"سفید","aim":[[8,-26],[0,-11]],"files":["open","rear",10,11,12,16,18,13,1,2]},"jetta":{"stock":29374594,"year":2024,"trim":"SE","paint":"قرمز","aim":[[6,-28],[0,-11]],"files":["open","rear",10,11,12,16,18,13,1,2]}}
+
+for k,v in selections.items():
+ thumbs=pool(collect,[(k,j) for j in range(len(v['files']))],3)
+ sheet(k+'-check',[thumbs[:5],thumbs[5:]], [k+' '+str(v['stock']),str(v['files'][5:])],212,140)
+print('bytes',sum(s.stat().st_size for s in assets.rglob('*.webp')))
+
+def more(j):
+ try:return photo('https://img2.carmax.com/assets/29134993/image/%d.jpg?width=400&height=300'%j)
+ except:pass
+sheet('third',[pool(more,range(21,26)),pool(more,range(26,31))],['21 to 25','26 to 30'],170,106)
