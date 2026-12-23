@@ -1,0 +1,32 @@
+name: Lachin showroom photo and browser checks
+on:
+  push:
+    branches: [preview/lachin-cabin-1223]
+    paths: ['cabin-build.py', '.github/workflows/cabin.yml','lachin-khodro/**']
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            lachin-khodro
+            cabin-build.py
+            cabin-qa
+          sparse-checkout-cone-mode: false
+      - run: pip install -q pillow numpy requests beautifulsoup4
+      - name: Build and check showroom assets
+        run: |
+          mkdir -p cabin-qa
+          python -u cabin-build.py 
+      - name: Save results on preview branch only
+        if: always()
+        run: |
+          git add --sparse -f -- cabin-qa lachin-khodro
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Record cabin previews and validated assets"
+            git push origin HEAD:refs/heads/preview/lachin-cabin-1223
+          fi
