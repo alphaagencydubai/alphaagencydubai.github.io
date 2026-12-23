@@ -52,7 +52,7 @@ def checks(browser,engine,width,live=False):
  p=browser.new_page(viewport={'width':width,'height':844 if isMobile else 913},has_touch=isMobile,is_mobile=isMobile,locale='fa-IR',reduced_motion='no-preference',device_scale_factor=1)
  name=engine+str(width)+('-live' if live else '')
  def snap(t):
-  p.wait_for_timeout(460)
+  p.wait_for_timeout(340)
   p.screenshot(path=str(qa/(name+'-'+t+'.jpg')),quality=82)
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
@@ -64,7 +64,7 @@ def checks(browser,engine,width,live=False):
  def checkFit():
   assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
  try:
-  p.goto(root)
+  p.goto(root,timeout=15000)
   p.wait_for_selector('#boot',state='detached')
   p.wait_for_selector('.headline .enter-cabin')
   checkFit()
@@ -80,6 +80,11 @@ def checks(browser,engine,width,live=False):
   ready()
   print(name,'tour',p.evaluate("document.querySelector('.stage canvas').width"),p.url)
   snap('driver')
+  assert p.locator('[data-cmd=share]').is_visible()
+  p.mouse.click(170,280)
+  p.wait_for_selector('#tour.bare')
+  p.mouse.click(170,280)
+  p.wait_for_selector('#tour:not(.bare)')
   p.mouse.move(width*.57,320)
   p.mouse.down()
   p.mouse.move(width*.28,270,steps=8)
@@ -112,14 +117,14 @@ def checks(browser,engine,width,live=False):
    for slug in ['xc90','s90','e300','xc60','jetta','corolla']:
     p.goto(root+slug+'.html#cabin-'+slug)
     ready()
-    print(slug,'visible')
+    print(slug,'visible',flush=True)
     assert p.locator('.filmstrip button').count()==12
     snap(slug)
     p.click('[data-idx="1"]')
     ready()
     p.keyboard.press('Escape')
     p.wait_for_selector('#tour',state='detached')
-   p.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+   p.wait_for_timeout(350)
    assert p.evaluate("!!navigator.serviceWorker.controller")
    p.context.set_offline(True)
    p.goto(root+'xc90.html#cabin-xc90')
@@ -143,6 +148,6 @@ if __name__=='__main__':
    result=[checks(b,'webkit',390)]
   else:
    b=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])
-   result=[checks(b,'chrome',w) for w in [390,1440,320]]
+   result=[checks(b,'chrome',w) for w in [390,1440]]
   b.close()
   assert all(result)

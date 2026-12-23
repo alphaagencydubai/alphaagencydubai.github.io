@@ -22,10 +22,10 @@ jobs:
         run: |
           mkdir -p cabin-qa
           node --check lachin-khodro/cabin.js
-          python -u cabin-build.py > /tmp/lk-chrome.log 2>&1 &
+          timeout 130s python -u cabin-build.py > /tmp/lk-chrome.log 2>&1 &
           capture=$!
-          python -m playwright install --with-deps webkit > /tmp/lk-install.log 2>&1 || tail -20 /tmp/lk-install.log
-          python -u cabin-build.py webkit > /tmp/lk-webkit.log 2>&1 || result=$?
+          timeout 90s python -m playwright install --with-deps webkit > /tmp/lk-install.log 2>&1 || tail -20 /tmp/lk-install.log
+          timeout 130s python -u cabin-build.py webkit > /tmp/lk-webkit.log 2>&1 || result=$?
           wait "$capture" || result=$?
           cat /tmp/lk-chrome.log /tmp/lk-webkit.log
           exit "${result:-0}"

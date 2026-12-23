@@ -389,3 +389,13 @@ html.tour-on .dock{opacity:0;pointer-events:none}
  .lens.still{top:0;bottom:calc(78px + var(--safe))}
  .tour-shell:has(.still) .tour-controls h2,.tour-shell:has(.still) .counter{padding:1px 10px;background:#07111cb3}
 }
+
+.corner-tools{display:flex;gap:8px}
+#tour .tour-msg{position:absolute;top:calc(82px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:7px 16px;font-size:13px;pointer-events:auto}
+.tour-msg input{color:white;background:transparent;border:0;width:min(70vw,400px)}
+.tour-dock{transition:opacity .23s,transform .32s var(--ease)}
+#tour.bare .tour-dock{opacity:0;transform:translateY(15px);visibility:hidden}
+#tour.bare .tour-heading{background:none}
+#tour.bare .tour-heading>div,#tour.bare .corner-tools [data-cmd=share]{opacity:0;visibility:hidden}
+#tour.bare .corner-tools [data-cmd=close]{opacity:.65}
+@media(max-width:380px){.corner-tools{gap:5px}.corner-tools .round{min-height:40px;width:40px}.tour-heading bdi{font-size:15px}}

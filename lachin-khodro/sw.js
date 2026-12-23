@@ -1,5 +1,5 @@
 'use strict'
-const cacheName='lachin-khodro-showroom-v3'
+const cacheName='lachin-khodro-showroom-v4'
 const root=self.registration.scope
 const assets=["cabin.js","hero.webp","cars.webp","Vazirmatn.woff2","alpha.png","icon-180.png","icon-192.png","icon-512.png","logo.svg","views.js","app.js","style.css","index.html","cars.html","compare.html","saved.html","studio.html","xc60.html","e300.html","corolla.html","s90.html","jetta.html","xc90.html","sedan.html","suv.html","review.html","history.html","app.webmanifest"]
 const known=new Set(assets)

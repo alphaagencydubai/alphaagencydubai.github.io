@@ -111,7 +111,7 @@ function tourHTML(c){
    <div class="spin-load" role="status">در حال بارگذاری تصویر…</div>
   </div>
   <div class="tour-heading"><div><bdi id="tour-heading" dir="ltr">${c.name}</bdi><span>${spec.paint} · مدل ${fa(spec.year)}</span></div>
-    <button class="round glass-btn" data-cmd="close" aria-label="بستن تور">${I('close',23)}</button>
+    <section class="corner-tools"><button class="round glass-btn" data-cmd="share" aria-label="اشتراک‌گذاری تور">${I('share',19)}</button><button class="round glass-btn" data-cmd="close" aria-label="بستن تور">${I('close',23)}</button></section><span class="tour-msg glass-btn" role="status" hidden></span>
   </div>
   <div class="tour-dock">
    <div class="touch-cue">${I('pano',22)} برای چرخش، تصویر را بکشید</div>
@@ -209,6 +209,7 @@ function openTour(key,at=0){
   n=(n+set.frames.length)%set.frames.length
   if(leaving)return
   if(index===n&&img){reset();return}
+  clearTimeout(tapTimer);clearTimeout(bareTimer);dialog.classList.remove("bare");q(".tour-dock").inert=false
   index=n
   const t=++stamp
   const [file,label,pano]=set.frames[n]
@@ -269,7 +270,7 @@ function openTour(key,at=0){
  }
  function leave(immediate=false){
   if(disposed)return
-  stop();hide();leaving=true;stamp++
+  stop();hide();clearTimeout(tapTimer);clearTimeout(bareTimer);leaving=true;stamp++
   const done=()=>{
    if(disposed)return
    disposed=true;observer.disconnect();spin?.free();spin=null;img=null
@@ -285,7 +286,26 @@ function openTour(key,at=0){
   if(history.state?.tour)history.back()
   else{history.replaceState(history.state,'',location.pathname+location.search);leave()}
  }
+ async function shareTour(){
+  const link=new URL(key+'.html#cabin-'+key,location.href).href
+  if(navigator.share){
+   try{await navigator.share({title:'تور داخل '+c.fa+' | لاچین خودرو',url:link});return}catch(err){if(err.name==='AbortError')return}
+  }
+  const msg=q('.tour-msg')
+  try{
+   await navigator.clipboard.writeText(link)
+   msg.textContent='لینک تور کپی شد'
+  }catch{
+   msg.innerHTML='<input type="text" aria-label="لینک تور" dir="ltr" readonly>'
+   msg.firstChild.value=link
+  }
+  msg.hidden=false
+  if(msg.firstElementChild){msg.firstElementChild.focus();msg.firstElementChild.select()}
+  clearTimeout(msg.timeout)
+  msg.timeout=setTimeout(()=>{msg.hidden=true},msg.firstElementChild?9000:2000)
+ }
  function act(cmd){
+  if(cmd==='share')return shareTour()
   if(cmd==='close')return requestClose()
   if(cmd==='retry')return selectView(index)
   if(!img||!loader.hidden)return
@@ -319,6 +339,14 @@ function openTour(key,at=0){
   const r=lens.getBoundingClientRect()
   magnify(zoom*Math.exp(-lock(e.deltaY,-160,160)*.0022),e.clientX-r.left,e.clientY-r.top)
  },{passive:false})
+ let bareTimer,tapTimer
+ function toggleView(){
+  if(!spin||leaving)return
+  const isBare=dialog.classList.toggle('bare')
+  q('.tour-dock').inert=isBare
+  clearTimeout(bareTimer)
+  if(isBare)bareTimer=setTimeout(()=>{dialog.classList.remove('bare');q('.tour-dock').inert=false},6500)
+ }
  let startX,startY,lastTap=0,tapX=0,tapY=0,multi=false
  const span=()=>{const [a,b]=[...points.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
  lens.addEventListener('pointerdown',e=>{
@@ -351,10 +379,10 @@ function openTour(key,at=0){
   if(e.type!=='pointerup'||multi){paint();return}
   if(Math.hypot(dx,dy)<8&&now-down<300){
    if(lastTap&&now-lastTap<330&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<35){
-    const rect=lens.getBoundingClientRect()
+    clearTimeout(tapTimer);const rect=lens.getBoundingClientRect()
     magnify(zoom>1.1?1:2.15,e.clientX-rect.left,e.clientY-rect.top)
     lastTap=0
-   }else{lastTap=now;tapX=e.clientX;tapY=e.clientY}
+   }else{clearTimeout(tapTimer);tapTimer=setTimeout(toggleView,335);lastTap=now;tapX=e.clientX;tapY=e.clientY}
   }else if(!spin&&zoom===1&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4)selectView(index+(dx>0?1:-1))
   else if(spin&&!reduced.matches&&now-stampMove<75){
    let last=now
