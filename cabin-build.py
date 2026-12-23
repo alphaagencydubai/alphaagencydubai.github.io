@@ -14,71 +14,126 @@ def photo(url):
  return Image.open(BytesIO(fetch(url).content)).convert('RGB')
 def pool(f,items,n=4):
  with ThreadPoolExecutor(n) as worker:return list(worker.map(f,items))
-def sheet(name,rows,labels,w=215,h=136):
- n=len(rows);m=max(len(row) for row in rows)
- out=Image.new("RGB",(m*w,n*(h+17)),'#09243c')
- draw=ImageDraw.Draw(out)
- for i,(row,label) in enumerate(zip(rows,labels)):
-  y=(h+17)*i
-  draw.text((3,y+2),str(label),fill='#fff')
-  for j,im in enumerate(row):
-   if im is None:continue
-   tmp=im.copy()
-   tmp.thumbnail((w-1,h),Image.Resampling.LANCZOS)
-   out.paste(tmp,(w*j+(w-tmp.width)//2,y+17+(h-tmp.height)//2))
- out.save(qa/(name+'.jpg'),quality=84,optimize=True)
-
-import numpy as np
-assets=site/'cabin'
-def projection(src,yaw,pitch,hFov=102,width=440,height=285):
- y,x=np.mgrid[:height,:width]
- r=2*np.tan(np.deg2rad(hFov)/2)/width
- u=(x-width/2)*r
- v=(height/2-y)*r
- sn,cs=np.sin(np.deg2rad(pitch)),np.cos(np.deg2rad(pitch))
- z=cs-v*sn
- a=np.arctan2(u,z)+np.deg2rad(yaw)
- b=np.arctan2(sn+v*cs,np.hypot(u,z))
- i=np.int32((a/(2*np.pi)+.5)*src.width)%src.width
- j=np.int32((.5-b/np.pi)*src.height).clip(0,src.height-1)
- return Image.fromarray(np.asarray(src)[j,i])
-def collect(job):
- k,index=job
- v=selections[k]
- filename=v['files'][index]
- number=v['stock']
- directory=assets/k
- directory.mkdir(parents=True,exist_ok=True)
- path='360-images/S-I-360'+('Driver' if index==0 else 'BackSeat')+'.jpg' if index<2 else 'image/'+str(filename)+'.jpg'
- url='https://img2.carmax.com/assets/%s/%s'%(number,path)
- name=('open' if index==0 else 'rear') if index<2 else 'p'+str(filename)
- orig=directory/(name+'.webp');thumb=directory/(name+'-t.webp')
- if orig.exists() and thumb.exists():return Image.open(thumb).convert('RGB')
+import subprocess
+def snapshots():
+ manifest=json.loads((site/'app.webmanifest').read_text())
+ assert manifest['short_name']==manifest['name']=='Lachin Khodro'
+ for icon in manifest['icons']:
+  im=Image.open(site/icon['src'])
+  assert 'x'.join(map(str,im.size))==icon['sizes']
+ assert Image.open(site/'icon-180.png').size==(180,180)
+ for script in ['views.js','app.js','cabin.js','sw.js']:
+  subprocess.run(['node','--check',str(site/script)],check=True)
+ code=(site/'views.js').read_text()+"""
+console.log(JSON.stringify(Object.fromEntries(Object.keys(titles).map(id=>[id,renderPage(id)]))))"""
+ pages=json.loads(subprocess.check_output(['node'],input=code.encode()))
+ assert len(pages)==15
+ for name,body in pages.items():
+  f=site/(name+'.html')
+  doc=f.read_text()
+  doc=doc.split('<div id="app">')[0]+'<div id="app">'+body+'</div><dialog'+doc.split('</div><dialog',1)[1]
+  doc=doc.replace('hero.png','hero.webp').replace('<script defer src="cabin.js"></script>','').replace('<script defer src="app.js"></script>','<script defer src="cabin.js"></script><script defer src="app.js"></script>')
+  assert 'name="apple-mobile-web-app-title" content="Lachin Khodro"' in doc and 'icon-180.png' in doc
+  for tag in BeautifulSoup(doc,"html.parser").select('[src]'):
+   assert (site/tag['src']).is_file(), tag['src']
+  f.write_text(doc)
+ print('PWA metadata, icons and all 15 HTML pages verified')
+from playwright.sync_api import sync_playwright
+import http.server,threading,os,time,traceback
+class Handler(http.server.SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+root=f'http://127.0.0.1:{server.server_port}/lachin-khodro/'
+def checks(browser,engine,width,live=False):
+ isMobile=width<=430
+ p=browser.new_page(viewport={'width':width,'height':844 if isMobile else 913},has_touch=isMobile,is_mobile=isMobile,locale='fa-IR',reduced_motion='no-preference',device_scale_factor=1)
+ name=engine+str(width)+('-live' if live else '')
+ def snap(t):
+  p.wait_for_timeout(540)
+  p.screenshot(path=str(qa/(name+'-'+t+'.jpg')),quality=82)
+ errors=[]
+ p.on('pageerror',lambda e:errors.append(str(e)))
+ p.on('response',lambda r: errors.append(str(r.status)+r.url) if r.status>=400 and r.url.startswith(root) else None)
+ p.set_default_timeout(11500)
+ def ready(kind="canvas"):
+  p.wait_for_selector("#tour .lens[aria-busy=false] "+kind,timeout=18000)
+  p.wait_for_timeout(360)
+ def checkFit():
+  assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
  try:
-  im=photo(url)
-  assert im.width>=1000,(url,im.size)
-  if index<2:
-   assert im.width==2*im.height
-   small=projection(im,*v['aim'][index],width=670,height=440)
-  else:
-   im.thumbnail((1760,1320),Image.Resampling.LANCZOS)
-   small=im.copy()
-  im.save(orig,quality=89 if index<2 else 87,method=4)
-  small.thumbnail((320,210),Image.Resampling.LANCZOS)
-  small.save(thumb,quality=84,method=4)
-  return small
- except Exception as e:print('photo unavailable',k,name,str(e));return None
-
-selections={"xc90":{"stock":29134993,"year":2024,"trim":"B5 Plus Bright Theme","paint":"نقره‌ای","aim":[[9,-29],[0,-11]],"files":["open","rear",10,11,12,15,18,21,13,22,1,2]},"xc60":{"stock":29289621,"year":2021,"trim":"T6 Inscription","paint":"آبی تیره","aim":[[10,-24],[0,-11]],"files":["open","rear",10,11,12,15,19,22,13,23,1,2]},"e300":{"stock":70346222,"year":2019,"trim":"E 300","paint":"خاکستری","aim":[[10,-24],[0,-11]],"files":["open","rear",10,11,12,15,18,21,13,22,1,2]},"s90":{"stock":28514532,"year":2023,"trim":"B6 Ultimate","paint":"خاکستری تیره","aim":[[9,-22],[0,-11]],"files":["open","rear",10,11,12,16,18,21,13,22,1,2]},"corolla":{"stock":29169040,"year":2023,"trim":"LE","paint":"سفید","aim":[[8,-26],[0,-11]],"files":["open","rear",10,11,12,16,18,20,13,21,1,2]},"jetta":{"stock":29374594,"year":2024,"trim":"SE","paint":"قرمز","aim":[[6,-28],[0,-11]],"files":["open","rear",10,11,12,15,17,20,13,21,1,2]}}
-for k,v in selections.items():
- for _ in range(2):
-  thumbs=pool(collect,[(k,j) for j in range(len(v['files']))],3)
-  if all(thumbs):break
- assert all(thumbs)
- sheet(k+'-all',[thumbs[:6],thumbs[6:]],[k+' '+str(v['stock']),str(v['files'][6:])],180,110)
- for j,name in enumerate(['open','rear']):
-  im=Image.open(assets/k/(name+'.webp'))
-  assert im.size==(5000,2500)
-  print(k,name,im.size)
-for f in (assets/'jetta').glob("p1[68]*.webp"):f.unlink()
-print("webps",len(list(assets.rglob("*.webp"))))
+  p.goto(root)
+  p.wait_for_selector('#boot',state='detached')
+  p.wait_for_selector('.headline .enter-cabin')
+  checkFit()
+  snap('home')
+  p.click('.headline a')
+  p.wait_for_selector('.vehicle .enter-cabin')
+  p.wait_for_timeout(550)
+  checkFit()
+  snap('detail')
+  if isMobile:
+   print(name,'action offset',p.evaluate("document.querySelector('.dock').getBoundingClientRect().top-document.querySelector('.summary .primary').getBoundingClientRect().bottom"))
+  p.click('.vehicle .enter-cabin')
+  ready()
+  print(name,'tour',p.evaluate("document.querySelector('.stage canvas').width"),p.url)
+  snap('driver')
+  p.mouse.move(width*.57,320)
+  p.mouse.down()
+  p.mouse.move(width*.28,270,steps=8)
+  p.mouse.up()
+  p.wait_for_timeout(600)
+  snap('pan')
+  p.click('[data-cmd=plus]')
+  p.wait_for_function("!document.querySelector('[data-cmd=minus]').disabled")
+  p.click('[data-cmd=reset]')
+  p.click('[data-idx="1"]')
+  ready()
+  snap('seat')
+  p.click('[data-idx="2"]')
+  ready('img')
+  snap('photo')
+  p.click('[data-cmd=close]')
+  p.wait_for_selector('#tour',state='detached')
+  assert not '#' in p.url
+  p.click('.previews button:nth-child(3)')
+  ready('img')
+  p.go_back()
+  p.wait_for_selector('#tour',state='detached')
+  p.click('[data-act=install]')
+  p.wait_for_selector('.launcher')
+  assert 'Lachin Khodro' in p.locator('.launcher').inner_text()
+  p.keyboard.press('Escape')
+  p.wait_for_selector('dialog',state='hidden')
+  if width==390 and engine=='chrome':
+   for slug in ['xc90','s90','e300','xc60','jetta','corolla']:
+    p.goto(root+slug+'.html#cabin-'+slug)
+    ready()
+    print(slug,'visible')
+    assert p.locator('.filmstrip button').count()==12
+    snap(slug)
+    p.click('[data-idx="1"]')
+    ready()
+    p.keyboard.press('Escape')
+    p.wait_for_selector('#tour',state='detached')
+   p.wait_for_function('!!navigator.serviceWorker.controller')
+   p.context.set_offline(True)
+   p.goto(root+'xc90.html#cabin-xc90')
+   ready()
+   print('Offline cabin passed')
+  assert not errors,errors
+  print(name,'PASS')
+  return True
+ except Exception as e:
+  print('FAIL',name,errors,str(e)[:750])
+  traceback.print_exc(limit=2)
+  try:snap('fail')
+  except:pass
+  return False
+ finally:p.context.close()
+snapshots()
+with sync_playwright() as pw:
+ b=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])
+ result=[checks(b,'chrome',w) for w in [390,1440,320]]
+ b.close()
+ assert all(result)

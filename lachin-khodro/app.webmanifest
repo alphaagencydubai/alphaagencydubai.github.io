@@ -26,6 +26,10 @@
   ],
   "shortcuts": [
     {
+      "name": "تور کابین",
+      "url": "./xc90.html#cabin-xc90"
+    },
+    {
       "name": "خودروها",
       "url": "./cars.html"
     },

@@ -30,6 +30,388 @@ const paths={
  ig:'M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8q0-5 5-5Zm8.2 9a4.2 4.2 0 1 1-8.4 0 4.2 4.2 0 1 1 8.4 0ZM17.6 6.5h.2',
  ruler:'M2 7h20v10H2zM6 7v5m4-5v3m4-3v5m4-5v3'
 }
+Object.assign(paths,{
+ pano:'M6 6C3.5 6.6 2 7.6 2 9v6c0 2.2 4.5 4 10 4s10-1.8 10-4V9c0-1.4-1.5-2.4-4-3M2 9c0 2.2 4.5 4 10 4s10-1.8 10-4M9 5h6m-2.5-2.5L15 5l-2.5 2.5',
+ zoomIn:'M5 12h14M12 5v14', zoomOut:'M5 12h14',
+ reset:'M3 10a9 9 0 1 1 2 8M3 4v6h6',
+ full:'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5',
+ wheel:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 11h6l2.8 3.2V22m2.4 0v-7.8L16 11h6M12 11h.1',
+ camera:'M8 6l1.5-2h5L16 6h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0'
+})
+const cabins={
+ "xc90": {
+  "paint": "نقره‌ای",
+  "trim": "B5 Plus Bright Theme",
+  "year": 2024,
+  "stock": 29134993,
+  "frames": [
+   [
+    "open",
+    "راننده",
+    true,
+    9,
+    -29
+   ],
+   [
+    "rear",
+    "ردیف عقب",
+    true,
+    0,
+    -11
+   ],
+   [
+    "p10",
+    "داشبورد"
+   ],
+   [
+    "p11",
+    "فرمان"
+   ],
+   [
+    "p12",
+    "صندلی جلو"
+   ],
+   [
+    "p15",
+    "نمایشگر"
+   ],
+   [
+    "p18",
+    "کنسول"
+   ],
+   [
+    "p21",
+    "صندلی عقب"
+   ],
+   [
+    "p13",
+    "پنل در"
+   ],
+   [
+    "p22",
+    "صندوق"
+   ],
+   [
+    "p1",
+    "نمای جلو"
+   ],
+   [
+    "p2",
+    "نمای پشت"
+   ]
+  ]
+ },
+ "xc60": {
+  "paint": "آبی تیره",
+  "trim": "T6 Inscription",
+  "year": 2021,
+  "stock": 29289621,
+  "frames": [
+   [
+    "open",
+    "راننده",
+    true,
+    10,
+    -24
+   ],
+   [
+    "rear",
+    "ردیف عقب",
+    true,
+    0,
+    -11
+   ],
+   [
+    "p10",
+    "داشبورد"
+   ],
+   [
+    "p11",
+    "فرمان"
+   ],
+   [
+    "p12",
+    "صندلی جلو"
+   ],
+   [
+    "p15",
+    "نمایشگر"
+   ],
+   [
+    "p19",
+    "کنسول"
+   ],
+   [
+    "p22",
+    "صندلی عقب"
+   ],
+   [
+    "p13",
+    "پنل در"
+   ],
+   [
+    "p23",
+    "صندوق"
+   ],
+   [
+    "p1",
+    "نمای جلو"
+   ],
+   [
+    "p2",
+    "نمای پشت"
+   ]
+  ]
+ },
+ "e300": {
+  "paint": "خاکستری",
+  "trim": "E 300",
+  "year": 2019,
+  "stock": 70346222,
+  "frames": [
+   [
+    "open",
+    "راننده",
+    true,
+    10,
+    -24
+   ],
+   [
+    "rear",
+    "ردیف عقب",
+    true,
+    0,
+    -11
+   ],
+   [
+    "p10",
+    "داشبورد"
+   ],
+   [
+    "p11",
+    "فرمان"
+   ],
+   [
+    "p12",
+    "صندلی جلو"
+   ],
+   [
+    "p15",
+    "نمایشگر"
+   ],
+   [
+    "p18",
+    "کنسول"
+   ],
+   [
+    "p21",
+    "صندلی عقب"
+   ],
+   [
+    "p13",
+    "پنل در"
+   ],
+   [
+    "p22",
+    "صندوق"
+   ],
+   [
+    "p1",
+    "نمای جلو"
+   ],
+   [
+    "p2",
+    "نمای پشت"
+   ]
+  ]
+ },
+ "s90": {
+  "paint": "خاکستری تیره",
+  "trim": "B6 Ultimate",
+  "year": 2023,
+  "stock": 28514532,
+  "frames": [
+   [
+    "open",
+    "راننده",
+    true,
+    9,
+    -22
+   ],
+   [
+    "rear",
+    "ردیف عقب",
+    true,
+    0,
+    -11
+   ],
+   [
+    "p10",
+    "داشبورد"
+   ],
+   [
+    "p11",
+    "فرمان"
+   ],
+   [
+    "p12",
+    "صندلی جلو"
+   ],
+   [
+    "p16",
+    "نمایشگر"
+   ],
+   [
+    "p18",
+    "کنسول"
+   ],
+   [
+    "p21",
+    "صندلی عقب"
+   ],
+   [
+    "p13",
+    "پنل در"
+   ],
+   [
+    "p22",
+    "صندوق"
+   ],
+   [
+    "p1",
+    "نمای جلو"
+   ],
+   [
+    "p2",
+    "نمای پشت"
+   ]
+  ]
+ },
+ "corolla": {
+  "paint": "سفید",
+  "trim": "LE",
+  "year": 2023,
+  "stock": 29169040,
+  "frames": [
+   [
+    "open",
+    "راننده",
+    true,
+    8,
+    -26
+   ],
+   [
+    "rear",
+    "ردیف عقب",
+    true,
+    0,
+    -11
+   ],
+   [
+    "p10",
+    "داشبورد"
+   ],
+   [
+    "p11",
+    "فرمان"
+   ],
+   [
+    "p12",
+    "صندلی جلو"
+   ],
+   [
+    "p16",
+    "نمایشگر"
+   ],
+   [
+    "p18",
+    "کنسول"
+   ],
+   [
+    "p20",
+    "صندلی عقب"
+   ],
+   [
+    "p13",
+    "پنل در"
+   ],
+   [
+    "p21",
+    "صندوق"
+   ],
+   [
+    "p1",
+    "نمای جلو"
+   ],
+   [
+    "p2",
+    "نمای پشت"
+   ]
+  ]
+ },
+ "jetta": {
+  "paint": "قرمز",
+  "trim": "SE",
+  "year": 2024,
+  "stock": 29374594,
+  "frames": [
+   [
+    "open",
+    "راننده",
+    true,
+    6,
+    -28
+   ],
+   [
+    "rear",
+    "ردیف عقب",
+    true,
+    0,
+    -11
+   ],
+   [
+    "p10",
+    "داشبورد"
+   ],
+   [
+    "p11",
+    "فرمان"
+   ],
+   [
+    "p12",
+    "صندلی جلو"
+   ],
+   [
+    "p15",
+    "نمایشگر"
+   ],
+   [
+    "p17",
+    "کنسول"
+   ],
+   [
+    "p20",
+    "صندلی عقب"
+   ],
+   [
+    "p13",
+    "پنل در"
+   ],
+   [
+    "p21",
+    "صندوق"
+   ],
+   [
+    "p1",
+    "نمای جلو"
+   ],
+   [
+    "p2",
+    "نمای پشت"
+   ]
+  ]
+ }
+}
 const I=(k,w=21)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`
 const fa=n=>String(n).replace(/\d/g,k=>'۰۱۲۳۴۵۶۷۸۹'[+k])
 const esc=s=>String(s).replace(/[<>&"']/g,k=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[k])
@@ -53,11 +435,11 @@ function hero(){
  <div class="wrap pitch" aria-live="polite"><div class="headline"><div class="eyebrow">منتخب لاچین خودرو</div>
  <h1 class="latin" dir="ltr">${i===1?'Benz E300':c.name}</h1>
  <p class="meta"><span>${c.group}</span><b></b><span>${c.seats} نفره</span><b></b><span>پلاک منطقه آزاد</span></p>
- <div class="actions"><a href="${c.id}.html" class="pill light">مشاهده جزئیات ${I('arrow')}</a>${fav(c)}</div></div></div>
+ <div class="actions"><a href="${c.id}.html" class="pill light">جزئیات خودرو ${I('arrow',18)}</a>${cabinButton(c,'داخل خودرو')}${fav(c)}</div></div></div>
  <div class="wrap hero-bar"><div class="stepper" dir="ltr"><button data-act="prev" class="frost round" aria-label="خودروی قبلی">${I('left')}</button><button data-act="next" class="frost round" aria-label="خودروی بعدی">${I('right')}</button></div>
  <div class="dots" dir="ltr"><span>0${i+1}</span>${featured.map((f,n)=>`<button data-act="slide" data-id="${n}" aria-label="${f.name}" aria-pressed="${i===n}"></button>`).join('')}<span>03</span></div></div></section>`
 }
-const grid=list=>list.map(c=>`<article class="card"><a href="${c.id}.html"><div class="cover">${shot(c)}</div><div class="caption"><div><h3>${c.fa}</h3><span>${c.group} <b>·</b> ${c.seats} نفره <b>·</b> ${c.country}</span></div><span class="round goto">${I('arrow',20)}</span></div></a>${fav(c)}</article>`).join('')
+const grid=list=>list.map(c=>`<article class="card"><a href="${c.id}.html"><div class="cover">${shot(c)}<span class="cabin-tag">${I('pano',17)} <bdi dir="ltr">360°</bdi></span></div><div class="caption"><div><h3>${c.fa}</h3><span>${c.group} <b>·</b> ${c.seats} نفره <b>·</b> ${c.country}</span></div><span class="round goto">${I('arrow',20)}</span></div></a>${fav(c)}</article>`).join('')
 const notice='<p class="fineprint">تصاویر و مشخصات برای معرفی مدل‌ها هستند. قیمت، تیپ و موجودی روز را از شعبه بپرسید.</p>'
 const allLink=`<a href="cars.html" class="more">مشاهده همه ${I('arrow',19)}</a>`
 const back=(where='index',label='خانه')=>`<a class="back" href="${where==='index'?'./':where+'.html'}">${I('right',16)} ${label}</a>`
@@ -72,12 +454,22 @@ function filter(id,q){
  return cars.filter(c=>(id==='cars'||c.group===titles[id])&&clean(c.fa+c.name+c.country+c.group).includes(clean(q)))
 }
 function props(c){return [['نوع بدنه',c.group],['ظرفیت نمونه',c.seats+' نفر'],['طول تقریبی',fa(c.cm)+' سانتی‌متر'],['کشور برند',c.country],['پیشنهاد برای',c.use]]}
+const cabinButton=(c,title='نمای داخل خودرو')=>`<button class="enter-cabin" data-act="cabin" data-id="${c.id}" aria-label="${title} ${c.fa}">${I('pano',22)}<span>${title}</span><bdi dir="ltr">360°</bdi></button>`
+function media(c){
+ const f=cabins[c.id]
+ return `<div class="portfolio">
+ <div class="vehicle"><button data-act="cabin" data-id="${c.id}" class="gateway" aria-label="ورود به کابین ${c.fa}">${shot(c)}</button>${fav(c)}<button class="round frost share" data-act="share" aria-label="اشتراک‌گذاری">${I('share',19)}</button>${cabinButton(c)}</div>
+ <div class="previews" aria-label="گالری تصاویر واقعی">
+ ${[0,1,2,5,f.frames.length-2].map((j,i)=>{const [file,label]=f.frames[j]
+ return `<button data-act="cabin" data-id="${c.id}" data-index="${j}" aria-label="${label} ${c.fa}"><img width="125" height="86" src="cabin/${c.id}/${file}-t.webp" alt="${label}">${i<2?'<bdi dir="ltr">360°</bdi>':i===4?'<span>'+fa(f.frames.length-4)+'+</span>':''}</button>`}).join('')}
+ </div></div>`
+}
 function detail(c){
- return `${back('cars','خودروها')}<div class="detail"><div class="vehicle">${shot(c)}${fav(c)}<button class="round frost share" data-act="share" aria-label="اشتراک‌گذاری">${I('share',19)}</button></div><div class="summary">
- <div class="kicker" dir="ltr">${c.name}</div><h1>${c.fa}</h1><p>${c.text}</p>
+ return `${back('cars','خودروها')}<div class="detail">${media(c)}<div class="summary">
+ <div class="kicker" dir="ltr">${c.name}</div><h1>${c.fa}</h1><div class="tour-year"><span>نمونهٔ تصویری</span><bdi dir="ltr">${cabins[c.id].year} · ${cabins[c.id].trim}</bdi><span>${cabins[c.id].paint}</span></div><p>${c.text}</p>
  <dl>${props(c).slice(0,4).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
  <div class="actions"><a class="pill primary" href="review.html?car=${c.id}">${I('send',20)} استعلام قیمت و موجودی</a><a class="pill border" href="compare.html?car=${c.id}">${I('compare',19)} مقایسه</a></div>
- <p class="tip"><strong>هنگام بازدید بپرسید</strong> ${c.ask}</p></div></div>${notice}
+ <p class="tip"><strong>هنگام بازدید بپرسید</strong> ${c.ask}</p></div></div><p class="fineprint gallery-credit">تصویر اصلی برای معرفی مدل است. عکس‌های گالری و تور ۳۶۰ درجه مربوط به یک خودروی نمونه از <a href="https://www.carmax.com/car/${cabins[c.id].stock}" target="_blank" rel="noopener noreferrer" dir="ltr">CarMax ↗</a> هستند. رنگ دقیق، تودوزی و امکانات خودروی موجود را با شعبه بررسی کنید.</p>
  <div class="shelf-head"><h2>مدل‌های دیگر</h2>${allLink}</div><div class="grid">${grid(cars.filter(i=>i!==c).slice(0,3))}</div>`
 }
 const choices=cars.map(c=>[c.id,c.fa])

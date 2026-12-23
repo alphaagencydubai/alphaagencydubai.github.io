@@ -239,3 +239,153 @@ html{scroll-padding-bottom:calc(96px + var(--safe))}
  .summary .actions{gap:7px}
 }
 @keyframes selectTab{from{opacity:.6;transform:scale(.91)}to{opacity:1;transform:none}}
+
+/* Cabin entry and model detail */
+.enter-cabin,.cabin-tag,.previews bdi,.previews span,.tour-year{display:flex;align-items:center;justify-content:center}
+.enter-cabin,.cabin-tag,.previews bdi{color:white;background:#0c203475;border:1px solid #ffffff66;border-radius:99px;backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);box-shadow:inset 0 1px 0 #ffffff15,0 2px 12px #00142819}
+.enter-cabin{font-size:15px;font-weight:650;gap:8px;padding:0 18px;min-height:52px;white-space:nowrap}
+.enter-cabin bdi{font:650 14px/1 Arial}
+.headline .enter-cabin{background:#ffffff14}
+.headline .pill{gap:12px;padding-inline:20px}
+.cover{position:relative}
+.cabin-tag{position:absolute;bottom:12px;right:12px;gap:6px;font:650 13px/1 Arial;background:#071728a1;padding:6px 10px}
+.portfolio{min-width:0;direction:rtl}
+.portfolio .vehicle{margin:0}
+.vehicle .enter-cabin{position:absolute;bottom:5%;right:4%;background:#f3fbffeb;border-color:white;box-shadow:0 4px 14px #05203b25;color:#06172a;min-height:45px;gap:8px;font-size:14px}
+.vehicle .enter-cabin bdi{color:#006786}
+.gateway{display:block;width:100%;cursor:zoom-in}
+.gateway:active{transform:none}
+.previews{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:10px}
+.previews button{position:relative;aspect-ratio:1.42;background:#112633;overflow:hidden;border-radius:14px}
+.previews img{width:100%;height:100%;object-fit:cover;transition:transform .35s var(--ease)}
+.previews bdi{position:absolute;bottom:6px;right:6px;min-width:37px;padding:3px 6px;font:700 11px/1.2 Arial;background:#041426bf}
+.previews span{position:absolute;inset:0;color:white;background:#07162994;font-size:19px;direction:ltr;font-weight:700}
+.tour-year{justify-content:flex-start;flex-wrap:wrap;gap:4px 9px;font-size:13px;line-height:1.75;color:#526679;margin:0 0 11px}
+.tour-year bdi{font:600 13px/1.65 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:var(--ink)}
+.tour-year span:last-child{border-right:1px solid #a5b4c4;padding-right:8px;line-height:1.1}
+.gallery-credit{margin:22px 0 44px;max-width:860px}
+.gallery-credit a{font:600 13px/1.3 Arial;color:var(--blue)}
+.summary h1{margin:1px 0 7px}
+.foot-links [data-act=install]{display:inline-flex;align-items:center;gap:7px;border:1px solid #ffffff42;border-radius:99px;background:#ffffff14;padding:6px 13px}
+@media(hover:hover){
+ .enter-cabin:hover{background:#eefaff;color:#0b243d}
+ .vehicle .enter-cabin:hover{background:white}
+ .previews button:hover img{transform:scale(1.06)}
+ .filmstrip button:hover img{opacity:1}
+}
+@media(max-width:1100px){
+ .headline .enter-cabin{min-height:46px;font-size:14px;padding-inline:13px}
+ .headline .actions{gap:7px}
+ .headline .pill{padding-inline:14px;gap:8px}
+}
+@media(min-width:741px) and (max-width:980px){
+ .headline .enter-cabin span{display:none}
+ .headline .enter-cabin{min-width:82px}
+}
+@media(max-width:900px){
+ .portfolio{margin-bottom:18px}
+ .detail .summary .actions{order:0;margin:5px 0 15px}
+ .summary .kicker{order:-4}
+ .summary h1{order:-3}
+ .summary .tour-year{order:-2}
+ .summary dl{order:1}
+ .summary p:not(.tip){order:1;font-size:15px;line-height:1.9}
+ .summary .tip{order:2}
+}
+@media(max-width:740px){
+ .headline .actions{flex-wrap:nowrap;gap:8px}
+ .headline .enter-cabin{min-height:42px;font-size:13px;padding-inline:13px;gap:6px}
+ .headline .enter-cabin svg{width:19px}
+ .headline .enter-cabin bdi{font-size:12px}
+ .headline .pill{padding-inline:14px;font-size:13px}
+ .portfolio{margin-bottom:15px}
+ .previews{gap:6px;margin-top:7px}
+ .previews button{border-radius:11px;aspect-ratio:1.22}
+ .previews bdi{bottom:3px;right:3px;font-size:10px;padding:2px 4px;min-width:30px}
+ .vehicle .enter-cabin{right:12px;bottom:12px;font-size:13px;min-height:42px;padding:0 14px}
+ .vehicle .enter-cabin bdi{font-size:13px}
+ .tour-year,.tour-year bdi{font-size:12px}
+ .tour-year{gap:4px 7px}
+ .summary h1{line-height:1.45}
+ .gallery-credit{margin:18px 0 28px}
+ .foot-links{row-gap:12px}
+}
+@media(max-width:372px){
+ .headline .actions{gap:6px}
+ .headline .enter-cabin,.headline .pill{padding-inline:10px;gap:5px}
+ .headline .enter-cabin svg{display:none}
+ .previews button{border-radius:8px}
+ .tour-year{gap:4px}
+}
+/* Full-bleed photo viewer, with a fixed touch surface and scrollable filmstrip. */
+html.tour-on,html.tour-on body{overflow:hidden;overscroll-behavior:none}
+html.tour-on .dock{opacity:0;pointer-events:none}
+#tour{position:fixed;inset:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;box-shadow:none;background:#07111c;color:white;border-radius:0;overflow:hidden;direction:rtl;isolation:isolate}
+#tour::backdrop{background:#040912;backdrop-filter:none;-webkit-backdrop-filter:none}
+#tour[open]{animation:revealTour .38s var(--ease) both}
+#tour.tour-out{animation:leaveTour .23s ease-out both}
+@keyframes revealTour{from{opacity:0;transform:translateY(2vh) scale(.97);border-radius:36px}to{opacity:1;transform:none;border-radius:0}}
+@keyframes leaveTour{to{opacity:0;transform:translateY(4vh) scale(.975);border-radius:32px}}
+.tour-shell,.lens,.stage{position:absolute;inset:0;overflow:hidden}
+.tour-shell{--side:max(22px,env(safe-area-inset-left),env(safe-area-inset-right),3vw);--tray:180px;-webkit-user-select:none;user-select:none;touch-action:none}
+.lens{outline:0;touch-action:none}
+.lens.draggable{cursor:grab}.lens.draggable:active{cursor:grabbing}
+.stage{transition:opacity .22s;background:radial-gradient(ellipse,#243344,#070d16);display:grid;place-items:center}
+.stage canvas{position:absolute;display:block;inset:0;width:100%;height:100%}
+.stage>img{position:absolute;top:50%;left:50%;max-width:none;max-height:none;object-fit:contain;pointer-events:none;transform-origin:center}
+.lens.still{top:calc(76px + env(safe-area-inset-top));bottom:calc(var(--tray) + var(--safe))}
+.lens.still .stage{background:#07111c}
+.pending .stage{opacity:.4}
+.spin-load:not([hidden]){position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);display:grid;gap:9px;text-align:center;justify-items:center;font-size:13px;white-space:nowrap;background:#071524b8;border:1px solid #ffffff20;padding:15px 21px;border-radius:21px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.lens.pending[aria-busy=true] .spin-load:before{content:'';width:21px;height:21px;border:2px solid #ffffff40;border-top-color:#96edff;border-radius:50%;animation:turn .8s infinite linear}
+@keyframes turn{to{transform:rotate(360deg)}}
+.spin-load button{padding:8px 15px}
+.tour-heading,.tour-dock{position:absolute;inset-inline:0;pointer-events:none}
+.tour-heading{top:0;padding:calc(17px + env(safe-area-inset-top)) var(--side) 62px;background:linear-gradient(#02080edb,#02091285 47%,transparent);display:flex;justify-content:space-between;align-items:center}
+.tour-heading>div{display:grid;gap:2px;text-shadow:0 1px 7px #0009}
+.tour-heading bdi{font:650 clamp(17px,2vw,23px)/1.26 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:-.45px}
+.tour-heading span{font-size:12px;opacity:.88}
+#tour .glass-btn,.touch-cue{background:rgba(14,25,38,.56);border:1px solid #fff4;backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);color:white;border-radius:99px}
+#tour :is(button,a,.filmstrip){pointer-events:auto;touch-action:manipulation}
+#tour .filmstrip{touch-action:pan-x;direction:rtl;scrollbar-width:none;padding:4px var(--side) 2px;display:flex;gap:12px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-padding-inline:var(--side);scroll-snap-type:x proximity;max-width:100%;width:fit-content;margin-inline:auto}
+#tour .filmstrip::-webkit-scrollbar{display:none}
+#tour .filmstrip button{touch-action:pan-x;flex:none;position:relative;display:grid;gap:4px;justify-items:center;scroll-snap-align:center}
+.filmstrip img{border-radius:12px;width:clamp(78px,7.2vw,108px);height:clamp(51px,4.7vw,71px);opacity:.68;border:1px solid #ffffff40;transition:opacity .2s}
+.filmstrip bdi{position:absolute;bottom:29px;right:5px;font:700 10px/1.6 Arial;background:#06111fca;color:#fff;border-radius:12px;padding-inline:6px}
+.filmstrip span{font-size:12px;white-space:nowrap;color:#c8d3e0;font-weight:500}
+.filmstrip [aria-pressed=true] img{opacity:1;border-color:#08192b;outline:2px solid #91e7ff;outline-offset:1px}
+.filmstrip [aria-pressed=true] span{color:#9eecff;font-weight:700}
+.tour-dock{bottom:0;padding:72px 0 calc(9px + var(--safe));background:linear-gradient(transparent,#020913ae 22%,#020a14f5 64%,#030912)}
+.tour-controls,.tour-credits{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:0 var(--side);max-width:1330px;margin-inline:auto}
+.tour-controls{margin-bottom:12px;text-shadow:0 1px 4px #0007}
+.tour-controls h2{font-size:clamp(19px,1.9vw,27px);line-height:1.3}
+.counter{display:block;letter-spacing:1px;font:600 11px/1.8 Arial;color:#c2edf8;text-align:right;font-variant-numeric:tabular-nums}
+#tour .zoom{display:flex;align-items:center;pointer-events:auto}
+.zoom button{width:46px;height:44px;display:grid;place-items:center}
+.zoom button:disabled{opacity:.45;cursor:default}
+.tour-credits{font-size:11px;color:#bfccd9;min-height:26px;margin-top:2px}
+.tour-credits a{border-bottom:1px solid #fff5}
+.tour-credits bdi{font:600 11px Arial}
+.touch-cue{display:flex;white-space:nowrap;padding:8px 15px;position:absolute;top:12px;left:50%;gap:8px;align-items:center;justify-content:center;font-weight:550;font-size:13px;opacity:0;transform:translate(-50%,7px);transition:opacity .32s,transform .35s}
+.touch-cue.on{opacity:1;transform:translate(-50%,0)}
+.tour-shell:has(.still) .tour-dock,.tour-shell:has(.still) .tour-heading{background:none}
+.tour-shell:has(.still) .touch-cue{display:none}
+@media(min-width:1050px){.tour-shell{--tray:215px}}
+@media(max-width:600px){
+ .tour-shell{--side:16px;--tray:184px}
+ .tour-heading{padding-top:calc(14px + env(safe-area-inset-top))}
+ .tour-credits{font-size:10px}.tour-credits bdi{font-size:10px}
+ .zoom button{width:42px;height:42px}
+ .tour-controls h2{font-size:20px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .tour-shell{--tray:87px;--side:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ .tour-heading{padding-block:8px 26px}
+ .tour-heading bdi{font-size:16px}.tour-heading span,.touch-cue,.tour-credits{display:none}
+ .tour-controls{position:absolute;bottom:calc(91px + var(--safe));left:0;right:0;margin:0}
+ .tour-controls h2{font-size:16px}
+ .tour-dock{padding-top:60px;padding-bottom:calc(4px + var(--safe))}
+ .filmstrip img{height:42px;width:69px;border-radius:9px}.filmstrip span{font-size:10px}.filmstrip bdi{bottom:25px}
+ .lens.still{top:0;bottom:calc(78px + var(--safe))}
+ .tour-shell:has(.still) .tour-controls h2,.tour-shell:has(.still) .counter{padding:1px 10px;background:#07111cb3}
+}
