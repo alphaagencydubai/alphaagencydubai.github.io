@@ -8,7 +8,22 @@ The Dock layout keeps car search, saved cars, comparison and branches within rea
 
 ## Source and production notes
 
-The dealer supplied profile and contact graphics show @lachinkhodro.co, three Jolfa branches, one Tabriz address and an Anzali mention. General sales handles Riverside and Anzali because their direct numbers were not provided. Map links search the supplied address. The vector wordmark and PNG launcher icons were traced from the supplied lockup. Alpha credit uses the Alpha Agency asset from the Sors project. The mountains and vehicle sheet are original AI-assisted campaign illustrations. They do not document available stock. Replace with dealership photography and confirm trim, price, locations, contact permissions and current inventory before commercial use.
+The dealer supplied profile and contact graphics show @lachinkhodro.co, three Jolfa branches, one Tabriz address and an Anzali mention. General sales handles Riverside and Anzali because their direct numbers were not provided. Map links search the supplied address. The vector wordmark and PNG launcher icons were traced from the supplied lockup. Alpha credit uses the Alpha Agency asset from the Sors project. The mountains and exterior cards are AI-assisted campaign illustrations. Interior tours use real photography from the public CarMax vehicle galleries credited below. These are reference vehicles, and their paint families correspond to the illustrative cards. Neither exact paint codes nor Lachin inventory have been verified. Before commercial use, confirm photography rights or replace the galleries with dealership-owned panoramas and photos. Confirm trim, price, locations and current inventory.
+
+## Cabin tour release · 2026-12-23
+
+Open a model page and tap the cabin control. Each tour includes two 5000 × 2500 equirectangular photographs and ten detail photographs from the same listing. The camera projects the source sphere with WebGL and uses a Canvas projection if WebGL is unavailable. Drag or swipe to look around, use two fingers, double tap or use + and − to zoom. The reset button restores the starting view. The filmstrip provides direct access to each angle. The browser back button dismisses the tour. The service worker caches full-resolution images as viewers open them.
+
+| Car | Exterior family | Photo reference | Direct demo |
+|---|---|---|---|
+| 2024 Volvo XC90 | نقره‌ای | [CarMax 29134993](https://www.carmax.com/car/29134993) | [Open tour](https://alphaagencydubai.github.io/lachin-khodro/xc90.html#cabin-xc90) |
+| 2021 Volvo XC60 | آبی تیره | [CarMax 29289621](https://www.carmax.com/car/29289621) | [Open tour](https://alphaagencydubai.github.io/lachin-khodro/xc60.html#cabin-xc60) |
+| 2019 Mercedes-Benz E300 | خاکستری | [CarMax 70346222](https://www.carmax.com/car/70346222) | [Open tour](https://alphaagencydubai.github.io/lachin-khodro/e300.html#cabin-e300) |
+| 2023 Volvo S90 | خاکستری تیره | [CarMax 28514532](https://www.carmax.com/car/28514532) | [Open tour](https://alphaagencydubai.github.io/lachin-khodro/s90.html#cabin-s90) |
+| 2023 Toyota Corolla | سفید | [CarMax 29169040](https://www.carmax.com/car/29169040) | [Open tour](https://alphaagencydubai.github.io/lachin-khodro/corolla.html#cabin-corolla) |
+| 2024 Volkswagen Jetta | قرمز | [CarMax 29374594](https://www.carmax.com/car/29374594) | [Open tour](https://alphaagencydubai.github.io/lachin-khodro/jetta.html#cabin-jetta) |
+
+The CarMax stock references identify photographic sets only. These are sample galleries from individual used vehicles with no affiliation to the demo. The cabin media filenames open and rear map to the driver and rear-seat spherical views. The number in each pNN file is its original gallery photo number. The -t versions are small thumbnails. The home screen name and Apple title are both Lachin Khodro.
 
 Model references and representative lengths in cm. Values vary by market, trim and model year.
 

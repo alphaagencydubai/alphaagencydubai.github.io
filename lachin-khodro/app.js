@@ -63,7 +63,12 @@ async function go(href,isBack=false){
  jumping=false
  if(!reduced.matches)$('#main').animate?.([{opacity:0,transform:`translateY(${isBack?-9:16}px)`},{opacity:1,transform:'none'}],{duration:355,easing:'cubic-bezier(.16,.85,.3,1)'})
 }
-window.addEventListener('popstate',()=>go(location.href,true))
+window.addEventListener('popstate',()=>{
+ const key=cabinHash()
+ if(viewer){viewer.leave(false);if(!key)return}
+ if(key){if(viewer)viewer.leave(true);openTour(key);return}
+ go(location.href,true)
+})
 function openModal(title,body,focus){
  clearTimeout(closeTimer)
  modal.classList.remove('closing')
@@ -88,7 +93,7 @@ function results(q=''){
 function install(){
  if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){notify('برنامه در حالت نصب‌شده باز است.');return}
  if(installPrompt){installPrompt.prompt();installPrompt=null;return}
- openModal('نصب لاچین خودرو',`<div class="launcher"><img src="icon-180.png" width="72" height="72" alt=""><b dir="ltr">Lachin Khodro</b></div><h3>آیفون و آیپد</h3><p>این صفحه را در Safari باز کنید. دکمه اشتراک‌گذاری ${I('share',18)} را بزنید و <bdi>Add to Home Screen</bdi> را انتخاب کنید. اگر گزینه <bdi>Open as Web App</bdi> را می‌بینید، آن را روشن کنید و <bdi>Add</bdi> را بزنید.</p><h3>اندروید</h3><p>در منوی Chrome گزینه نصب برنامه یا <bdi>Add to Home screen</bdi> را انتخاب کنید.</p>`)
+ openModal('نصب لاچین خودرو',`<div class="launcher"><img src="icon-180.png" width="72" height="72" alt=""><b dir="ltr">Lachin Khodro</b></div><h3>آیفون و آیپد</h3><p>صفحهٔ اصلی را در Safari باز کنید. دکمه اشتراک‌گذاری ${I('share',18)} را بزنید و <bdi>Add to Home Screen</bdi> را انتخاب کنید. نام برنامه را <bdi dir="ltr">Lachin Khodro</bdi> بگذارید. اگر گزینه <bdi>Open as Web App</bdi> را می‌بینید، آن را روشن کنید و <bdi>Add</bdi> را بزنید.</p><h3>اندروید</h3><p>در منوی Chrome گزینه نصب برنامه یا <bdi>Add to Home screen</bdi> را انتخاب کنید.</p>`)
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e})
 async function copy(value){
@@ -111,7 +116,7 @@ document.addEventListener('touchend',e=>{
  touch=null
 },{passive:true})
 document.addEventListener('keydown',e=>{
- if(id==='index'&&!modal.open&&scrollY<250&&['ArrowRight','ArrowLeft'].includes(e.key))changeSlide(state.slide+(e.key==='ArrowRight'?1:-1))
+ if(id==='index'&&!viewer&&!modal.open&&scrollY<250&&['ArrowRight','ArrowLeft'].includes(e.key))changeSlide(state.slide+(e.key==='ArrowRight'?1:-1))
 })
 document.addEventListener('click',async e=>{
  const l=e.target.closest('a')
@@ -133,6 +138,7 @@ document.addEventListener('click',async e=>{
    persist();break}
   case 'prev':case 'next':changeSlide(state.slide+(act==='prev'?-1:1),`[data-act=${act}]`);break
   case 'slide':changeSlide(+k,`[data-act=slide][data-id="${k}"]`);break
+  case 'cabin':enterTour(k,Number(el.dataset.index||0));break
   case 'call':call();break
   case 'close':closeModal();break
   case 'search':openModal('جستجوی خودرو',searchField('')+'<div class="results" data-search aria-live="polite"></div>','input');results();break
@@ -181,9 +187,10 @@ document.addEventListener('submit',e=>{if(e.target.id==='enquiry'){e.preventDefa
 restore();render()
 const loader=$('#boot')
 if(loader){
- let show=id==='index'&&!reduced.matches
+ let show=!cabinHash()&&id==='index'&&!reduced.matches
  try{if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone&&sessionStorage.getItem('lk.intro'))show=false;if(show)sessionStorage.setItem('lk.intro','1')}catch{}
  if(!show)loader.remove()
  else{document.body.classList.add('starting');app.inert=true;setTimeout(()=>{app.inert=false;document.body.classList.remove('starting');loader.remove()},2450)}
 }
+if(cabinHash())openTour(cabinHash())
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})
