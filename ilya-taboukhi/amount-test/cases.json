@@ -1,0 +1,722 @@
+[
+  {
+    "id": "A1-11",
+    "expected": 2000037,
+    "digits": "ASCII",
+    "separator": "none",
+    "input": "2000037",
+    "number": 2000037,
+    "parseInt10": 2000037,
+    "checked": 2000037
+  },
+  {
+    "id": "A1-12",
+    "expected": 2000037,
+    "digits": "ASCII",
+    "separator": "U+002C",
+    "input": "2,000,037",
+    "number": null,
+    "parseInt10": 2,
+    "checked": 2000037
+  },
+  {
+    "id": "A1-13",
+    "expected": 2000037,
+    "digits": "ASCII",
+    "separator": "U+066C",
+    "input": "2٬000٬037",
+    "number": null,
+    "parseInt10": 2,
+    "checked": 2000037
+  },
+  {
+    "id": "A1-14",
+    "expected": 2000037,
+    "digits": "ASCII",
+    "separator": "U+202F",
+    "input": "2 000 037",
+    "number": null,
+    "parseInt10": 2,
+    "checked": 2000037
+  },
+  {
+    "id": "A1-21",
+    "expected": 2000037,
+    "digits": "Persian",
+    "separator": "none",
+    "input": "۲۰۰۰۰۳۷",
+    "number": null,
+    "parseInt10": null,
+    "checked": 2000037
+  },
+  {
+    "id": "A1-22",
+    "expected": 2000037,
+    "digits": "Persian",
+    "separator": "U+002C",
+    "input": "۲,۰۰۰,۰۳۷",
+    "number": null,
+    "parseInt10": null,
+    "checked": 2000037
+  },
+  {
+    "id": "A1-23",
+    "expected": 2000037,
+    "digits": "Persian",
+    "separator": "U+066C",
+    "input": "۲٬۰۰۰٬۰۳۷",
+    "number": null,
+    "parseInt10": null,
+    "checked": 2000037
+  },
+  {
+    "id": "A1-24",
+    "expected": 2000037,
+    "digits": "Persian",
+    "separator": "U+202F",
+    "input": "۲ ۰۰۰ ۰۳۷",
+    "number": null,
+    "parseInt10": null,
+    "checked": 2000037
+  },
+  {
+    "id": "A1-31",
+    "expected": 2000037,
+    "digits": "Arabic-Indic",
+    "separator": "none",
+    "input": "٢٠٠٠٠٣٧",
+    "number": null,
+    "parseInt10": null,
+    "checked": 2000037
+  },
+  {
+    "id": "A1-32",
+    "expected": 2000037,
+    "digits": "Arabic-Indic",
+    "separator": "U+002C",
+    "input": "٢,٠٠٠,٠٣٧",
+    "number": null,
+    "parseInt10": null,
+    "checked": 2000037
+  },
+  {
+    "id": "A1-33",
+    "expected": 2000037,
+    "digits": "Arabic-Indic",
+    "separator": "U+066C",
+    "input": "٢٬٠٠٠٬٠٣٧",
+    "number": null,
+    "parseInt10": null,
+    "checked": 2000037
+  },
+  {
+    "id": "A1-34",
+    "expected": 2000037,
+    "digits": "Arabic-Indic",
+    "separator": "U+202F",
+    "input": "٢ ٠٠٠ ٠٣٧",
+    "number": null,
+    "parseInt10": null,
+    "checked": 2000037
+  },
+  {
+    "id": "A2-11",
+    "expected": 2000038,
+    "digits": "ASCII",
+    "separator": "none",
+    "input": "2000038",
+    "number": 2000038,
+    "parseInt10": 2000038,
+    "checked": 2000038
+  },
+  {
+    "id": "A2-12",
+    "expected": 2000038,
+    "digits": "ASCII",
+    "separator": "U+002C",
+    "input": "2,000,038",
+    "number": null,
+    "parseInt10": 2,
+    "checked": 2000038
+  },
+  {
+    "id": "A2-13",
+    "expected": 2000038,
+    "digits": "ASCII",
+    "separator": "U+066C",
+    "input": "2٬000٬038",
+    "number": null,
+    "parseInt10": 2,
+    "checked": 2000038
+  },
+  {
+    "id": "A2-14",
+    "expected": 2000038,
+    "digits": "ASCII",
+    "separator": "U+202F",
+    "input": "2 000 038",
+    "number": null,
+    "parseInt10": 2,
+    "checked": 2000038
+  },
+  {
+    "id": "A2-21",
+    "expected": 2000038,
+    "digits": "Persian",
+    "separator": "none",
+    "input": "۲۰۰۰۰۳۸",
+    "number": null,
+    "parseInt10": null,
+    "checked": 2000038
+  },
+  {
+    "id": "A2-22",
+    "expected": 2000038,
+    "digits": "Persian",
+    "separator": "U+002C",
+    "input": "۲,۰۰۰,۰۳۸",
+    "number": null,
+    "parseInt10": null,
+    "checked": 2000038
+  },
+  {
+    "id": "A2-23",
+    "expected": 2000038,
+    "digits": "Persian",
+    "separator": "U+066C",
+    "input": "۲٬۰۰۰٬۰۳۸",
+    "number": null,
+    "parseInt10": null,
+    "checked": 2000038
+  },
+  {
+    "id": "A2-24",
+    "expected": 2000038,
+    "digits": "Persian",
+    "separator": "U+202F",
+    "input": "۲ ۰۰۰ ۰۳۸",
+    "number": null,
+    "parseInt10": null,
+    "checked": 2000038
+  },
+  {
+    "id": "A2-31",
+    "expected": 2000038,
+    "digits": "Arabic-Indic",
+    "separator": "none",
+    "input": "٢٠٠٠٠٣٨",
+    "number": null,
+    "parseInt10": null,
+    "checked": 2000038
+  },
+  {
+    "id": "A2-32",
+    "expected": 2000038,
+    "digits": "Arabic-Indic",
+    "separator": "U+002C",
+    "input": "٢,٠٠٠,٠٣٨",
+    "number": null,
+    "parseInt10": null,
+    "checked": 2000038
+  },
+  {
+    "id": "A2-33",
+    "expected": 2000038,
+    "digits": "Arabic-Indic",
+    "separator": "U+066C",
+    "input": "٢٬٠٠٠٬٠٣٨",
+    "number": null,
+    "parseInt10": null,
+    "checked": 2000038
+  },
+  {
+    "id": "A2-34",
+    "expected": 2000038,
+    "digits": "Arabic-Indic",
+    "separator": "U+202F",
+    "input": "٢ ٠٠٠ ٠٣٨",
+    "number": null,
+    "parseInt10": null,
+    "checked": 2000038
+  },
+  {
+    "id": "A3-11",
+    "expected": 125000,
+    "digits": "ASCII",
+    "separator": "none",
+    "input": "125000",
+    "number": 125000,
+    "parseInt10": 125000,
+    "checked": 125000
+  },
+  {
+    "id": "A3-12",
+    "expected": 125000,
+    "digits": "ASCII",
+    "separator": "U+002C",
+    "input": "125,000",
+    "number": null,
+    "parseInt10": 125,
+    "checked": 125000
+  },
+  {
+    "id": "A3-13",
+    "expected": 125000,
+    "digits": "ASCII",
+    "separator": "U+066C",
+    "input": "125٬000",
+    "number": null,
+    "parseInt10": 125,
+    "checked": 125000
+  },
+  {
+    "id": "A3-14",
+    "expected": 125000,
+    "digits": "ASCII",
+    "separator": "U+202F",
+    "input": "125 000",
+    "number": null,
+    "parseInt10": 125,
+    "checked": 125000
+  },
+  {
+    "id": "A3-21",
+    "expected": 125000,
+    "digits": "Persian",
+    "separator": "none",
+    "input": "۱۲۵۰۰۰",
+    "number": null,
+    "parseInt10": null,
+    "checked": 125000
+  },
+  {
+    "id": "A3-22",
+    "expected": 125000,
+    "digits": "Persian",
+    "separator": "U+002C",
+    "input": "۱۲۵,۰۰۰",
+    "number": null,
+    "parseInt10": null,
+    "checked": 125000
+  },
+  {
+    "id": "A3-23",
+    "expected": 125000,
+    "digits": "Persian",
+    "separator": "U+066C",
+    "input": "۱۲۵٬۰۰۰",
+    "number": null,
+    "parseInt10": null,
+    "checked": 125000
+  },
+  {
+    "id": "A3-24",
+    "expected": 125000,
+    "digits": "Persian",
+    "separator": "U+202F",
+    "input": "۱۲۵ ۰۰۰",
+    "number": null,
+    "parseInt10": null,
+    "checked": 125000
+  },
+  {
+    "id": "A3-31",
+    "expected": 125000,
+    "digits": "Arabic-Indic",
+    "separator": "none",
+    "input": "١٢٥٠٠٠",
+    "number": null,
+    "parseInt10": null,
+    "checked": 125000
+  },
+  {
+    "id": "A3-32",
+    "expected": 125000,
+    "digits": "Arabic-Indic",
+    "separator": "U+002C",
+    "input": "١٢٥,٠٠٠",
+    "number": null,
+    "parseInt10": null,
+    "checked": 125000
+  },
+  {
+    "id": "A3-33",
+    "expected": 125000,
+    "digits": "Arabic-Indic",
+    "separator": "U+066C",
+    "input": "١٢٥٬٠٠٠",
+    "number": null,
+    "parseInt10": null,
+    "checked": 125000
+  },
+  {
+    "id": "A3-34",
+    "expected": 125000,
+    "digits": "Arabic-Indic",
+    "separator": "U+202F",
+    "input": "١٢٥ ٠٠٠",
+    "number": null,
+    "parseInt10": null,
+    "checked": 125000
+  },
+  {
+    "id": "A4-11",
+    "expected": 125001,
+    "digits": "ASCII",
+    "separator": "none",
+    "input": "125001",
+    "number": 125001,
+    "parseInt10": 125001,
+    "checked": 125001
+  },
+  {
+    "id": "A4-12",
+    "expected": 125001,
+    "digits": "ASCII",
+    "separator": "U+002C",
+    "input": "125,001",
+    "number": null,
+    "parseInt10": 125,
+    "checked": 125001
+  },
+  {
+    "id": "A4-13",
+    "expected": 125001,
+    "digits": "ASCII",
+    "separator": "U+066C",
+    "input": "125٬001",
+    "number": null,
+    "parseInt10": 125,
+    "checked": 125001
+  },
+  {
+    "id": "A4-14",
+    "expected": 125001,
+    "digits": "ASCII",
+    "separator": "U+202F",
+    "input": "125 001",
+    "number": null,
+    "parseInt10": 125,
+    "checked": 125001
+  },
+  {
+    "id": "A4-21",
+    "expected": 125001,
+    "digits": "Persian",
+    "separator": "none",
+    "input": "۱۲۵۰۰۱",
+    "number": null,
+    "parseInt10": null,
+    "checked": 125001
+  },
+  {
+    "id": "A4-22",
+    "expected": 125001,
+    "digits": "Persian",
+    "separator": "U+002C",
+    "input": "۱۲۵,۰۰۱",
+    "number": null,
+    "parseInt10": null,
+    "checked": 125001
+  },
+  {
+    "id": "A4-23",
+    "expected": 125001,
+    "digits": "Persian",
+    "separator": "U+066C",
+    "input": "۱۲۵٬۰۰۱",
+    "number": null,
+    "parseInt10": null,
+    "checked": 125001
+  },
+  {
+    "id": "A4-24",
+    "expected": 125001,
+    "digits": "Persian",
+    "separator": "U+202F",
+    "input": "۱۲۵ ۰۰۱",
+    "number": null,
+    "parseInt10": null,
+    "checked": 125001
+  },
+  {
+    "id": "A4-31",
+    "expected": 125001,
+    "digits": "Arabic-Indic",
+    "separator": "none",
+    "input": "١٢٥٠٠١",
+    "number": null,
+    "parseInt10": null,
+    "checked": 125001
+  },
+  {
+    "id": "A4-32",
+    "expected": 125001,
+    "digits": "Arabic-Indic",
+    "separator": "U+002C",
+    "input": "١٢٥,٠٠١",
+    "number": null,
+    "parseInt10": null,
+    "checked": 125001
+  },
+  {
+    "id": "A4-33",
+    "expected": 125001,
+    "digits": "Arabic-Indic",
+    "separator": "U+066C",
+    "input": "١٢٥٬٠٠١",
+    "number": null,
+    "parseInt10": null,
+    "checked": 125001
+  },
+  {
+    "id": "A4-34",
+    "expected": 125001,
+    "digits": "Arabic-Indic",
+    "separator": "U+202F",
+    "input": "١٢٥ ٠٠١",
+    "number": null,
+    "parseInt10": null,
+    "checked": 125001
+  },
+  {
+    "id": "A5-11",
+    "expected": 7580,
+    "digits": "ASCII",
+    "separator": "none",
+    "input": "7580",
+    "number": 7580,
+    "parseInt10": 7580,
+    "checked": 7580
+  },
+  {
+    "id": "A5-12",
+    "expected": 7580,
+    "digits": "ASCII",
+    "separator": "U+002C",
+    "input": "7,580",
+    "number": null,
+    "parseInt10": 7,
+    "checked": 7580
+  },
+  {
+    "id": "A5-13",
+    "expected": 7580,
+    "digits": "ASCII",
+    "separator": "U+066C",
+    "input": "7٬580",
+    "number": null,
+    "parseInt10": 7,
+    "checked": 7580
+  },
+  {
+    "id": "A5-14",
+    "expected": 7580,
+    "digits": "ASCII",
+    "separator": "U+202F",
+    "input": "7 580",
+    "number": null,
+    "parseInt10": 7,
+    "checked": 7580
+  },
+  {
+    "id": "A5-21",
+    "expected": 7580,
+    "digits": "Persian",
+    "separator": "none",
+    "input": "۷۵۸۰",
+    "number": null,
+    "parseInt10": null,
+    "checked": 7580
+  },
+  {
+    "id": "A5-22",
+    "expected": 7580,
+    "digits": "Persian",
+    "separator": "U+002C",
+    "input": "۷,۵۸۰",
+    "number": null,
+    "parseInt10": null,
+    "checked": 7580
+  },
+  {
+    "id": "A5-23",
+    "expected": 7580,
+    "digits": "Persian",
+    "separator": "U+066C",
+    "input": "۷٬۵۸۰",
+    "number": null,
+    "parseInt10": null,
+    "checked": 7580
+  },
+  {
+    "id": "A5-24",
+    "expected": 7580,
+    "digits": "Persian",
+    "separator": "U+202F",
+    "input": "۷ ۵۸۰",
+    "number": null,
+    "parseInt10": null,
+    "checked": 7580
+  },
+  {
+    "id": "A5-31",
+    "expected": 7580,
+    "digits": "Arabic-Indic",
+    "separator": "none",
+    "input": "٧٥٨٠",
+    "number": null,
+    "parseInt10": null,
+    "checked": 7580
+  },
+  {
+    "id": "A5-32",
+    "expected": 7580,
+    "digits": "Arabic-Indic",
+    "separator": "U+002C",
+    "input": "٧,٥٨٠",
+    "number": null,
+    "parseInt10": null,
+    "checked": 7580
+  },
+  {
+    "id": "A5-33",
+    "expected": 7580,
+    "digits": "Arabic-Indic",
+    "separator": "U+066C",
+    "input": "٧٬٥٨٠",
+    "number": null,
+    "parseInt10": null,
+    "checked": 7580
+  },
+  {
+    "id": "A5-34",
+    "expected": 7580,
+    "digits": "Arabic-Indic",
+    "separator": "U+202F",
+    "input": "٧ ٥٨٠",
+    "number": null,
+    "parseInt10": null,
+    "checked": 7580
+  },
+  {
+    "id": "A6-11",
+    "expected": 10345000,
+    "digits": "ASCII",
+    "separator": "none",
+    "input": "10345000",
+    "number": 10345000,
+    "parseInt10": 10345000,
+    "checked": 10345000
+  },
+  {
+    "id": "A6-12",
+    "expected": 10345000,
+    "digits": "ASCII",
+    "separator": "U+002C",
+    "input": "10,345,000",
+    "number": null,
+    "parseInt10": 10,
+    "checked": 10345000
+  },
+  {
+    "id": "A6-13",
+    "expected": 10345000,
+    "digits": "ASCII",
+    "separator": "U+066C",
+    "input": "10٬345٬000",
+    "number": null,
+    "parseInt10": 10,
+    "checked": 10345000
+  },
+  {
+    "id": "A6-14",
+    "expected": 10345000,
+    "digits": "ASCII",
+    "separator": "U+202F",
+    "input": "10 345 000",
+    "number": null,
+    "parseInt10": 10,
+    "checked": 10345000
+  },
+  {
+    "id": "A6-21",
+    "expected": 10345000,
+    "digits": "Persian",
+    "separator": "none",
+    "input": "۱۰۳۴۵۰۰۰",
+    "number": null,
+    "parseInt10": null,
+    "checked": 10345000
+  },
+  {
+    "id": "A6-22",
+    "expected": 10345000,
+    "digits": "Persian",
+    "separator": "U+002C",
+    "input": "۱۰,۳۴۵,۰۰۰",
+    "number": null,
+    "parseInt10": null,
+    "checked": 10345000
+  },
+  {
+    "id": "A6-23",
+    "expected": 10345000,
+    "digits": "Persian",
+    "separator": "U+066C",
+    "input": "۱۰٬۳۴۵٬۰۰۰",
+    "number": null,
+    "parseInt10": null,
+    "checked": 10345000
+  },
+  {
+    "id": "A6-24",
+    "expected": 10345000,
+    "digits": "Persian",
+    "separator": "U+202F",
+    "input": "۱۰ ۳۴۵ ۰۰۰",
+    "number": null,
+    "parseInt10": null,
+    "checked": 10345000
+  },
+  {
+    "id": "A6-31",
+    "expected": 10345000,
+    "digits": "Arabic-Indic",
+    "separator": "none",
+    "input": "١٠٣٤٥٠٠٠",
+    "number": null,
+    "parseInt10": null,
+    "checked": 10345000
+  },
+  {
+    "id": "A6-32",
+    "expected": 10345000,
+    "digits": "Arabic-Indic",
+    "separator": "U+002C",
+    "input": "١٠,٣٤٥,٠٠٠",
+    "number": null,
+    "parseInt10": null,
+    "checked": 10345000
+  },
+  {
+    "id": "A6-33",
+    "expected": 10345000,
+    "digits": "Arabic-Indic",
+    "separator": "U+066C",
+    "input": "١٠٬٣٤٥٬٠٠٠",
+    "number": null,
+    "parseInt10": null,
+    "checked": 10345000
+  },
+  {
+    "id": "A6-34",
+    "expected": 10345000,
+    "digits": "Arabic-Indic",
+    "separator": "U+202F",
+    "input": "١٠ ٣٤٥ ٠٠٠",
+    "number": null,
+    "parseInt10": null,
+    "checked": 10345000
+  }
+]
