@@ -38,6 +38,8 @@ console.log(JSON.stringify(Object.fromEntries(Object.keys(titles).map(id=>[id,re
    assert (site/tag['src']).is_file(), tag['src']
   f.write_text(doc)
  print('PWA metadata, icons and all 15 HTML pages verified')
+import sys
+if 'webkit' not in sys.argv:snapshots()
 from playwright.sync_api import sync_playwright
 import http.server,threading,os,time,traceback
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -50,7 +52,7 @@ def checks(browser,engine,width,live=False):
  p=browser.new_page(viewport={'width':width,'height':844 if isMobile else 913},has_touch=isMobile,is_mobile=isMobile,locale='fa-IR',reduced_motion='no-preference',device_scale_factor=1)
  name=engine+str(width)+('-live' if live else '')
  def snap(t):
-  p.wait_for_timeout(540)
+  p.wait_for_timeout(460)
   p.screenshot(path=str(qa/(name+'-'+t+'.jpg')),quality=82)
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
@@ -85,7 +87,7 @@ def checks(browser,engine,width,live=False):
   p.wait_for_timeout(600)
   snap('pan')
   p.click('[data-cmd=plus]')
-  p.wait_for_function("!document.querySelector('[data-cmd=minus]').disabled")
+  p.wait_for_selector("[data-cmd=minus]:enabled")
   p.click('[data-cmd=reset]')
   p.click('[data-idx="1"]')
   ready()
@@ -98,8 +100,9 @@ def checks(browser,engine,width,live=False):
   assert not '#' in p.url
   p.click('.previews button:nth-child(3)')
   ready('img')
-  p.go_back()
+  p.evaluate("history.back()")
   p.wait_for_selector('#tour',state='detached')
+  p.wait_for_timeout(500)
   p.click('[data-act=install]')
   p.wait_for_selector('.launcher')
   assert 'Lachin Khodro' in p.locator('.launcher').inner_text()
@@ -116,7 +119,8 @@ def checks(browser,engine,width,live=False):
     ready()
     p.keyboard.press('Escape')
     p.wait_for_selector('#tour',state='detached')
-   p.wait_for_function('!!navigator.serviceWorker.controller')
+   p.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+   assert p.evaluate("!!navigator.serviceWorker.controller")
    p.context.set_offline(True)
    p.goto(root+'xc90.html#cabin-xc90')
    ready()
@@ -131,9 +135,14 @@ def checks(browser,engine,width,live=False):
   except:pass
   return False
  finally:p.context.close()
-snapshots()
-with sync_playwright() as pw:
- b=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])
- result=[checks(b,'chrome',w) for w in [390,1440,320]]
- b.close()
- assert all(result)
+import sys
+if __name__=='__main__':
+ with sync_playwright() as pw:
+  if 'webkit' in sys.argv:
+   b=pw.webkit.launch()
+   result=[checks(b,'webkit',390)]
+  else:
+   b=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])
+   result=[checks(b,'chrome',w) for w in [390,1440,320]]
+  b.close()
+  assert all(result)

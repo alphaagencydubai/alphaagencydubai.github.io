@@ -21,7 +21,14 @@ jobs:
       - name: Build and check showroom assets
         run: |
           mkdir -p cabin-qa
-          python -u cabin-build.py 
+          node --check lachin-khodro/cabin.js
+          python -u cabin-build.py > /tmp/lk-chrome.log 2>&1 &
+          capture=$!
+          python -m playwright install --with-deps webkit > /tmp/lk-install.log 2>&1 || tail -20 /tmp/lk-install.log
+          python -u cabin-build.py webkit > /tmp/lk-webkit.log 2>&1 || result=$?
+          wait "$capture" || result=$?
+          cat /tmp/lk-chrome.log /tmp/lk-webkit.log
+          exit "${result:-0}"
       - name: Save results on preview branch only
         if: always()
         run: |
