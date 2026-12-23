@@ -71,12 +71,13 @@ def collect(job):
 
 selections={"xc90":{"stock":29134993,"year":2024,"trim":"B5 Plus Bright Theme","paint":"نقره‌ای","aim":[[9,-29],[0,-11]],"files":["open","rear",10,11,12,15,18,13,1,2]},"xc60":{"stock":29289621,"year":2021,"trim":"T6 Inscription","paint":"آبی تیره","aim":[[10,-24],[0,-11]],"files":["open","rear",10,11,12,15,19,13,1,2]},"e300":{"stock":70346222,"year":2019,"trim":"E 300","paint":"خاکستری","aim":[[10,-24],[0,-11]],"files":["open","rear",10,11,12,15,18,13,1,2]},"s90":{"stock":28514532,"year":2023,"trim":"B6 Ultimate","paint":"خاکستری تیره","aim":[[9,-22],[0,-11]],"files":["open","rear",10,11,12,16,18,13,1,2]},"corolla":{"stock":29169040,"year":2023,"trim":"LE","paint":"سفید","aim":[[8,-26],[0,-11]],"files":["open","rear",10,11,12,16,18,13,1,2]},"jetta":{"stock":29374594,"year":2024,"trim":"SE","paint":"قرمز","aim":[[6,-28],[0,-11]],"files":["open","rear",10,11,12,16,18,13,1,2]}}
 
-for k,v in selections.items():
- thumbs=pool(collect,[(k,j) for j in range(len(v['files']))],3)
- sheet(k+'-check',[thumbs[:5],thumbs[5:]], [k+' '+str(v['stock']),str(v['files'][5:])],212,140)
-print('bytes',sum(s.stat().st_size for s in assets.rglob('*.webp')))
 
-def more(j):
- try:return photo('https://img2.carmax.com/assets/29134993/image/%d.jpg?width=400&height=300'%j)
- except:pass
-sheet('third',[pool(more,range(21,26)),pool(more,range(26,31))],['21 to 25','26 to 30'],170,106)
+for j in range(2):
+ if collect(('s90',9)):break
+for k,v in selections.items():
+ def detail(j):
+  try:return photo('https://img2.carmax.com/assets/%s/image/%s.jpg?width=400&height=300'%(v['stock'],j))
+  except:return None
+ imgs=pool(detail,([15,17] if k=='jetta' else [1,2])+list(range(19,29)))
+ sheet(k+'-extra',[imgs[:6],imgs[6:]], ['15 and 17 or exts / 19-22','23-28'],145,100)
+print({f.parent.name:[f.stat().st_size,(f.parent/'rear.webp').stat().st_size] for f in assets.glob('*/open.webp')})
