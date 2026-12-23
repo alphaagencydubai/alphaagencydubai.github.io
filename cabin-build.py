@@ -21,7 +21,7 @@ with sync_playwright() as pw:
  seen=[]
  def pics(r):
   url=r.url.split('?')[0]
-  if 'img2.carmax.com/' in url and '29090987' in url and r.url not in seen:seen.append(r.url)
+  if ('29090987' in url or '360' in url) and 'image' in r.headers.get('content-type','') and r.url not in seen:seen.append(r.url)
  tab.on("response",pics)
  tab.goto('https://www.carmax.com/car/29090987',wait_until="domcontentloaded",timeout=35000)
  tab.wait_for_timeout(3400)
@@ -29,11 +29,19 @@ with sync_playwright() as pw:
  print(tab.locator("button").evaluate_all("els=>els.map(e=>e.getAttribute('aria-label')||e.innerText).filter(x=>x).slice(0,25)"))
  tab.screenshot(path=str(qa/'listing.jpg'),quality=65)
 
- tab.locator('button[data-id="btn-int-gallery"]').first.click(timeout=12000)
- tab.wait_for_timeout(4400)
- print(tab.locator('body').inner_text()[-550:])
- print(tab.locator('canvas').count())
- print([x for x in seen if '360' in x or 'inter' in x.lower()][:4],seen[:6],seen[-6:])
- tab.screenshot(path=str(qa/'cockpit.jpg'),quality=60)
- (qa/'shots.json').write_text(json.dumps(seen))
+
+ def chosen():
+  print(tab.locator("img").evaluate_all("els=>els.filter(e=>e.alt&&e.src.includes('29090987')).map(e=>[e.alt,e.src.split('?')[0]]).slice(-26)"))
+ try:
+  tab.mouse.click(450,415)
+  tab.wait_for_timeout(2100)
+  chosen()
+  tab.mouse.click(938,650)
+  tab.wait_for_timeout(3500)
+  print(tab.locator('body').inner_text()[-300:])
+  print(tab.locator('canvas').count())
+  print([x for x in seen if '360' in x or 'inter' in x.lower()][:3],seen[:4],seen[-6:])
+  tab.screenshot(path=str(qa/'cockpit.jpg'),quality=60)
+ finally:
+  (qa/'shots.json').write_text(json.dumps(seen))
  b.close()
