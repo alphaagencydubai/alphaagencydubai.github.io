@@ -1,7 +1,7 @@
-const version="laleh-park-pwa-01"
+const version="laleh-park-pwa-03"
 const scope=self.registration.scope
 const home=new URL('./',scope).href
-const core=['./','./index.html','./style.css','./app.js','./app.webmanifest',...['deluxe.webp','lp.svg','alpha.png','roman.woff2','italic.woff2','Vazirmatn-Variable.woff2','icon-192.png','icon-180.png','icon-512.png','connect.webp','junior.webp','executive.webp','royal.webp','spa.webp','restaurant.webp','wedding.webp'].map(p=>'./assets/'+p)]
+const core=['./','./index.html','./style.css?v=photo3','./app.js?v=photo3','./tour.js?v=photo3','./interior.js?v=photo3','./app.webmanifest',...['deluxe.webp','lp.svg','alpha.png','hanken.woff2','arrival.webp','hotel.webp','pool.webp','Vazirmatn-Variable.woff2','icon-192.png','icon-180.png','icon-512.png','connect.webp','junior.webp','executive.webp','royal.webp','restaurant.webp','wedding.webp'].map(p=>'./assets/'+p)]
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)
  await cache.addAll(core)
