@@ -1,0 +1,1301 @@
+{
+  "node": "v24.18.0",
+  "icu": "78.3",
+  "cldr": "48.0",
+  "inputs": [
+    12345678,
+    12345679
+  ],
+  "data": [
+    {
+      "locale": "fa-IR",
+      "node": [
+        {
+          "text": "۱۲٬۳۴۵٬۶۷۸",
+          "codepoints": [
+            "U+06F1",
+            "U+06F2",
+            "U+066C",
+            "U+06F3",
+            "U+06F4",
+            "U+06F5",
+            "U+066C",
+            "U+06F6",
+            "U+06F7",
+            "U+06F8"
+          ],
+          "parseInt": null,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "۱۲٬۳۴۵٬۶۷۹",
+          "codepoints": [
+            "U+06F1",
+            "U+06F2",
+            "U+066C",
+            "U+06F3",
+            "U+06F4",
+            "U+06F5",
+            "U+066C",
+            "U+06F6",
+            "U+06F7",
+            "U+06F9"
+          ],
+          "parseInt": null,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "mac": [
+        {
+          "text": "۱۲٬۳۴۵٬۶۷۸",
+          "codepoints": [
+            "U+06F1",
+            "U+06F2",
+            "U+066C",
+            "U+06F3",
+            "U+06F4",
+            "U+06F5",
+            "U+066C",
+            "U+06F6",
+            "U+06F7",
+            "U+06F8"
+          ],
+          "parseInt": null,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "۱۲٬۳۴۵٬۶۷۹",
+          "codepoints": [
+            "U+06F1",
+            "U+06F2",
+            "U+066C",
+            "U+06F3",
+            "U+06F4",
+            "U+06F5",
+            "U+066C",
+            "U+06F6",
+            "U+06F7",
+            "U+06F9"
+          ],
+          "parseInt": null,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "same": true
+    },
+    {
+      "locale": "ar-AE",
+      "node": [
+        {
+          "text": "12,345,678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12,345,679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "mac": [
+        {
+          "text": "12,345,678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12,345,679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "same": true
+    },
+    {
+      "locale": "ar-SA",
+      "node": [
+        {
+          "text": "١٢٬٣٤٥٬٦٧٨",
+          "codepoints": [
+            "U+0661",
+            "U+0662",
+            "U+066C",
+            "U+0663",
+            "U+0664",
+            "U+0665",
+            "U+066C",
+            "U+0666",
+            "U+0667",
+            "U+0668"
+          ],
+          "parseInt": null,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "١٢٬٣٤٥٬٦٧٩",
+          "codepoints": [
+            "U+0661",
+            "U+0662",
+            "U+066C",
+            "U+0663",
+            "U+0664",
+            "U+0665",
+            "U+066C",
+            "U+0666",
+            "U+0667",
+            "U+0669"
+          ],
+          "parseInt": null,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "mac": [
+        {
+          "text": "١٢٬٣٤٥٬٦٧٨",
+          "codepoints": [
+            "U+0661",
+            "U+0662",
+            "U+066C",
+            "U+0663",
+            "U+0664",
+            "U+0665",
+            "U+066C",
+            "U+0666",
+            "U+0667",
+            "U+0668"
+          ],
+          "parseInt": null,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "١٢٬٣٤٥٬٦٧٩",
+          "codepoints": [
+            "U+0661",
+            "U+0662",
+            "U+066C",
+            "U+0663",
+            "U+0664",
+            "U+0665",
+            "U+066C",
+            "U+0666",
+            "U+0667",
+            "U+0669"
+          ],
+          "parseInt": null,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "same": true
+    },
+    {
+      "locale": "ar-EG",
+      "node": [
+        {
+          "text": "١٢٬٣٤٥٬٦٧٨",
+          "codepoints": [
+            "U+0661",
+            "U+0662",
+            "U+066C",
+            "U+0663",
+            "U+0664",
+            "U+0665",
+            "U+066C",
+            "U+0666",
+            "U+0667",
+            "U+0668"
+          ],
+          "parseInt": null,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "١٢٬٣٤٥٬٦٧٩",
+          "codepoints": [
+            "U+0661",
+            "U+0662",
+            "U+066C",
+            "U+0663",
+            "U+0664",
+            "U+0665",
+            "U+066C",
+            "U+0666",
+            "U+0667",
+            "U+0669"
+          ],
+          "parseInt": null,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "mac": [
+        {
+          "text": "١٢٬٣٤٥٬٦٧٨",
+          "codepoints": [
+            "U+0661",
+            "U+0662",
+            "U+066C",
+            "U+0663",
+            "U+0664",
+            "U+0665",
+            "U+066C",
+            "U+0666",
+            "U+0667",
+            "U+0668"
+          ],
+          "parseInt": null,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "١٢٬٣٤٥٬٦٧٩",
+          "codepoints": [
+            "U+0661",
+            "U+0662",
+            "U+066C",
+            "U+0663",
+            "U+0664",
+            "U+0665",
+            "U+066C",
+            "U+0666",
+            "U+0667",
+            "U+0669"
+          ],
+          "parseInt": null,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "same": true
+    },
+    {
+      "locale": "ur-PK",
+      "node": [
+        {
+          "text": "12,345,678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12,345,679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "mac": [
+        {
+          "text": "1,23,45,678",
+          "codepoints": [
+            "U+0031",
+            "U+002C",
+            "U+0032",
+            "U+0033",
+            "U+002C",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 1,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "1,23,45,679",
+          "codepoints": [
+            "U+0031",
+            "U+002C",
+            "U+0032",
+            "U+0033",
+            "U+002C",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 1,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "same": false
+    },
+    {
+      "locale": "tr-TR",
+      "node": [
+        {
+          "text": "12.345.678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002E",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002E",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12.345.679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002E",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002E",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "mac": [
+        {
+          "text": "12.345.678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002E",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002E",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12.345.679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002E",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002E",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "same": true
+    },
+    {
+      "locale": "it-IT",
+      "node": [
+        {
+          "text": "12.345.678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002E",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002E",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12.345.679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002E",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002E",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "mac": [
+        {
+          "text": "12.345.678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002E",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002E",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12.345.679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002E",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002E",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "same": true
+    },
+    {
+      "locale": "de-CH",
+      "node": [
+        {
+          "text": "12'345'678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+0027",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+0027",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12'345'679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+0027",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+0027",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "mac": [
+        {
+          "text": "12’345’678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+2019",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+2019",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12’345’679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+2019",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+2019",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "same": false
+    },
+    {
+      "locale": "en-CA",
+      "node": [
+        {
+          "text": "12,345,678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12,345,679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "mac": [
+        {
+          "text": "12,345,678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12,345,679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "same": true
+    },
+    {
+      "locale": "fr-CA",
+      "node": [
+        {
+          "text": "12 345 678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+00A0",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+00A0",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12 345 679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+00A0",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+00A0",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "mac": [
+        {
+          "text": "12 345 678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+00A0",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+00A0",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12 345 679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+00A0",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+00A0",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "same": true
+    },
+    {
+      "locale": "fr-FR",
+      "node": [
+        {
+          "text": "12 345 678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+202F",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+202F",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12 345 679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+202F",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+202F",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "mac": [
+        {
+          "text": "12 345 678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+202F",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+202F",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12 345 679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+202F",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+202F",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "same": true
+    },
+    {
+      "locale": "en-IN",
+      "node": [
+        {
+          "text": "1,23,45,678",
+          "codepoints": [
+            "U+0031",
+            "U+002C",
+            "U+0032",
+            "U+0033",
+            "U+002C",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 1,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "1,23,45,679",
+          "codepoints": [
+            "U+0031",
+            "U+002C",
+            "U+0032",
+            "U+0033",
+            "U+002C",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 1,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "mac": [
+        {
+          "text": "1,23,45,678",
+          "codepoints": [
+            "U+0031",
+            "U+002C",
+            "U+0032",
+            "U+0033",
+            "U+002C",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 1,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "1,23,45,679",
+          "codepoints": [
+            "U+0031",
+            "U+002C",
+            "U+0032",
+            "U+0033",
+            "U+002C",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 1,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "same": true
+    },
+    {
+      "locale": "bn-BD",
+      "node": [
+        {
+          "text": "১,২৩,৪৫,৬৭৮",
+          "codepoints": [
+            "U+09E7",
+            "U+002C",
+            "U+09E8",
+            "U+09E9",
+            "U+002C",
+            "U+09EA",
+            "U+09EB",
+            "U+002C",
+            "U+09EC",
+            "U+09ED",
+            "U+09EE"
+          ],
+          "parseInt": null,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "১,২৩,৪৫,৬৭৯",
+          "codepoints": [
+            "U+09E7",
+            "U+002C",
+            "U+09E8",
+            "U+09E9",
+            "U+002C",
+            "U+09EA",
+            "U+09EB",
+            "U+002C",
+            "U+09EC",
+            "U+09ED",
+            "U+09EF"
+          ],
+          "parseInt": null,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "mac": [
+        {
+          "text": "1,23,45,678",
+          "codepoints": [
+            "U+0031",
+            "U+002C",
+            "U+0032",
+            "U+0033",
+            "U+002C",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 1,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "1,23,45,679",
+          "codepoints": [
+            "U+0031",
+            "U+002C",
+            "U+0032",
+            "U+0033",
+            "U+002C",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 1,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "same": false
+    },
+    {
+      "locale": "en-GB",
+      "node": [
+        {
+          "text": "12,345,678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12,345,679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "mac": [
+        {
+          "text": "12,345,678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12,345,679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "same": true
+    },
+    {
+      "locale": "en-US",
+      "node": [
+        {
+          "text": "12,345,678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12,345,679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "mac": [
+        {
+          "text": "12,345,678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12,345,679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "same": true
+    },
+    {
+      "locale": "ja-JP",
+      "node": [
+        {
+          "text": "12,345,678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12,345,679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "mac": [
+        {
+          "text": "12,345,678",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0038"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        },
+        {
+          "text": "12,345,679",
+          "codepoints": [
+            "U+0031",
+            "U+0032",
+            "U+002C",
+            "U+0033",
+            "U+0034",
+            "U+0035",
+            "U+002C",
+            "U+0036",
+            "U+0037",
+            "U+0039"
+          ],
+          "parseInt": 12,
+          "number": null,
+          "exact": false
+        }
+      ],
+      "same": true
+    }
+  ]
+}

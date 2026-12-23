@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" dir="ltr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One number in 16 locales | Ilya Taboukhi</title><meta name="description" content="What changes when two pieces of software display 12345678? I compared 16 locale settings in Node.js and macOS. Three produced different text. Try your own browser below.">
+<link rel="canonical" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/"><link rel="alternate" hreflang="fa" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/fa.html"><link rel="alternate" hreflang="en" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/"><link rel="alternate" hreflang="x-default" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/">
+<meta property="og:type" content="article"><meta property="og:title" content="One number in 16 locales | Ilya Taboukhi"><meta property="og:url" content="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/"><meta property="og:description" content="What changes when two pieces of software display 12345678? I compared 16 locale settings in Node.js and macOS. Three produced different text. Try your own browser below."><meta property="og:image" content="https://alphaagencydubai.github.io/ilya-taboukhi/ilya-taboukhi.jpg">
+<link rel="author" href="https://alphaagencydubai.github.io/ilya-taboukhi/"><link rel="stylesheet" href="lab.css"><link rel="icon" href="../mark.svg"><script defer src="lab.js"></script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/#article",
+      "url": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/",
+      "headline": "Two ways to print the same number",
+      "description": "What changes when two pieces of software display 12345678? I compared 16 locale settings in Node.js and macOS. Three produced different text. Try your own browser below.",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#ilya",
+        "name": "Ilya Taboukhi",
+        "alternateName": "ایلیا تبوخی",
+        "url": "https://alphaagencydubai.github.io/ilya-taboukhi/"
+      },
+      "image": "https://alphaagencydubai.github.io/ilya-taboukhi/ilya-taboukhi.jpg",
+      "datePublished": "2026-12-23T18:30:20+03:30",
+      "dateModified": "2026-12-23T18:30:20+03:30",
+      "mainEntityOfPage": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/",
+      "hasPart": {
+        "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/#data"
+      }
+    },
+    {
+      "@type": "Dataset",
+      "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/#data",
+      "url": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/#data",
+      "name": "Number grouping in two software environments, 16 locales",
+      "description": "Two synthetic integers, 12345678 and 12345679, each formatted with grouping in 16 selected language and region settings on two systems. The settings are a convenience sample. Each string was compared by its Unicode code points, without changing digits or stripping punctuation.",
+      "creator": {
+        "@type": "Person",
+        "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#ilya",
+        "name": "Ilya Taboukhi",
+        "alternateName": "ایلیا تبوخی",
+        "url": "https://alphaagencydubai.github.io/ilya-taboukhi/"
+      },
+      "datePublished": "2026-12-23T18:30:20+03:30",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "measurementTechnique": "Intl.NumberFormat and Foundation NumberFormatter for 16 locales and two positive integers. Node.js parses both sets of strings.",
+      "variableMeasured": [
+        "locale",
+        "source",
+        "integer",
+        "formatted",
+        "codepoints",
+        "parseInt10",
+        "Number"
+      ],
+      "distribution": [
+        {
+          "@type": "DataDownload",
+          "contentUrl": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/results.csv",
+          "encodingFormat": "text/csv"
+        },
+        {
+          "@type": "DataDownload",
+          "contentUrl": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/results.json",
+          "encodingFormat": "application/json"
+        }
+      ]
+    }
+  ]
+}</script>
+</head><body id="top"><header><a class="brand" href="../" rel="author"><img src="../mark.svg" width="35" height="35" alt="">Ilya Taboukhi</a><a id="lang" lang="fa" hreflang="fa" href="fa.html">فارسی</a></header>
+<main><article><div class="intro"><p class="eyebrow">Release 1 · 23 December 2026 · <a rel="author" href="../">Ilya Taboukhi</a></p><h1>Two ways to print the same number</h1><p class="lead">What changes when two pieces of software display 12345678? I compared 16 locale settings in Node.js and macOS. Three produced different text. Try your own browser below.</p></div>
+<section class="panel" aria-label="Test the first number in your browser">
+<div class="tool"><label for="locale">Language and region <select id="locale" dir="auto"><option value="fa-IR">Persian · Iran · fa-IR</option><option value="ar-AE">Arabic · UAE · ar-AE</option><option value="ar-SA">Arabic · Saudi Arabia · ar-SA</option><option value="ar-EG">Arabic · Egypt · ar-EG</option><option value="ur-PK" selected>Urdu · Pakistan · ur-PK</option><option value="tr-TR">Turkish · Türkiye · tr-TR</option><option value="it-IT">Italian · Italy · it-IT</option><option value="de-CH">German · Switzerland · de-CH</option><option value="en-CA">English · Canada · en-CA</option><option value="fr-CA">French · Canada · fr-CA</option><option value="fr-FR">French · France · fr-FR</option><option value="en-IN">English · India · en-IN</option><option value="bn-BD">Bengali · Bangladesh · bn-BD</option><option value="en-GB">English · UK · en-GB</option><option value="en-US">English · US · en-US</option><option value="ja-JP">Japanese · Japan · ja-JP</option></select></label><a id="sampleLink" href="#ur-PK">Link to this example</a></div>
+<div aria-live="polite"><div class="pair"><div class="tile" dir="ltr"><small>Node.js · Intl</small><strong id="node-value">12,345,678</strong><div class="mono"><span id="node-code">U+002C</span> &nbsp; parseInt → <b id="node-parse">12</b></div></div><div class="tile" dir="ltr"><small>macOS · Foundation</small><strong id="mac-value">1,23,45,678</strong><div class="mono"><span id="mac-code">U+002C</span> &nbsp; parseInt → <b id="mac-parse">1</b></div></div></div>
+<div class="result"><p>Your browser &nbsp; <bdi dir="ltr" id="live">—</bdi> &nbsp; <span id="match"></span></p><p id="detail"></p></div></div></section>
+<section class="copy"><h2>Three differences worth checking</h2><div><p>The Urdu setting for Pakistan is a useful test case. The Mac printed <bdi>1,23,45,678</bdi>. Node printed <bdi>12,345,678</bdi>. The two strings describe exactly the same integer. The first group ends in a different place.</p><p>For German in Switzerland the difference is just a stroke. Node used a straight apostrophe (<bdi>U+0027</bdi>) and macOS used a curved one (<bdi>U+2019</bdi>). For Bengali in Bangladesh, the two agreed on grouping but used different digit sets.</p><p>The two Persian outputs matched. If you paste <bdi>۱۲٬۳۴۵٬۶۷۸</bdi> into a field that calls JavaScript <code>parseInt</code> directly, it still returns <bdi>NaN</bdi>. Correct display and correct input handling need separate tests.</p></div></section>
+<section><h2>The first amount, side by side</h2><div class="tgrid"><table><thead><tr><th scope="col">Setting</th><th scope="col">Language</th><th scope="col">Node.js</th><th scope="col">macOS</th><th scope="col">Compare</th></tr></thead><tbody><tr><th scope="row"><bdi>fa-IR</bdi></th><td>Persian · Iran</td><td><bdi dir="ltr">۱۲٬۳۴۵٬۶۷۸</bdi></td><td><bdi dir="ltr">۱۲٬۳۴۵٬۶۷۸</bdi></td><td>The same text</td></tr>
+<tr><th scope="row"><bdi>ar-AE</bdi></th><td>Arabic · UAE</td><td><bdi dir="ltr">12,345,678</bdi></td><td><bdi dir="ltr">12,345,678</bdi></td><td>The same text</td></tr>
+<tr><th scope="row"><bdi>ar-SA</bdi></th><td>Arabic · Saudi Arabia</td><td><bdi dir="ltr">١٢٬٣٤٥٬٦٧٨</bdi></td><td><bdi dir="ltr">١٢٬٣٤٥٬٦٧٨</bdi></td><td>The same text</td></tr>
+<tr><th scope="row"><bdi>ar-EG</bdi></th><td>Arabic · Egypt</td><td><bdi dir="ltr">١٢٬٣٤٥٬٦٧٨</bdi></td><td><bdi dir="ltr">١٢٬٣٤٥٬٦٧٨</bdi></td><td>The same text</td></tr>
+<tr><th scope="row"><bdi>ur-PK</bdi></th><td>Urdu · Pakistan</td><td><bdi dir="ltr">12,345,678</bdi></td><td><bdi dir="ltr">1,23,45,678</bdi></td><td><strong>Different</strong></td></tr>
+<tr><th scope="row"><bdi>tr-TR</bdi></th><td>Turkish · Türkiye</td><td><bdi dir="ltr">12.345.678</bdi></td><td><bdi dir="ltr">12.345.678</bdi></td><td>The same text</td></tr>
+<tr><th scope="row"><bdi>it-IT</bdi></th><td>Italian · Italy</td><td><bdi dir="ltr">12.345.678</bdi></td><td><bdi dir="ltr">12.345.678</bdi></td><td>The same text</td></tr>
+<tr><th scope="row"><bdi>de-CH</bdi></th><td>German · Switzerland</td><td><bdi dir="ltr">12'345'678</bdi></td><td><bdi dir="ltr">12’345’678</bdi></td><td><strong>Different</strong></td></tr>
+<tr><th scope="row"><bdi>en-CA</bdi></th><td>English · Canada</td><td><bdi dir="ltr">12,345,678</bdi></td><td><bdi dir="ltr">12,345,678</bdi></td><td>The same text</td></tr>
+<tr><th scope="row"><bdi>fr-CA</bdi></th><td>French · Canada</td><td><bdi dir="ltr">12 345 678</bdi></td><td><bdi dir="ltr">12 345 678</bdi></td><td>The same text</td></tr>
+<tr><th scope="row"><bdi>fr-FR</bdi></th><td>French · France</td><td><bdi dir="ltr">12 345 678</bdi></td><td><bdi dir="ltr">12 345 678</bdi></td><td>The same text</td></tr>
+<tr><th scope="row"><bdi>en-IN</bdi></th><td>English · India</td><td><bdi dir="ltr">1,23,45,678</bdi></td><td><bdi dir="ltr">1,23,45,678</bdi></td><td>The same text</td></tr>
+<tr><th scope="row"><bdi>bn-BD</bdi></th><td>Bengali · Bangladesh</td><td><bdi dir="ltr">১,২৩,৪৫,৬৭৮</bdi></td><td><bdi dir="ltr">1,23,45,678</bdi></td><td><strong>Different</strong></td></tr>
+<tr><th scope="row"><bdi>en-GB</bdi></th><td>English · UK</td><td><bdi dir="ltr">12,345,678</bdi></td><td><bdi dir="ltr">12,345,678</bdi></td><td>The same text</td></tr>
+<tr><th scope="row"><bdi>en-US</bdi></th><td>English · US</td><td><bdi dir="ltr">12,345,678</bdi></td><td><bdi dir="ltr">12,345,678</bdi></td><td>The same text</td></tr>
+<tr><th scope="row"><bdi>ja-JP</bdi></th><td>Japanese · Japan</td><td><bdi dir="ltr">12,345,678</bdi></td><td><bdi dir="ltr">12,345,678</bdi></td><td>The same text</td></tr></tbody></table></div></section>
+<section class="copy"><h2>What I would test at a checkout</h2><div><p>Copy the displayed amount back into a test field. The field should either recover the same amount and unit, or ask for a correction before continuing. Then change the final digit by one and repeat.</p><p>On the two test amounts, <code>parseInt</code> returned the same shortened integer twice in 12 of 16 Node settings and 13 of 16 Mac settings. It returned NaN for the remaining pairs. On the raw Latin strings without separators it read both integers correctly.</p><p class="callout">This is expected behaviour for a prefix parser. The Mac column also uses JavaScript to read the text. These tests describe two software versions, not failure rates in countries, phones, payment apps or banks.</p></div></section>
+<section class="copy" id="data"><div><p class="eyebrow">One number in 16 locales</p><h2>Reproduce all 64 strings</h2></div><div><p>Two synthetic integers, 12345678 and 12345679, each formatted with grouping in 16 selected language and region settings on two systems. The settings are a convenience sample. Each string was compared by its Unicode code points, without changing digits or stripping punctuation.</p><p>Recorded using Node.js 24.18.0 with ICU 78.3 and CLDR 48, and Foundation NumberFormatter on macOS 26.2 with Swift 6.3.3. The browser comparison runs locally and sends no inputs to this page’s publisher.</p><nav class="files" dir="ltr"><a href="results.csv" download>CSV ↓</a><a href="results.json" download>JSON ↓</a><a href="format.swift" download>Swift ↓</a><a href="compare.mjs" download>Node.js ↓</a><a href="apple.json" download>Apple JSON ↓</a></nav>
+<p class="sub">Save both source files in one folder. On a Mac with Swift and Node, run the following commands. On another system you can use the recorded Apple JSON for the second command. Results can change with system versions.</p><pre dir="ltr">swift format.swift &gt; apple.json
+node compare.mjs apple.json &gt; results.json</pre><p class="sub">The CSV contains exact text and code points. Spreadsheets may change the visible input. Use JSON for a lossless copy. A null parser result in the JSON means NaN.</p><p class="sub">References · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat">Intl.NumberFormat</a> · <a href="https://developer.apple.com/documentation/foundation/numberformatter">NumberFormatter</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseInt">parseInt</a></p></div></section>
+</article></main><footer><a href="../amount-test/">Earlier test with 72 inputs</a><a href="#top">Back to top ↑</a></footer></body></html>
