@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Laleh Park Hotel · Tabriz</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Explore five rooms and suites at Laleh Park Hotel in Tabriz. Tour an interior in 3D, discover dining and wellness, and plan a stay. Alpha Agency concept.">
-<meta name="theme-color" content="#201913">
+<meta name="description" content="Explore five rooms and suites at Laleh Park Hotel in Tabriz. Step inside with interactive photo tours, discover dining and wellness, and plan a stay. Alpha Agency concept.">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,17 +14,28 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png">
 <link rel="icon" href="./assets/icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="preload" href="./assets/deluxe.webp" as="image" fetchpriority="high">
-<link rel="preload" href="./assets/roman.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css">
-<script defer src="./app.js"></script>
+<link rel="preload" href="./assets/arrival.webp" as="image" fetchpriority="high">
+<link rel="preload" href="./assets/hanken.woff2" as="font" type="font/woff2" crossorigin>
+<style>html,body{margin:0;background:#000}#intro{background:#000}#intro svg{max-width:119px}</style>
+<link rel="stylesheet" href="./style.css?v=photo3">
+<script defer src="./app.js?v=photo3"></script>
 </head>
 <body>
 <div id="intro" dir="ltr">
- <button aria-label="Skip introduction" id="skip">Skip <span>→</span></button>
- <div class="opening"><div class="seal"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" pathLength="100"/></svg><img src="./assets/lp.svg" alt=""></div>
- <div>LALEH PARK</div><small>HOTEL</small></div>
- <div class="signed">DESIGNED BY <img src="./assets/alpha.png" alt="Alpha Agency"></div>
+ <button aria-label="Skip introduction" id="skip"><svg class="signet" viewBox="0 0 360 360" role="img" aria-label="Laleh Park Hotel">
+ <defs>
+  <mask id="l-stroke" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="360">
+   <path class="line" pathLength="100" d="M87 49H165L126 54V284L89 297H236L246 251" />
+  </mask>
+  <mask id="p-stroke" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="360">
+   <path class="line" pathLength="100" d="M136 340H218L174 332V107L134 92H232C317 92 310 224 204 228" />
+  </mask>
+ </defs>
+ <circle cx="180" cy="180" r="168" fill="none" stroke="currentColor" stroke-width="16" pathLength="100" transform="rotate(-125 180 180)"/>
+ <path mask="url(#l-stroke)" fill="currentColor" d="M88 48H169V52C147 52 142 58 142 77V247Q142 284 157 284H199C230 284 237 275 242 249H246L241 299H88V295C108 295 110 288 110 269V78C110 57 107 52 88 52Z"/>
+ <path mask="url(#p-stroke)" fill="currentColor" d="M134 90H232C322 90 325 229 206 229V224C297 223 288 101 221 101H190V307C190 333 193 336 218 336V342H135V336C156 336 158 333 158 307V122C158 100 154 94 134 94Z"/>
+ </svg></button>
+ <img class="alpha-intro" src="./assets/alpha.png" width="44" height="34" alt="Alpha Agency">
 </div>
 <main id="root"></main>
 <nav class="dock glass" aria-label="Navigation"></nav>

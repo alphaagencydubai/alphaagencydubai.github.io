@@ -6,25 +6,18 @@ An independent bilingual hospitality concept by Alpha Agency. The public demo is
 
 The hotel supplied the public [room](https://www.hotellalehpark.com/fa/rooms), [restaurant](https://www.hotellalehpark.com/fa/pages/home/cofe), [property](https://www.hotellalehpark.com/fa/about) and [contact](https://www.hotellalehpark.com/fa/contact) information and photography on its own website. The LP artwork follows the supplied Instagram reference. Confirm publication rights with the hotel before commercial use.
 
-## Screens
+## Photo tours
 
-| Entry | Purpose | Interaction |
-| --- | --- | --- |
-| ./ | Introduce the property | Swipe through hotel photos or open the gallery |
-| #rooms | Find a room | Filter, save locally, inspect photos and open 3D |
-| #tour:0 to #tour:4 | Preview five room types | Drag, pinch, select views and switch lights. The photograph gallery remains available without WebGL |
-| #dining, #wellness, #events | Plan dining and events | Open the published menu or contact the hotel |
-| #reserve | Prepare an inquiry | Choose dates, party size and room preference |
+[Deluxe](https://alphaagencydubai.github.io/lalehpark/#tour:0), Junior, Executive, [Royal](https://alphaagencydubai.github.io/lalehpark/#tour:3) and Connecting offer 27 photographic viewpoints. Drag, double tap, pinch or use the arrows, hotspots and thumbnail strip. The full-photo control fits the original framing. The original room photography comes from the hotel’s public gallery. Wellness details and imagery are from the [spa](https://www.hotellalehpark.com/fa/pages/home/spa).
 
-The illustrative interiors approximate furnishings and room relationships from published photographs. They do not reproduce measured floor plans. A production survey would improve the positions and materials. The first screen renders independently of Three.js.
+The WebGL viewer projects each image onto a surface with approximate depth based on walls and visible furnishings. It supports limited parallax within a photograph. Movement between viewpoints switches photographs. A continuous 360° tour would require additional spherical captures. Reduced motion and devices without WebGL use the planar viewer with the same views, pan and zoom.
 
-## Build
+## Guest services
 
-Static HTML, CSS and JavaScript. Serve over HTTPS. To rebuild the bundled viewer after editing interior.js, use three 0.187.0 and esbuild 0.25.12.
+[My stay](https://alphaagencydubai.github.io/lalehpark/#stay) uses sample codes LP1208 and LP1301. These are public demo fixtures stored for the tab session. The demo has no connection to the hotel’s guest records. Requests open as editable WhatsApp drafts only when a visitor chooses to continue. Guests must arrange availability, identity checks, prices and final confirmation with the hotel. Verify hours and all contact channels with hotel staff before a commercial launch.
 
-```sh
-npm install --no-save three@0.187.0 esbuild@0.25.12
-npx esbuild interior.js --bundle --minify --format=esm --outfile=tour.js
-```
+## Build and checks
 
-Bump the cache version in sw.js when changing bundled assets. Cache cleanup is scoped to the hotel. License notices for Three.js, Vazirmatn and Cormorant Garamond are kept in assets.
+The static PWA uses HTML, CSS and native ES modules served over HTTPS. No installation or bundler is required. The shell and primary photos are cached at installation. Additional photographs are cached on demand. Change the asset query strings and the scoped cache revision in sw.js when releasing updates. Hanken Grotesk and Vazirmatn license notices are in assets.
+
+Test phone and desktop layouts in both languages. Check #rooms, #tour:0 through #tour:4, #stay, #reserve, #install, back and close behavior. For guest requests test past versus future times, edit the request and stop before sending. iPhone installation uses Safari → Share → Add to Home Screen.

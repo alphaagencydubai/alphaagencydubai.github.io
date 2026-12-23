@@ -6,9 +6,9 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#201913",
-  "theme_color": "#201913",
-  "description": "Laleh Park Hotel in Tabriz. Rooms, 3D tours and stay planning.",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "description": "Explore Laleh Park Hotel in Tabriz. Room photo tours, dining and in-house guest services.",
   "icons": [
     {
       "src": "assets/icon-192.png",
@@ -25,6 +25,16 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "My stay",
+      "url": "./#stay"
+    },
+    {
+      "name": "Room tour",
+      "url": "./#tour:0"
     }
   ]
 }
