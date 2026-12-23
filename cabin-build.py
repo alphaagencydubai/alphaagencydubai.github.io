@@ -29,7 +29,7 @@ def sheet(name,rows,labels,w=215,h=136):
  out.save(qa/(name+'.jpg'),quality=84,optimize=True)
 
 
-choices=[70346222,70321484,70251023,28619656,29015740,29195285,29391301,70294130,70344734,70406041,28335007,28514532,29090987,29364215,28897659]
+choices=[70307377,70294130,70326861,29242505,70271259,70307977,28697955,29374594,28661351,70351801,29177953,28997252,70345407]
 def get360(n):
  imgs=[]
  for param in ['Driver','BackSeat']:
@@ -41,8 +41,11 @@ def get360(n):
   except:imgs.append(None)
  return imgs
 rows=pool(get360,choices,4)
-sheet("choices",rows,[str(n) for n in choices],267,127)
-picks={"xc90":29134993,"xc60":29289621,"e300":29072024,"s90":70350239,"corolla":29169040,"jetta":28970343}
+def hero(n):
+ try:return photo(f'https://img2.carmax.com/assets/{n}/hero.jpg?width=400&height=300')
+ except:return None
+sheet("jets",[row+[im] for row,im in zip(rows,pool(hero,choices))],[str(n) for n in choices],250,114)
+picks={"xc90":29134993,"xc60":29289621,"e300":70346222,"s90":28514532,"corolla":29169040,"jetta":70294130}
 def picUrl(n,path):return f'https://img2.carmax.com/assets/{n}/'+path
 def gridPhoto(job):
  k,j=job
@@ -50,6 +53,6 @@ def gridPhoto(job):
  except:return None
 nos=list(range(1,21))
 for k,n in picks.items():
- if k not in ['xc90','xc60','corolla']:continue
+ if k not in ['s90','e300','jetta']:continue
  imgs=pool(gridPhoto,[(k,j) for j in nos])
  sheet(k+"-list",[imgs[i:i+5] for i in range(0,20,5)],[k+' : '+str(i+1)+' to '+str(i+5) for i in range(0,20,5)],174,114)
