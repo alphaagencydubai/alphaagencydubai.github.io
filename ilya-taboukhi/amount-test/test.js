@@ -37,6 +37,8 @@
   const byId=id=>document.getElementById(id);
   const cells=Array.from(document.querySelectorAll('[data-cell]'));
   const controls=byId('sample');
+  // Recorded by compare.py on the frozen cases.json inputs, in fixture order.
+  const recorded = [2000037,null,null,null,2000037,null,null,null,2000037,null,null,null,2000038,null,null,null,2000038,null,null,null,2000038,null,null,null,125000,null,null,null,125000,null,null,null,125000,null,null,null,125001,null,null,null,125001,null,null,null,125001,null,null,null,7580,null,null,null,7580,null,null,null,7580,null,null,null,10345000,null,null,null,10345000,null,null,null,10345000,null,null,null];
   const methods=['number','parseInt10','checked'];
   const paint=()=>{
     const valid = /^#a([1-6])-([123])([1234])$/.exec(location.hash.toLowerCase());
@@ -58,7 +60,16 @@
       label.textContent=state==='ok'?choose('Exact','دقیق'):state==='reject'?choose('No number','بدون عدد'):choose('Truncated','ناقص');
       label.className=state;
     });
-    byId('note').textContent=j?choose('Both built-in conversions return NaN with these digits. The checked version maps the digit family before conversion.','هر دو تابع جاوااسکریپت برای این رقم‌ها NaN می‌دهند. روش سوم ابتدا رقم‌ها را به رقم لاتین تبدیل می‌کند.'):k?choose('parseInt stops at the first grouping mark. It returns '+row.parseInt10+' instead of '+row.expected+'.','تابع parseInt با دیدن اولین جداکننده متوقف می‌شود و به‌جای '+row.expected+' عدد '+row.parseInt10+' را برمی‌گرداند.'):choose('All three methods agree for ungrouped ASCII digits. Choose a separator or a different row.','هر سه روش برای رقم لاتین بدون جداکننده یک نتیجه دارند. یک جداکننده یا ردیف دیگر را انتخاب کنید.');
+    const measured = recorded[12*i + cell];
+    const pyLabel = byId('pythonState');
+    if (pyLabel) {
+      byId('python').textContent = measured === null ? 'ValueError' : String(measured);
+      pyLabel.className = measured === null ? 'reject' : 'ok';
+      pyLabel.textContent = measured === null ? choose('No number','بدون عدد') : choose('Exact','دقیق');
+      const crossLink = byId('language');
+      if (crossLink) crossLink.hash = '#'+row.id.toLowerCase();
+    }
+    byId('note').textContent=j?choose('Both JavaScript functions return NaN with these digits. The checked version maps the digit family before conversion.','هر دو تابع جاوااسکریپت برای این رقم‌ها NaN می‌دهند. روش بررسی قالب ابتدا رقم‌ها را به رقم لاتین تبدیل می‌کند.'):k?choose('parseInt stops at the first grouping mark. It returns '+row.parseInt10+' instead of '+row.expected+'.','تابع parseInt با دیدن اولین جداکننده متوقف می‌شود و به‌جای '+row.expected+' عدد '+row.parseInt10+' را برمی‌گرداند.'):choose('All four methods agree for ungrouped ASCII digits. Choose a separator or a different row.','هر چهار روش برای رقم لاتین بدون جداکننده یک نتیجه دارند. یک جداکننده یا ردیف دیگر را انتخاب کنید.');
     byId('permalink').href='#'+row.id.toLowerCase();
   };
   const change=idx=>{
@@ -68,7 +79,26 @@
   };
   cells.forEach((el,idx)=>el.addEventListener('click',()=>change(idx)));
   controls.addEventListener('change',()=>change(cells.findIndex(el=>el.getAttribute('aria-pressed')==='true')));
-  window.addEventListener('hashchange',paint);
+  const pyLink = byId('py-link');
+  if (pyLink) pyLink.addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const section = byId('python-comparison');
+    section.focus({preventScroll:true});
+    section.scrollIntoView({block:'start'});
+  });
+  const persianExample = byId('persian-example');
+  if (persianExample) persianExample.addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    controls.value = '0';
+    change(4);
+    cells[4].focus({preventScroll:true});
+    byId('literal').closest('.panel').scrollIntoView({block:'start'});
+  });
+  window.addEventListener('hashchange',()=> {
+    if (/^#a[1-6]-[123][1234]$/i.test(location.hash)) paint();
+  });
   window.addEventListener('pageshow',paint);
   paint();
 })();
