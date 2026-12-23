@@ -17,7 +17,7 @@ jobs:
             cabin-build.py
             cabin-qa
           sparse-checkout-cone-mode: false
-      - run: pip install -q pillow numpy requests beautifulsoup4
+      - run: pip install -q pillow numpy playwright==1.56.0 requests beautifulsoup4
       - name: Build and check showroom assets
         run: |
           mkdir -p cabin-qa

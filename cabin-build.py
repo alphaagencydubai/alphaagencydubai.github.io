@@ -15,18 +15,38 @@ def photo(url):
 def pool(f,items,n=4):
  with ThreadPoolExecutor(n) as worker:return list(worker.map(f,items))
 
-def sample(u):
+pages={"xc90":"volvo/xc90/silver","xc60":"volvo/xc60/blue","s90":"volvo/s90/gray","e300":"mercedes-benz/e300/gray","jetta":"volkswagen/jetta/red","corolla":"toyota/corolla/white"}
+def inventory(item):
+ key,p=item
  try:
-  r=fetch(u)
-  if 'image' in r.headers.get("content-type",""):
-   a=Image.open(BytesIO(r.content));print(u,a.size);return
-  t=html.unescape(r.text.replace('\\/','/'))
-  print(u,len(t),BeautifulSoup(t,"html.parser").title, list(dict.fromkeys(re.findall('https://img[0-9]?.carmax.com/[^" <]+',t)))[:5])
-  if "/car/" in u:
-   for w in ['interior360','360interior','panorama','interiorSpin','interior\\W','sphere','360\\W','spin\\W','photoUrl']:
-    print(w, [m.group()[:300] for m in re.finditer('.{0,60}'+w+'.{0,100}',t,flags=re.I)][:4])
-   print([p.get('src') for p in BeautifulSoup(t,'html.parser').select("script[src]") if p.get('src') and 'carmax' in p.get('src')][:15])
-  elif "/cars/" in u:
-   print(re.findall('.{0,40}stockNumber.{0,100}',t)[:2])
- except Exception as e:print(u,str(e)[:180])
-pool(sample,['https://www.carmax.com/car/29090987','https://www.carmax.com/cars/volvo/xc90/silver','https://img2.carmax.com/assets/29090987/hero.jpg?width=1600&height=1200','https://img2.carmax.com/img/vehicles/29090987/9.jpg'])
+  resp=fetch('https://www.carmax.com/cars/'+p)
+  listings=json.JSONDecoder().raw_decode(resp.text.split('const cars = ')[1])[0]
+  if key=='xc90':print(list(listings[0].keys()))
+  ks=['year','model','exteriorColor','interiorColor','trim','stockNumber','imageCount']
+  return key,[[v.get(k) for k in ks] for v in listings if v.get('year',0)>=2017]
+ except Exception as e:print(key,str(e));return key,[]
+result=dict(pool(inventory,pages.items()))
+(qa/'index.json').write_text(json.dumps(result))
+from playwright.sync_api import sync_playwright
+with sync_playwright() as pw:
+ b=pw.chromium.launch(channel='chrome')
+ tab=b.new_page(viewport={'width':1440,'height':960})
+ seen=[]
+ def pics(r):
+  url=r.url.split('?')[0]
+  if r.request.resource_type=='image' and '29090987' in url and r.url not in seen:seen.append(r.url)
+ tab.on("response",pics)
+ tab.goto('https://www.carmax.com/car/29090987',wait_until="domcontentloaded",timeout=35000)
+ tab.wait_for_timeout(3400)
+ print(tab.locator("body").inner_text()[:750])
+ print(tab.locator("button").evaluate_all("els=>els.map(e=>e.getAttribute('aria-label')||e.innerText).filter(x=>x).slice(0,25)"))
+ tab.screenshot(path=str(qa/'listing.jpg'),quality=65)
+ for i in range(2):
+  for el in tab.locator("button,[role=tab],a").all():
+   if el.is_visible() and re.search(('interior|look inside|see inside' if i else 'photos|gallery|360|view all media'),(el.get_attribute('aria-label') or el.inner_text()) or '',re.I):
+    print('Display:',el.inner_text()[:60]);el.click(timeout=5000);tab.wait_for_timeout(2100);break
+  print(tab.locator("button").evaluate_all("els=>els.map(e=>e.getAttribute('aria-label')||e.innerText).filter(x=>x).slice(0,20)"))
+  tab.screenshot(path=str(qa/('listing%d.jpg'%i)),quality=65)
+ print(seen[:9],seen[-7:])
+ (qa/'shots.json').write_text(json.dumps(seen))
+ b.close()
