@@ -32,7 +32,7 @@ const btn=(a,html,cl='',label='')=>`<button type="button" class="${cl}" data-a="
 const ib=(a,i,label)=>btn(a,I(i,18),'iconbtn',label)
 const badge=s=>`<span class="badge ${s}">${stateNames[s]}</span>`
 const avatar=(nm,id)=>`<i class="avatar c${id%5}">${esc(nm.trim().split(/\s+/).slice(0,2).map(n=>n[0]).join(''))}</i>`
-const asset=id=>`assets/${photoIDs.includes(id)?id:'hotel'}.webp`
+const asset=id=>db.media.find(m=>m.key===id)?.url||`assets/${photoIDs.includes(id)?id:'hotel'}.webp`
 const img=(id,alt='')=>`<img loading="lazy" src="${asset(id)}" alt="${esc(alt)}">`
 const titles={home:['داشبورد','main'],book:['رزروها','cal'],rooms:['اتاق‌ها','rooms'],guests:['مهمانان','guests'],requests:['درخواست‌ها','request'],clean:['خانه‌داری','clean'],finance:['امور مالی','cash'],reports:['گزارش‌ها','reports'],website:['مدیریت سایت','web'],services:['خدمات و تعرفه‌ها','sliders'],staff:['کارکنان','team'],settings:['تنظیمات','sliders']}
 const groups=[['', 'home','book','rooms','guests'],['عملیات هتل','requests','clean','finance','reports'],['مدیریت','website','services','staff','settings']]
@@ -69,7 +69,7 @@ function metrics(){
  return `<div class="metrics">${[
   ['اتاق‌های اشغال',stays.length,'rooms','rooms:in',`از ${num(db.rooms.length)} اتاق`],
   ['ورود امروز',a+stays.filter(b=>b.start===nowDay()).length,'arrive','book:arrive',`${num(a)} در انتظار پذیرش`],
-  ['خروج امروز',d+db.bookings.filter(b=>b.state==='out'&&b.end===nowDay()).length,'depart','book:depart',`${num(d)} در انتظار تسویه`],
+  ['خروج امروز',d+db.bookings.filter(b=>b.state==='out'&&(b.left??b.end)===nowDay()).length,'depart','book:depart',`${num(d)} در انتظار تسویه`],
   ['درخواست‌های باز',p.length,'request','requests:open',`${num(p.filter(r=>r.urgent).length)} درخواست فوری`]
  ].map(([title,count,i,link,memo],k)=>btn('link:'+link,`<span class="kpiName"><i>${I(i,21)}</i>${title}</span><strong>${num(count)}</strong><small>${memo}</small>${spark(k)}`,`panel kpi c${k}`)).join('')}</div>`
 }
@@ -119,7 +119,7 @@ const choices={
  requests:[allTab,['open','باز'],['urgent','فوری'],['todo','جدید'],['doing','در حال انجام'],['done','انجام شده'],['cancel','لغو شده']],
  finance:[allTab,['due','مانده‌دار'],['paid','تسویه شده'],['ledger','دریافت‌ها']],
  services:[['all','خدمات هتل'],['types','اتاق‌ها و نرخ‌ها']],
- website:[['all','بخش‌های سایت'],['photos','گالری و تور اتاق‌ها']],
+ website:[['all','بخش‌های سایت'],['photos','گالری و تور اتاق‌ها'],['library','کتابخانه تصاویر']],
  staff:[allTab,['on','فعال'],['off','غیرفعال']]
 }
 function records(){
@@ -151,7 +151,13 @@ function listView(){
  if(page==='staff')return paged(items,list=>table(['نام همکار','واحد','شیفت','کارهای باز','وضعیت',''],list.map(p=>[btn('staff:'+p.id,avatar(p.name,p.id)+esc(p.name),'person'),teams[p.team],esc(p.shift),num(pending().filter(r=>r.staff===p.id).length+db.rooms.filter(r=>r.staff===p.id&&['clean','fix'].includes(r.state)).length),badge(p.active?'on':'off'),ib('staff:'+p.id,'edit','ویرایش همکار')])))
  return ''
 }
+const photoTitles=['نمای اتاق','لابی هتل','نمای بیرونی هتل','دلوکس · تخت و نشیمن','دلوکس · پنجره','دلوکس · میز کار','دلوکس · حمام','جونیور · نشیمن','جونیور · اتاق خواب','جونیور · مبلمان','اگسکیوتیو · اتاق خواب','اگسکیوتیو · کنار تخت','اگسکیوتیو · پنجره','اگسکیوتیو · پذیرایی','اگسکیوتیو · نشیمن','اگسکیوتیو · مبلمان','اگسکیوتیو · کاناپه','اگسکیوتیو · تلویزیون','رویال · غذاخوری','رویال · سالن','رویال · نشیمن','رویال · میز غذاخوری','رویال · میز کار','رویال · اتاق خواب','رویال · کنار تخت','رویال · حمام','کانکت · توئین','کانکت · در ورودی','کانکت · دبل','کانکت · حمام','رستوران','میز پذیرایی','بوفه','استخر','باشگاه','ماساژ','سونا','تالار','اتاق کنفرانس','اسپا']
+const imageOptions=()=>[...db.media.map(a=>[a.key,a.title]),...photoIDs.map((v,i)=>[v,photoTitles[i]||'عکس '+num(i+1)])]
+function libraryView(){
+ return `<div class="line mediaHead"><h2>${num(photoIDs.length+db.media.length)} تصویر</h2>${btn('upload',I('image',18)+'افزودن تصویر','btn')}</div><div class="mediaGrid">${imageOptions().map(([id,title])=>btn('photoView:'+id,img(id)+`<span>${esc(title)}</span>`,'panel')).join('')}</div>`
+}
 function cardsView(){
+ if(page==='website'&&tab==='library')return libraryView()
  const services=page==='services',kind=services?(tab==='types'?'type':'service'):(tab==='photos'?'photo':'section')
  const data={type:db.types,photo:db.types,service:db.services,section:db.sections}[kind]
  return `<div class="contentGrid">${data.map(x=>`<article class="panel tile">${img(x.image||x.photos[0])}<div><div class="line"><h3>${esc(x.label||x.name)}</h3>${badge(x.active?'on':'off')}</div><p>${kind==='type'?money(x.rate)+' در شب':kind==='photo'?num(x.photos.length)+' نمای اتاق':esc(x.hours||x.name)}</p>${btn(kind+':'+x.id,I(kind==='photo'?'image':'edit',16)+(kind==='photo'?'مدیریت تصاویر':'ویرایش'),'lite')}</div></article>`).join('')}</div>`

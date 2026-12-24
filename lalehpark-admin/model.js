@@ -66,12 +66,13 @@ function seed(day){
  ].map(([label,name,english,desc,image],id)=>({id,label,name,english,desc,image,active:true}))
  const archive=Array.from({length:32},(_,i)=>({day:day-i-1,amount:[520,70,320,78,912,811,960,736,425,710,602,386,470,496,664,713,475,560,802,681,482,580,420,531,615,380,250,442,391,663,580,812][i]*1e6,method:'جمع سایر دریافت‌ها',time:'23:59',ref:null,id:++seq}))
  archive.push({id:++seq,day,amount:1150000000,method:'جمع سایر دریافت‌ها',time:'00:00',ref:null})
- return {seq,day,types,rooms,bookings,guests,staff,requests,services,sections,ledger:[...ledger,...archive],log:[],info:{name:'هتل لاله پارک',phone:'04136600000',email:'info@hotellalehpark.com',arrival:'14:00',departure:'12:00'}}
+ return {media:[],seq,day,types,rooms,bookings,guests,staff,requests,services,sections,ledger:[...ledger,...archive],log:[],info:{name:'هتل لاله پارک',phone:'04136600000',email:'info@hotellalehpark.com',arrival:'14:00',departure:'12:00'}}
 }
 let db,temporary=false,loaded
 try{loaded=localStorage.getItem(KEY);db=JSON.parse(loaded)}catch{temporary=true}
-if(!db?.bookings)db=seed(nowDay())
-const find=(key,id)=>db[key].find(x=>x.id===Number(id))
+if(!db?.bookings||(!db.log.length&&db.day!==nowDay()))db=seed(nowDay())
+db.media??=[]
+const find=(key,id)=>id==null||id===''?undefined:db[key].find(x=>x.id===Number(id))
 const room=n=>db.rooms.find(r=>r.n===+n)
 const guest=b=>find('guests',b.guest)
 const type=n=>db.types[room(n).type]
@@ -95,5 +96,4 @@ function save(){
   localStorage.setItem(KEY,raw);loaded=raw;return true
  }catch{temporary=true;return false}
 }
-if(!loaded)save()
-
+if(!loaded||!db.log.length)save()
