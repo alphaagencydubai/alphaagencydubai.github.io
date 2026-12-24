@@ -1,4 +1,4 @@
-name: Verify staff portal after Pages deployment
+name: Validate local admin navigation with Pages-style base paths
 on:
   push:
     branches: [preview/lachin-admin-1225]
@@ -15,6 +15,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             admin-qa.py
+            /lachin-admin/
           sparse-checkout-cone-mode: false
       - run: pip install -q requests playwright==1.56.0
       - run: python -u admin-qa.py

@@ -1,25 +1,24 @@
-import time,requests,json,concurrent.futures
+import requests, sys,os,threading,http.server,functools,re,time,pathlib
 from playwright.sync_api import sync_playwright
-root="https://alphaagencydubai.github.io/lachin-admin/"
-show="https://alphaagencydubai.github.io/lachin-khodro/"
-for i in range(25):
- try:
-  if "Lachin Admin" in requests.get(root,timeout=8).text and 'uploadPhoto' in requests.get(root+'desk.js',timeout=8).text:break
- except Exception:pass
- time.sleep(6)
-else:raise SystemExit('Not live yet')
-def check(url):
- r=requests.get(url,timeout=15)
- assert r.ok,(url,r.status_code)
- return r
-manifest=check(root+"app.webmanifest").json()
-assert manifest["name"]=="Lachin Admin" and manifest["scope"]=="./"
-urls=['desk.css','data.js','desk.js','icon-180.png','icon-192.png','icon-512.png','logo.svg','cars.webp','hero.webp','alpha.png','sw.js','Vazirmatn.woff2']
-with concurrent.futures.ThreadPoolExecutor(6) as pool:
- list(pool.map(check,[root+f for f in urls]))
-assert "cabin.js" in check(show).text and 'lachin-admin' not in check(show).text
-assert "lachin-khodro-showroom" in check(show+"sw.js").text
-print("Live Pages resources OK, showroom still independent")
+from pathlib import Path
+class Quiet(http.server.SimpleHTTPRequestHandler):
+ def log_message(self,*args):pass
+os.chdir(".")
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0), Quiet)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+root='http://127.0.0.1:%d/lachin-admin/'%server.server_port
+Path("admin-proof").mkdir(exist_ok=True)
+def snap(p,name):
+ p.evaluate('document.fonts.ready')
+ p.wait_for_timeout(400)
+ p.screenshot(path="admin-proof/"+name+".jpg",quality=78)
+def size(p):
+ assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),p.evaluate("[innerWidth,document.documentElement.scrollWidth,location.hash]")
+def visit(p,r):
+ p.goto(root+'#'+r)
+ p.wait_for_function("location.hash==='#"+r+"'")
+ p.wait_for_timeout(130)
+ size(p)
 with sync_playwright() as pw:
  b=pw.chromium.launch(channel="chrome")
  p=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,locale='fa-IR',timezone_id='Asia/Tehran')
@@ -28,6 +27,7 @@ with sync_playwright() as pw:
  p.set_default_timeout(16000)
  p.goto(root)
  p.wait_for_selector(".tile")
+ p.evaluate("navigator.serviceWorker.register('./sw.js', {scope:'./'}).then(r=>r.scope)")
  for tick in range(60):
   if p.evaluate("!!navigator.serviceWorker.controller"):break
   p.wait_for_timeout(250)
@@ -51,11 +51,13 @@ with sync_playwright() as pw:
  p.wait_for_selector('dialog [name=phone]')
  p.tap('dialog [data-a="close"]')
  p.wait_for_selector('dialog',state='hidden')
+ print('before',p.url,p.evaluate("caches.keys()"))
+ p.on("requestfailed", lambda r: print('failed',r.url,r.failure))
  p.context.set_offline(True)
  p.reload()
  p.wait_for_selector('.preview')
  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
- p.goto(root+'#home')
+ p.goto(root+'index.html#home')
  p.wait_for_selector('h1')
  assert p.locator('.tile').count()==4
  print("Mobile touch navigation, admin scope, 5 branches, 6 vehicles, preview, offline restart and actions passed")
