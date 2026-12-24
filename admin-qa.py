@@ -28,12 +28,15 @@ with sync_playwright() as pw:
  p.set_default_timeout(16000)
  p.goto(root)
  p.wait_for_selector(".tile")
- p.wait_for_function("!!navigator.serviceWorker.controller")
+ for tick in range(60):
+  if p.evaluate("!!navigator.serviceWorker.controller"):break
+  p.wait_for_timeout(250)
+ else:raise AssertionError("service worker did not activate")
  assert p.evaluate("navigator.serviceWorker.controller.scriptURL") == root+'sw.js'
  assert p.locator('[name=branchTop] option').count()==6
  p.tap('.dock [href="#customers"]')
  p.wait_for_selector('button.tr')
- p.tap('button.tr')
+ p.locator('button.tr').first.tap()
  p.wait_for_selector(".leadhead")
  p.tap('[data-a=close]')
  p.wait_for_selector('dialog',state='hidden')
@@ -47,6 +50,7 @@ with sync_playwright() as pw:
  p.tap('.showhero [data-a^="request:"]')
  p.wait_for_selector('dialog [name=phone]')
  p.tap('dialog [data-a="close"]')
+ p.wait_for_selector('dialog',state='hidden')
  p.context.set_offline(True)
  p.reload()
  p.wait_for_selector('.preview')
