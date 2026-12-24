@@ -5,7 +5,8 @@
 <link rel="canonical" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/"><link rel="alternate" hreflang="fa" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/fa.html"><link rel="alternate" hreflang="en" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/"><link rel="alternate" hreflang="x-default" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/">
 <meta property="og:type" content="article"><meta property="og:title" content="One number in 16 locales | Ilya Taboukhi"><meta property="og:url" content="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/"><meta property="og:description" content="What changes when two pieces of software display 12345678? I compared 16 locale settings in Node.js and macOS. Three produced different text. Try your own browser below."><meta property="og:image" content="https://alphaagencydubai.github.io/ilya-taboukhi/ilya-taboukhi.jpg">
 <link rel="author" href="https://alphaagencydubai.github.io/ilya-taboukhi/"><link rel="stylesheet" href="lab.css"><link rel="icon" href="../mark.svg"><script defer src="lab.js"></script>
-<script type="application/ld+json">{
+<script type="application/ld+json">
+{
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -24,7 +25,7 @@
       },
       "image": "https://alphaagencydubai.github.io/ilya-taboukhi/ilya-taboukhi.jpg",
       "datePublished": "2026-12-23T18:30:20+03:30",
-      "dateModified": "2026-12-23T18:30:20+03:30",
+      "dateModified": "2026-12-24T15:21:12+03:30",
       "mainEntityOfPage": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/",
       "hasPart": {
         "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/#data"
@@ -67,10 +68,12 @@
           "contentUrl": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/results.json",
           "encodingFormat": "application/json"
         }
-      ]
+      ],
+      "license": "https://alphaagencydubai.github.io/ilya-taboukhi/data-terms/v1/"
     }
   ]
-}</script>
+}
+</script>
 </head><body id="top"><header><a class="brand" href="../" rel="author"><img src="../mark.svg" width="35" height="35" alt="">Ilya Taboukhi</a><a id="lang" lang="fa" hreflang="fa" href="fa.html">فارسی</a></header>
 <main><article><div class="intro"><p class="eyebrow">Release 1 · 23 December 2026 · <a rel="author" href="../">Ilya Taboukhi</a></p><h1>Two ways to print the same number</h1><p class="lead">What changes when two pieces of software display 12345678? I compared 16 locale settings in Node.js and macOS. Three produced different text. Try your own browser below.</p></div>
 <section class="panel" aria-label="Test the first number in your browser">
@@ -95,7 +98,8 @@
 <tr><th scope="row"><bdi>en-US</bdi></th><td>English · US</td><td><bdi dir="ltr">12,345,678</bdi></td><td><bdi dir="ltr">12,345,678</bdi></td><td>The same text</td></tr>
 <tr><th scope="row"><bdi>ja-JP</bdi></th><td>Japanese · Japan</td><td><bdi dir="ltr">12,345,678</bdi></td><td><bdi dir="ltr">12,345,678</bdi></td><td>The same text</td></tr></tbody></table></div></section>
 <section class="copy"><h2>What I would test at a checkout</h2><div><p>Copy the displayed amount back into a test field. The field should either recover the same amount and unit, or ask for a correction before continuing. Then change the final digit by one and repeat.</p><p>On the two test amounts, <code>parseInt</code> returned the same shortened integer twice in 12 of 16 Node settings and 13 of 16 Mac settings. It returned NaN for the remaining pairs. On the raw Latin strings without separators it read both integers correctly.</p><p class="callout">This is expected behaviour for a prefix parser. The Mac column also uses JavaScript to read the text. These tests describe two software versions, not failure rates in countries, phones, payment apps or banks.</p></div></section>
-<section class="copy" id="data"><div><p class="eyebrow">One number in 16 locales</p><h2>Reproduce all 64 strings</h2></div><div><p>Two synthetic integers, 12345678 and 12345679, each formatted with grouping in 16 selected language and region settings on two systems. The settings are a convenience sample. Each string was compared by its Unicode code points, without changing digits or stripping punctuation.</p><p>Recorded using Node.js 24.18.0 with ICU 78.3 and CLDR 48, and Foundation NumberFormatter on macOS 26.2 with Swift 6.3.3. The browser comparison runs locally and sends no inputs to this page’s publisher.</p><nav class="files" dir="ltr"><a href="results.csv" download>CSV ↓</a><a href="results.json" download>JSON ↓</a><a href="format.swift" download>Swift ↓</a><a href="compare.mjs" download>Node.js ↓</a><a href="apple.json" download>Apple JSON ↓</a></nav>
-<p class="sub">Save both source files in one folder. On a Mac with Swift and Node, run the following commands. On another system you can use the recorded Apple JSON for the second command. Results can change with system versions.</p><pre dir="ltr">swift format.swift &gt; apple.json
-node compare.mjs apple.json &gt; results.json</pre><p class="sub">The CSV contains exact text and code points. Spreadsheets may change the visible input. Use JSON for a lossless copy. A null parser result in the JSON means NaN.</p><p class="sub">References · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat">Intl.NumberFormat</a> · <a href="https://developer.apple.com/documentation/foundation/numberformatter">NumberFormatter</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseInt">parseInt</a></p></div></section>
+<section class="copy" id="data"><div><p class="eyebrow">One number in 16 locales</p><h2>Reproduce all 64 strings</h2></div><div><p>Two synthetic integers, 12345678 and 12345679, each formatted with grouping in 16 selected language and region settings on two systems. The settings are a convenience sample. Each string was compared by its Unicode code points, without changing digits or stripping punctuation.</p><p>Recorded using Node.js 24.18.0 with ICU 78.3 and CLDR 48, and Foundation NumberFormatter on macOS 26.2 with Swift 6.3.3. The browser comparison runs locally and sends no inputs to this page’s publisher.</p><nav class="files" dir="ltr"><a href="results.csv" download>CSV ↓</a><a href="results.json" download>JSON ↓</a><a href="format.swift" download>Swift ↓</a><a href="compare.mjs" download>Node.js ↓</a><a href="apple.json" download>Apple JSON ↓</a><a href="verify.mjs" download>verify.mjs ↓</a></nav>
+<p class="sub">Save results.json, apple.json and verify.mjs together. Run the first command to check all 64 reference strings. To repeat both runs on a Mac, also save format.swift and compare.mjs, then run the next two commands. On another system, use the original apple.json instead of my-apple.json in the final command. Software versions can change the output.</p><pre dir="ltr">node verify.mjs
+swift format.swift &gt; my-apple.json
+node compare.mjs my-apple.json &gt; my-results.json</pre><p class="sub">The CSV contains exact text and code points. Spreadsheets may change the visible input. Use JSON for a lossless copy. A null parser result in the JSON means NaN.</p><p class="sub">References · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat">Intl.NumberFormat</a> · <a href="https://developer.apple.com/documentation/foundation/numberformatter">NumberFormatter</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseInt">parseInt</a></p><p class="sub" style="margin-block:1.25rem"><a href="../sign-test/">Where did the minus sign go?</a> · <a rel="license" href="../data-terms/v1/">Data use terms</a></p></div></section>
 </article></main><footer><a href="../amount-test/">Earlier test with 72 inputs</a><a href="#top">Back to top ↑</a></footer></body></html>

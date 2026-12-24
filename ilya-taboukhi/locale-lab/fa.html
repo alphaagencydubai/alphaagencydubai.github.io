@@ -5,7 +5,8 @@
 <link rel="canonical" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/fa.html"><link rel="alternate" hreflang="fa" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/fa.html"><link rel="alternate" hreflang="en" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/"><link rel="alternate" hreflang="x-default" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/">
 <meta property="og:type" content="article"><meta property="og:title" content="یک عدد در ۱۶ تنظیم محلی | ایلیا تبوخی"><meta property="og:url" content="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/fa.html"><meta property="og:description" content="دو برنامه عدد ۱۲۳۴۵۶۷۸ را چطور نمایش می‌دهند؟ ۱۶ ترکیب زبان و منطقه را در مک و نود مقایسه کردم. در سه مورد، متن خروجی فرق داشت. نتیجهٔ مرورگر خودتان را هم ببینید."><meta property="og:image" content="https://alphaagencydubai.github.io/ilya-taboukhi/ilya-taboukhi.jpg">
 <link rel="author" href="https://alphaagencydubai.github.io/ilya-taboukhi/fa.html"><link rel="stylesheet" href="lab.css"><link rel="icon" href="../mark.svg"><script defer src="lab.js"></script>
-<script type="application/ld+json">{
+<script type="application/ld+json">
+{
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -24,7 +25,7 @@
       },
       "image": "https://alphaagencydubai.github.io/ilya-taboukhi/ilya-taboukhi.jpg",
       "datePublished": "2026-12-23T18:30:20+03:30",
-      "dateModified": "2026-12-23T18:30:20+03:30",
+      "dateModified": "2026-12-24T15:21:12+03:30",
       "mainEntityOfPage": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/fa.html",
       "hasPart": {
         "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/fa.html#data"
@@ -67,10 +68,12 @@
           "contentUrl": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/results.json",
           "encodingFormat": "application/json"
         }
-      ]
+      ],
+      "license": "https://alphaagencydubai.github.io/ilya-taboukhi/data-terms/v1/"
     }
   ]
-}</script>
+}
+</script>
 </head><body id="top"><header><a class="brand" href="../fa.html" rel="author"><img src="../mark.svg" width="35" height="35" alt="">ایلیا تبوخی</a><a id="lang" lang="en" hreflang="en" href="./">English</a></header>
 <main><article><div class="intro"><p class="eyebrow">نسخهٔ ۱ · ۲ دی ۱۴۰۵ · <a rel="author" href="../fa.html">ایلیا تبوخی</a></p><h1>یک عدد، دو جور نمایش</h1><p class="lead">دو برنامه عدد ۱۲۳۴۵۶۷۸ را چطور نمایش می‌دهند؟ ۱۶ ترکیب زبان و منطقه را در مک و نود مقایسه کردم. در سه مورد، متن خروجی فرق داشت. نتیجهٔ مرورگر خودتان را هم ببینید.</p></div>
 <section class="panel" aria-label="آزمون مبلغ اول در مرورگر شما">
@@ -95,7 +98,8 @@
 <tr><th scope="row"><bdi>en-US</bdi></th><td>انگلیسی آمریکا</td><td><bdi dir="ltr">12,345,678</bdi></td><td><bdi dir="ltr">12,345,678</bdi></td><td>یکسان</td></tr>
 <tr><th scope="row"><bdi>ja-JP</bdi></th><td>ژاپنی ژاپن</td><td><bdi dir="ltr">12,345,678</bdi></td><td><bdi dir="ltr">12,345,678</bdi></td><td>یکسان</td></tr></tbody></table></div></section>
 <section class="copy"><h2>چطور یک فرم پرداخت را امتحان کنیم؟</h2><div><p>مبلغ نمایشی را کپی کنید و در کادر آزمایشی مبلغ بچسبانید. کادر باید همان عدد و واحد را تشخیص بدهد یا قبل از ادامه از شما بخواهد ورودی را اصلاح کنید. حالا رقم آخر را یک واحد تغییر دهید و دوباره امتحان کنید.</p><p>برای هر دو مبلغ، تابع <bdi>parseInt</bdi> در ۱۲ مورد از ۱۶ تنظیم نود و ۱۳ مورد از ۱۶ تنظیم مک یک عدد ناقص و تکراری برگرداند. در باقی موارد برای هر دو مبلغ <bdi>NaN</bdi> داد. همین تابع هر دو عدد خام با رقم لاتین و بدون جداکننده را درست خواند.</p><p class="callout">این رفتار برای تابعی که فقط ابتدای عددی متن را می‌خواند قابل انتظار است. متن مک را هم با جاوااسکریپت خواندیم. نتایج مربوط به دو نسخهٔ مشخص از نرم‌افزارند. از آن‌ها نمی‌توان میزان خطا در کشورها، گوشی‌ها، برنامه‌های پرداخت یا بانک‌ها را محاسبه کرد.</p></div></section>
-<section class="copy" id="data"><div><p class="eyebrow">یک عدد در ۱۶ تنظیم محلی</p><h2>بازسازی هر ۶۴ خروجی</h2></div><div><p>دو عدد ساختگی ۱۲۳۴۵۶۷۸ و ۱۲۳۴۵۶۷۹ را با گروه‌بندی رقم‌ها در ۱۶ ترکیب منتخب زبان و منطقه و در دو محیط نمایش دادیم. این نمونه‌ها به‌صورت هدفمند انتخاب شده‌اند. برای مقایسهٔ دقیق، کد یونیکد نویسه‌ها را بدون تبدیل رقم یا حذف علائم بررسی کردیم.</p><p>آزمایش با <bdi>Node.js 24.18.0</bdi>، <bdi>ICU 78.3</bdi> و <bdi>CLDR 48</bdi> و همچنین <bdi>Foundation NumberFormatter</bdi> روی <bdi>macOS 26.2</bdi> با <bdi>Swift 6.3.3</bdi> انجام شده است. مقایسهٔ مرورگر روی دستگاه شما اجرا می‌شود و ورودی شما را برای ناشر نمی‌فرستد.</p><nav class="files" dir="ltr"><a href="results.csv" download>CSV ↓</a><a href="results.json" download>JSON ↓</a><a href="format.swift" download>Swift ↓</a><a href="compare.mjs" download>Node.js ↓</a><a href="apple.json" download>Apple JSON ↓</a></nav>
-<p class="sub">دو فایل کد را در یک پوشه قرار دهید. روی مک مجهز به سوئیفت و نود این دو دستور را اجرا کنید. در سیستم‌های دیگر برای اجرای دستور دوم می‌توانید از خروجی ثبت‌شدهٔ اپل استفاده کنید. نتیجه ممکن است با نسخهٔ نرم‌افزار تغییر کند.</p><pre dir="ltr">swift format.swift &gt; apple.json
-node compare.mjs apple.json &gt; results.json</pre><p class="sub">فایل CSV متن و کد هر نویسه را دارد. نرم‌افزارهای جدول ممکن است نمایش را تغییر دهند. برای دریافت دقیق داده‌ها از JSON استفاده کنید. مقدار <bdi>null</bdi> در ستون تبدیل عدد نشان‌دهندهٔ <bdi>NaN</bdi> است.</p><p class="sub">منابع · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat">Intl.NumberFormat</a> · <a href="https://developer.apple.com/documentation/foundation/numberformatter">NumberFormatter</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseInt">parseInt</a></p></div></section>
+<section class="copy" id="data"><div><p class="eyebrow">یک عدد در ۱۶ تنظیم محلی</p><h2>بازسازی هر ۶۴ خروجی</h2></div><div><p>دو عدد ساختگی ۱۲۳۴۵۶۷۸ و ۱۲۳۴۵۶۷۹ را با گروه‌بندی رقم‌ها در ۱۶ ترکیب منتخب زبان و منطقه و در دو محیط نمایش دادیم. این نمونه‌ها به‌صورت هدفمند انتخاب شده‌اند. برای مقایسهٔ دقیق، کد یونیکد نویسه‌ها را بدون تبدیل رقم یا حذف علائم بررسی کردیم.</p><p>آزمایش با <bdi>Node.js 24.18.0</bdi>، <bdi>ICU 78.3</bdi> و <bdi>CLDR 48</bdi> و همچنین <bdi>Foundation NumberFormatter</bdi> روی <bdi>macOS 26.2</bdi> با <bdi>Swift 6.3.3</bdi> انجام شده است. مقایسهٔ مرورگر روی دستگاه شما اجرا می‌شود و ورودی شما را برای ناشر نمی‌فرستد.</p><nav class="files" dir="ltr"><a href="results.csv" download>CSV ↓</a><a href="results.json" download>JSON ↓</a><a href="format.swift" download>Swift ↓</a><a href="compare.mjs" download>Node.js ↓</a><a href="apple.json" download>Apple JSON ↓</a><a href="verify.mjs" download>verify.mjs ↓</a></nav>
+<p class="sub">سه فایل <bdi>results.json</bdi>، <bdi>apple.json</bdi> و <bdi>verify.mjs</bdi> را کنار هم ذخیره کنید. دستور اول هر ۶۴ متن مرجع را بررسی می‌کند. برای اجرای مجدد روی مک، دو فایل <bdi>format.swift</bdi> و <bdi>compare.mjs</bdi> را هم بگیرید و دو دستور بعدی را اجرا کنید. روی سیستم‌های دیگر در دستور آخر به جای <bdi>my-apple.json</bdi> از <bdi>apple.json</bdi> اصلی استفاده کنید. خروجی ممکن است با نسخهٔ نرم‌افزار تغییر کند.</p><pre dir="ltr">node verify.mjs
+swift format.swift &gt; my-apple.json
+node compare.mjs my-apple.json &gt; my-results.json</pre><p class="sub">فایل CSV متن و کد هر نویسه را دارد. نرم‌افزارهای جدول ممکن است نمایش را تغییر دهند. برای دریافت دقیق داده‌ها از JSON استفاده کنید. مقدار <bdi>null</bdi> در ستون تبدیل عدد نشان‌دهندهٔ <bdi>NaN</bdi> است.</p><p class="sub">منابع · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat">Intl.NumberFormat</a> · <a href="https://developer.apple.com/documentation/foundation/numberformatter">NumberFormatter</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseInt">parseInt</a></p><p class="sub" style="margin-block:1.25rem"><a href="../sign-test/fa.html">علامت منفی کجا رفت؟</a> · <a rel="license" href="../data-terms/v1/#fa">شرایط استفاده از داده‌ها</a></p></div></section>
 </article></main><footer><a href="../amount-test/fa.html">آزمایش قبلی با ۷۲ ورودی</a><a href="#top">بازگشت به بالا ↑</a></footer></body></html>
