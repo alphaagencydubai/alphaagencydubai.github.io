@@ -40,7 +40,7 @@ const choose=(name,list,sel,label,cl='')=>`<select name="${name}" class="${cl}" 
 const empty=(title,help='')=>`<div class="empty">${I('box',29)}<b>${title}</b>${help}</div>`
 const nav=[['home','dash','داشبورد'],['customers','people','مشتریان'],['tasks','calendar','پیگیری‌ها'],['cars','car','خودروها'],['site','web','مدیریت سایت'],['reports','report','گزارش‌ها'],['settings','gear','تنظیمات']]
 const titleMap={home:'داشبورد فروش',customers:'مشتریان',tasks:'پیگیری‌ها و بازدیدها',cars:'موجودی خودروها',site:'مدیریت سایت',reports:'گزارش فروش',settings:'تنظیمات مجموعه',preview:'پیش‌نمایش سایت'}
-let route='home',q='',filter=-1,period=7,page=0,tab='today',product='',sortOrder='new',assignee=-1
+let route='home',q='',filter=-1,period=7,page=0,tab='today',assignee=-1
 const dialog=$('#dialog'), shell=$('#shell')
 let notice,closing
 function notify(msg){const t=$('#toast');t.textContent=msg;t.classList.add('up');clearTimeout(notice);notice=setTimeout(()=>t.classList.remove('up'),3100)}
@@ -85,13 +85,13 @@ const numbers=(list,fn)=>list.reduce((v,item)=>v+Number(fn(item)),0)
 const trend=(a,b)=>a===b?'بدون تغییر':!b?'جدید':fa(Math.abs(Math.round((a-b)*100/b)))+'٪'
 function metrics(){
  const ls=people(),ts=todos(),cs=autos()
- const prev=ls.filter(l=>l.created<day(-6)&&l.created>=day(-13)),recent=ls.filter(l=>l.created>=day(-6))
+ const recent=ls.filter(l=>l.created>=day(-6))
  const won=ls.filter(l=>l.stage===4),live=ls.filter(l=>l.stage<4)
  const tiles=[
- ['customers','مشتریان فعال',live.length,'people','blue',`${num(recent.length)} درخواست در ۷ روز اخیر`],
+ ['customers/active','مشتریان فعال',live.length,'people','blue',`${num(recent.length)} درخواست در ۷ روز اخیر`],
  ['tasks','پیگیری امروز',ts.filter(t=>!t.done&&t.date===today()).length,'calendar','orange',`${num(ts.filter(t=>!t.done&&t.date<today()).length)} پیگیری عقب‌افتاده`],
- ['cars','خودروهای موجود',cs.filter(c=>!c.status).length,'car','purple',`${num(cs.filter(c=>c.status===1).length)} دستگاه رزرو شده`],
- ['reports','فروش قطعی',won.filter(l=>l.created>=day(-29)).length,'card','green','از درخواست‌های ۳۰ روز اخیر']
+ ['cars/available','خودروهای موجود',cs.filter(c=>!c.status).length,'car','purple',`${num(cs.filter(c=>c.status===1).length)} دستگاه رزرو شده`],
+ ['reports/month','فروش قطعی',won.filter(l=>l.created>=day(-29)).length,'card','green','از درخواست‌های ۳۰ روز اخیر']
  ]
  return `<div class="metrics">${tiles.map(([id,label,n,icon,col,desc],i)=>`<a href="#${id}" class="tile"><div><span class="tileicon ${col}">${I(icon,22)}</span>${label}</div><strong>${num(n)}</strong><small>${desc}</small>${I('left',17)}</a>`).join('')}</div>`
 }
@@ -215,6 +215,7 @@ function change(){
  closeDialog(true)
  const [key,sub]=location.hash.slice(1).split('/')
  route=Object.hasOwn(titleMap,key)?key:'home'
+ if(sub==='month')period=30
  q='';filter=sub==='active'?6:sub==='available'?0:-1;page=0;assignee=-1;tab='today'
  render()
  if(route==='customers'&&lead(sub))showLead(sub)
@@ -340,6 +341,7 @@ function submitForm(f){
  if(kind==='customer'||kind==='request'){
   v.phone=en(v.phone).replace(/[\s‐-]/g,'')
   if(!/^09\d{9}$/.test(v.phone)&&(!l||v.phone!==l.phone.replace(/\s/g,'')))return invalid(f,'phone','شماره موبایل ۱۱ رقمی با ۰۹ وارد کنید.')
+  if(l&&v.phone===l.phone.replace(/\s/g,''))v.phone=l.phone
   if(l){
    if(v.stage!==l.stage)historyItem(l,'تغییر وضعیت به '+stages[v.stage])
    else historyItem(l,'ویرایش مشخصات مشتری')
@@ -349,6 +351,7 @@ function submitForm(f){
    historyItem(item,kind==='request'?'درخواست از پیش‌نمایش سایت':'مشتری ثبت شد')
    db.leads.unshift(item);page=0;msg='درخواست ثبت شد';show=item.id
    if(kind==='request'){
+    if(branch!==-1&&branch!==item.branch)setBranch(item.branch)
     save(msg)
     return popup('درخواست آزمایشی ثبت شد',`<p>درخواست ${esc(item.name)} در پرونده مشتریان همین نسخه ذخیره شد. پیامی ارسال نشد.</p><a class="btn primary" href="#customers/${item.id}">مشاهده پرونده در پنل</a>`,'compact')
    }
