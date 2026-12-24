@@ -21,7 +21,8 @@ def visit(p,r):
 def journey(b,w,prefix):
  p=b.new_page(viewport={'width':w,'height':852},has_touch=w<900,is_mobile=w<900,locale='fa-IR',timezone_id='Asia/Tehran')
  errors=[]
- p.on('pageerror',lambda e:errors.append(str(e)))
+ p.on('pageerror',lambda e:print('Error',e) or errors.append(str(e)))
+ p.on('console',lambda c: print(c.text[:250]) if c.type=='error' else None)
  p.on('response',lambda r:errors.append(str(r.status)+' '+r.url) if r.status>=400 else None)
  p.set_default_timeout(10000)
  p.goto(root,wait_until='networkidle')
@@ -96,6 +97,8 @@ def journey(b,w,prefix):
  a('editcar:v1')
  setv('price','۱۲۰۰۰۰۰۰۰۰')
  p.locator('#uploadPhoto').set_input_files("lachin-admin/hero.webp")
+ p.wait_for_timeout(600)
+ print('Thumbnail',p.locator('.imageStatus').inner_text())
  p.wait_for_selector('.imageStatus img')
  pick('status',1)
  submit()
@@ -124,8 +127,12 @@ def journey(b,w,prefix):
  print(prefix,w,'new lead from preview, stage, note, appointment, reload, completion, export, edit, inventory, search, keyboard and page sizes OK')
  assert not errors,errors
  p.close()
+failed=[]
 with sync_playwright() as pw:
  for engine,width in [(pw.chromium,1440),(pw.webkit,390)]:
   b=engine.launch()
   try:journey(b,width,engine.name)
+  except Exception as e:
+   snap(b.contexts[-1].pages[-1],engine.name+'fail');print(e); failed.append(engine.name)
   finally:b.close()
+assert not failed,failed
