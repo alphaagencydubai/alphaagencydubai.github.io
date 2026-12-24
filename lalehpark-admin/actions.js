@@ -26,7 +26,30 @@ const row=(...fields)=>`<div class="row">${fields.join('')}</div>`
 const form=(job,content,submit='ذخیره تغییرات')=>`<form data-job="${job}" autocomplete="off">${content}<button class="btn primary full">${submit}</button></form>`
 const settingsForm=()=>form('settings',field('name','نام هتل',db.info.name)+row(field('phone','تلفن',db.info.phone,'tel'),field('email','ایمیل',db.info.email,'email'))+row(field('arrival','ساعت ورود',db.info.arrival,'time'),field('departure','ساعت خروج',db.info.departure,'time')))+'<div class="error"></div>'
 const note=(s)=>`<p class="muted">${s}</p>`
-const imageOptions=()=>photoIDs.map((v,i)=>[v,`عکس ${num(i+1)} · ${v}`])
+function mediaForm(){
+ modal('افزودن تصویر',form('upload',`<label>فایل عکس<input type="file" id="uploadFile" accept="image/jpeg,image/webp,image/png" required></label>${field('title','عنوان تصویر')}${note('فقط عکس‌های غیرحساس را برای نمایش در پنل انتخاب کنید. فایل با فرمت JPG، PNG یا WebP تا ۸ مگابایت پذیرفته می‌شود و فقط روی همین مرورگر می‌ماند.')}`,'ذخیره در کتابخانه'))
+}
+async function saveImage(title){
+ const field=$('#uploadFile'),file=field.files[0],submit=field.form.querySelector('button')
+ if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024**2)return fail('یک تصویر معتبر تا ۸ مگابایت انتخاب کنید.')
+ if(temporary)return fail('ذخیره تصاویر در این مرورگر امکان‌پذیر نیست.')
+ submit.disabled=true
+ const blob=URL.createObjectURL(file)
+ try{
+  const source=new Image();source.src=blob;await source.decode()
+  if(!field.isConnected||!SHEET.open)return
+  const ratio=Math.min(1,1400/Math.max(source.naturalHeight,source.naturalWidth))
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(source.naturalWidth*ratio));c.height=Math.max(1,Math.round(source.naturalHeight*ratio))
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(source,0,0,c.width,c.height)
+  const url=c.toDataURL('image/jpeg',.84)
+  if(JSON.stringify(db).length+url.length>2050000)return fail('فضای نسخه نمایشی پر است. عکس کوچک‌تری انتخاب کنید یا یک عکس شخصی بدون استفاده را بردارید.')
+  db.media.unshift({key:'local'+next(),title,url});commit('تصویر در کتابخانه این مرورگر ذخیره شد')
+ }catch{fail('امکان خواندن این تصویر وجود ندارد.')}finally{URL.revokeObjectURL(blob);submit.disabled=false}
+}
+function removeUpload(id){
+ if(db.types.some(x=>x.photos.includes(id))||[...db.sections,...db.services].some(x=>x.image===id))return fail('این تصویر در سایت، خدمات یا تور اتاق استفاده شده است. ابتدا تصویر را جایگزین کنید.')
+ confirmAction('این عکس از کتابخانه نمایشی مرورگر برداشته شود؟',()=>{db.media=db.media.filter(x=>x.key!==id);commit('تصویر از کتابخانه برداشته شد')})
+}
 function calendar(d){
  calMonth=d-dayMonth(d)+1
  const offset=(new Date(calMonth*DAY).getUTCDay()+1)%7
@@ -35,12 +58,13 @@ function calendar(d){
  if(!CAL.open)CAL.showModal()
 }
 function roomOpts(start,end,except,n){
- return db.rooms.filter(r=>n===r.n||r.state!=='fix'&&type(r.n).active&&!conflict(r.n,start,end,except)).map(r=>[r.n,`${fa(r.n)} · ${type(r.n).name}${r.state==='clean'?' (نظافت)':''}`])
+ return db.rooms.filter(r=>n===r.n||r.state!=='fix'&&type(r.n).active&&!conflict(r.n,start,end,except)).sort((a,b)=>start===nowDay()?Number(status(a)!=='free')-Number(status(b)!=='free'):0).map(r=>[r.n,`${fa(r.n)} · ${type(r.n).name}${start===nowDay()&&status(r)==='in'?' (پس از خروج)':r.state==='clean'?' (نظافت)':''}`])
 }
 function bookForm(id,n,g){
  const b=id?find('bookings',id):null,guestData=b?guest(b):find('guests',g)
  const start=b?.start??nowDay(),end=b?.end??start+1,choices=roomOpts(start,end,b?.id,b?.n)
  const rn=b?.n||(+n||choices[0]?.[0])
+ if(n&&!choices.some(x=>x[0]===+n))choices.unshift([+n,fa(n)+' · تغییر تاریخ لازم است'])
  const contact=guestData?pair('مهمان',esc(guestData.name)):`${select('existing','انتخاب مهمان',[['','مهمان جدید'],...db.guests.map(g=>[g.id,g.name+' · '+num(g.id)])],'')}<div id="newGuest">${row(field('name','نام و نام خانوادگی'),field('contact','تلفن (اختیاری)','','tel',''))}</div>`
  modal(b?'ویرایش رزرو':'رزرو جدید',form(`book:${b?.id||0}:${guestData?.id||0}`,contact+
  row(dateField('start','تاریخ ورود',start),dateField('end','تاریخ خروج',end))+
@@ -54,10 +78,14 @@ function calc(change=''){
  const f=$('form[data-job^="book:"]');if(!f)return
  const el=f.elements,b=find('bookings',f.dataset.job.split(':')[1])
  const start=+el.start.value,end=+el.end.value,prev=+el.n.value
- if(change==='date')el.n.innerHTML=opts(roomOpts(start,end,b?.id,b?.n),prev)
+ if(change==='date'){
+  const list=roomOpts(start,end,b?.id,b?.n)
+  if(prev&&!list.some(a=>a[0]===prev))list.unshift([prev,fa(prev)+' · رزرو شده'])
+  el.n.innerHTML=opts(list,prev)
+ }
  if(change==='n'||prev!==+el.n.value)el.rate.value=el.n.value?type(el.n.value).rate:0
  const amt=(end-start)*el.rate.value
- $('#calc').innerHTML=end<=start?'تاریخ خروج باید بعد از ورود باشد.':!el.n.value?'اتاق آزادی در این بازه وجود ندارد.':pair(num(end-start)+' شب اقامت',money(amt))+`<small>ظرفیت اتاق ${num(type(el.n.value).cap)} نفر</small>`
+ $('#calc').innerHTML=end<=start?'تاریخ خروج باید بعد از ورود باشد.':!el.n.value?'اتاق آزادی در این بازه وجود ندارد.':conflict(+el.n.value,start,end,b?.id)?'اتاق در این تاریخ رزرو است. تاریخ یا اتاق دیگری را انتخاب کنید.':pair(num(end-start)+' شب اقامت',money(amt))+`<small>ظرفیت اتاق ${num(type(el.n.value).cap)} نفر</small>`
 }
 function booking(id){
  const b=find('bookings',id),g=guest(b),due=balance(b),open=b.state==='booked',active=b.state==='in'
@@ -117,6 +145,7 @@ document.addEventListener('submit',event=>{
  for(const field of f.querySelectorAll('[required]'))if(!field.value.trim())return fail('همه فیلدهای ضروری را کامل کنید.')
  const b=find('bookings',id)
  switch(job){
+ case 'upload':return saveImage(v.title)
  case 'settings':
   db.info=v;return commit('مشخصات هتل ذخیره شد')
  case 'book':{
@@ -263,12 +292,15 @@ function act(a,id,arg,extra){
  case 'print':return window.print()
  case 'day':return modal('دریافت‌های '+date(+id,true),pair('جمع دریافت‌ها',money(income(+id)))+ledgerTable(db.ledger.filter(x=>x.day===+id)),true)
  case 'type':case 'staff':case 'section':case 'service':return editCatalog(a,id)
+ case 'upload':return mediaForm()
+ case 'photoView':return modal(imageOptions().find(x=>x[0]===id)[1],'<div class="fullPic">'+img(id)+'</div>'+(db.media.some(m=>m.key===id)?btn('removeUpload:'+id,'حذف از کتابخانه','btn danger full'):''),true)
+ case 'removeUpload':return removeUpload(id)
  case 'photo':return photoEditor(id)
  case 'move':{const j=+arg+Number(extra);[photos[j],photos[arg]]=[photos[arg],photos[j]];return photoEditor(id,false)}
  case 'remove':photos.splice(+arg,1);return photoEditor(id,false)
  case 'photosave':find('types',id).photos=photos.slice();return commit('تصاویر تور در پنل به‌روزرسانی شد')
  case 'preview':return preview()
- case 'contentExport':return download(JSON.stringify({hotel:db.info,sections:db.sections,services:db.services,rooms:db.types},null,2),'content.json','application/json')
+ case 'contentExport':return download(JSON.stringify({hotel:db.info,media:db.media,sections:db.sections,services:db.services,rooms:db.types},null,2),'content.json','application/json')
  case 'export':return exportFile()
  case 'backup':return download(JSON.stringify(db),'sample.json','application/json')
  case 'reset':return confirmAction('تغییرات همین پنل در این مرورگر پاک و نمونه اولیه بازیابی شود؟',()=>{db=seed(nowDay());commit('اطلاعات نمونه بازیابی شد')})
