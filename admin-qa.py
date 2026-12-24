@@ -21,13 +21,20 @@ def visit(p,r):
 
 with sync_playwright() as pw:
  b=pw.chromium.launch()
- p=b.new_page()
- p.on('pageerror',lambda e:print("ERROR",e))
- p.goto(root)
- p.set_default_timeout(5000)
- p.wait_for_selector("h1")
- for r in ['home','customers','tasks','cars','site','reports','settings','preview']:
-  p.goto(root+'#'+r)
-  p.wait_for_timeout(150)
-  print(r,p.locator("h1").first.text_content())
+ for width in (1440,390,320,768,1070):
+  p=b.new_page(viewport={'width':width,'height':900 if width>450 else 844},locale='fa-IR',has_touch=width<800,is_mobile=width<800)
+  p.on('pageerror',lambda e:print("ERROR",e))
+  p.goto(root)
+  p.set_default_timeout(5000)
+  p.wait_for_selector("h1")
+  for r in ['home','customers','tasks','cars','site','reports','settings','preview']:
+   p.goto(root+'#'+r)
+   p.wait_for_timeout(130)
+   if width in [1440,390] and r in ['home','cars','site','customers']:
+    snap(p,r+str(width))
+   print(width,r,p.locator("h1").first.text_content(),p.evaluate("document.documentElement.scrollWidth"))
+  visit(p,'customers')
+  p.locator('.records button').first.click()
+  if width in (1440,390):snap(p,'lead'+str(width))
+  p.close()
  b.close()
