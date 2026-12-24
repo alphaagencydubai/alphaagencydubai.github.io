@@ -31,7 +31,7 @@ const btn=(a,txt,icon='',cls='btn',extra='')=>`<button type="button" class="${cl
 const ib=(a,icon,label,cls='ib')=>btn(a,'',icon,cls,`aria-label="${esc(label)}" title="${esc(label)}"`)
 const link=(hash,title='مشاهده همه')=>`<a class="link" href="#${hash}">${title}${I('left',15)}</a>`
 const pill=(txt,col='blue')=>`<span class="pill ${col}">${esc(txt)}</span>`
-const pic=(c,cls='')=>c?.pic>=0?`<span class="photo p${c.pic} ${cls}" role="img" aria-label="${esc(c.name)}"></span>`:`<span class="photo none ${cls}">${I('car',28)}</span>`
+const pic=(c,cls='')=>c?.image?.startsWith('data:image/jpeg;base64,')?`<img alt="${esc(c.name)}" class="photo custom ${cls}" src="${esc(c.image)}">`:c?.pic>=0?`<span class="photo p${c.pic} ${cls}" role="img" aria-label="${esc(c.name)}"></span>`:`<span class="photo none ${cls}">${I('car',28)}</span>`
 const avatar=l=>`<span class="avatar ${['sky','purple','green','orange','blue'][l.agent%5]}">${esc(l.name.split(/\s+/).slice(0,2).map(x=>x.slice(0,1)).join('‌'))}</span>`
 const person=l=>`<span class="person">${avatar(l)}<span><b>${esc(l.name)}</b><small dir="ltr">${esc(fa(l.phone))}</small></span></span>`
 const vehicle=c=>`<span class="person">${pic(c)}<b dir="ltr">${esc(c?.name||'بدون مدل')}</b></span>`
@@ -133,7 +133,7 @@ function table(list,short=false){
  return `<div class="records ${short?'slim':''}"><div class="tr th"><span>نام مشتری</span><span>خودروی درخواستی</span><span>شعبه</span><span>کارشناس</span><span>وضعیت</span><span></span></div>${list.map(l=>`<button class="tr" data-a="show:${l.id}">${person(l)}${vehicle(car(l.model))}<span class="place">${esc(db.branches[l.branch].name)}</span><span class="seller">${esc(db.team[l.agent])}</span>${pill(stages[l.stage],colors[l.stage])}${I('left',16)}</button>`).join('')}</div>`
 }
 function dashboard(){
- const list=todos().filter(t=>t.date===today()),ls=people()
+ const list=todos().filter(t=>t.date===today()).sort((a,b)=>+a.done-+b.done),ls=people()
  return header(primary('customer','مشتری جدید'))+metrics()+`<div class="overview">${chart()}<section class="panel agenda">${panelTitle('برنامه امروز',link('tasks'))}<div class="planlist">${agenda(list.slice(0,4),true)}</div></section></div><section class="panel last">${panelTitle('آخرین درخواست‌ها',link('customers'))}${table(ls.slice(0,5),true)}</section>`
 }
 const entries=(a,all='همه')=>[[-1,all],...a.map((v,i)=>[i,v])]
@@ -259,6 +259,39 @@ function taskForm(id='',leadid=''){
  sel('تاریخ','date',arr,t?.date||today(),true)+field('یادداشت',note('note',t?.note||''),true)+(t?`<label class="checkline wide"><input type="checkbox" name="finished" ${t.done?'checked':''}> انجام شده</label>`:''),
  t?'ذخیره تغییرات':'ثبت پیگیری',t?ib('deleteTask:'+id,'trash','حذف پیگیری','ib danger'):''))
 }
+
+async function uploadPhoto(input){
+ const f=input.form, file=input.files[0],status=$('.imageStatus',f),button=$('[type=submit]',f)
+ if(!file)return
+ input.setCustomValidity('')
+ if(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>12*1024*1024){
+  input.value='';status.textContent='یک تصویر JPG، PNG یا WebP تا ۱۲ مگابایت انتخاب کنید.';return
+ }
+ const u=URL.createObjectURL(file),im=new Image()
+ button.disabled=true;status.textContent='در حال آماده‌سازی عکس…'
+ try{
+  im.src=u;await im.decode()
+  const canvas=document.createElement('canvas')
+  const r=Math.min(1,1200/im.naturalWidth,900/im.naturalHeight)
+  canvas.width=Math.max(1,Math.round(im.naturalWidth*r))
+  canvas.height=Math.max(1,Math.round(im.naturalHeight*r))
+  const g=canvas.getContext('2d')
+  g.fillStyle='#edf2f8';g.fillRect(0,0,canvas.width,canvas.height);g.drawImage(im,0,0,canvas.width,canvas.height)
+  let src=canvas.toDataURL('image/jpeg',.80)
+  if(src.length>480000)src=canvas.toDataURL('image/jpeg',.58)
+  if(src.length>600000)throw new Error()
+  f.localPhoto=src
+  const sel=$('[name=pic]',f)
+  if(!$('option[value="-2"]',sel))sel.add(new Option('عکس انتخابی','-2'))
+  sel.value='-2'
+  status.innerHTML=pic({image:src,name:'تصویر انتخابی'})+'عکس آماده ذخیره است.'
+ }catch{
+  status.textContent='نشد عکس را باز کرد. فایل کوچک‌تری انتخاب کنید.'
+ }finally{
+  URL.revokeObjectURL(u);button.disabled=false;input.value=''
+ }
+}
+
 function carForm(id){
  const c=car(id)||{name:'',fa:'',paint:'',trim:'',branch:Math.max(branch,0),pic:-1,year:2025,price:'',status:0,show:false,desc:''}
  popup(id?'ویرایش خودرو':'افزودن خودرو',form('vehicle',id,
@@ -266,7 +299,8 @@ function carForm(id){
  field('سال مدل (میلادی)',input('year',c.year,'dir="ltr" inputmode="numeric" required'))+field('رنگ بدنه',input('paint',c.paint,req))+
  field('تیپ خودرو',input('trim',c.trim))+sel('شعبه','branch',branchList(),c.branch)+
  field('قیمت به تومان',input('price',c.price,'inputmode="numeric" placeholder="استعلام قیمت"'))+sel('وضعیت','status',stocks,c.status)+
- sel('تصویر ویترین','pic',[[-1,'بدون تصویر'],...models.map((m,i)=>[i,m[0]])],c.pic,true)+
+ sel('تصویر ویترین','pic',[...(c.image?[[-2,'عکس انتخابی']]:[]),[-1,'بدون تصویر'],...models.map((m,i)=>[i,m[0]])],c.image?-2:c.pic,true)+
+ `<div class="wide upload"><label>بارگذاری عکس خودرو<input aria-label="بارگذاری عکس خودرو" type="file" id="uploadPhoto" accept="image/jpeg,image/png,image/webp"></label><span class="imageStatus" aria-live="polite">${c.image?pic(c):'JPG، PNG یا WebP تا ۱۲ مگابایت'}</span></div>`+
  field('متن معرفی',note('desc',c.desc,2),true)+`<label class="checkline wide"><input type="checkbox" name="listed" ${c.show?'checked':''}> نمایش در پیش‌نمایش سایت</label>`,
  id?'ذخیره خودرو':'ثبت خودرو',id&&!db.leads.some(l=>l.model===id)?ib('deleteCar:'+id,'trash','حذف خودرو','ib danger'):''))
 }
@@ -371,6 +405,8 @@ function submitForm(f){
   if(!Number.isInteger(v.year)||v.year<1900||v.year>2100)return invalid(f,'year','سال میلادی ۴ رقمی وارد کنید.')
   if(v.price&&!/^[1-9][0-9]{0,14}$/.test(v.price))return invalid(f,'price','قیمت را به تومان و به‌صورت عدد مثبت وارد کنید.')
   v.show=!!v.listed;delete v.listed
+  v.image=v.pic===-2?(f.localPhoto||c?.image):''
+  if(v.image&&db.cars.filter(x=>x.id!==id).reduce((n,x)=>n+(x.image?.length||0),v.image.length)>3400000)return invalid(f,'pic','فضای عکس‌های دمو پر است. عکس کوچک‌تری انتخاب کنید یا تصویری را از ویترین بردارید.')
   if(c)Object.assign(c,v);else db.cars.unshift({id:uid(),...v})
   if(branch>=0&&branch!==v.branch)setBranch(v.branch)
   q='';filter=-1;msg='خودرو ذخیره شد'
@@ -399,6 +435,7 @@ document.addEventListener('input',({target:t})=>{
  if(t.name==='filterText'){q=t.value;page=0;$('#results').innerHTML=route==='customers'?leadResults():carsResults()}
 })
 document.addEventListener('change',({target:t})=>{
+ if(t.id==='uploadPhoto')return uploadPhoto(t)
  if(t.name==='stageQuick'){
   const l=lead($('#leadid').value);l.stage=+t.value
   historyItem(l,'تغییر وضعیت به '+stages[l.stage]);save('وضعیت فروش به‌روز شد');render();showLead(l.id);return
