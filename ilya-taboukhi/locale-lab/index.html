@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>One number in 16 locales | Ilya Taboukhi</title><meta name="description" content="What changes when two pieces of software display 12345678? I compared 16 locale settings in Node.js and macOS. Three produced different text. Try your own browser below.">
 <link rel="canonical" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/"><link rel="alternate" hreflang="fa" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/fa.html"><link rel="alternate" hreflang="en" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/"><link rel="alternate" hreflang="x-default" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/">
-<meta property="og:type" content="article"><meta property="og:title" content="One number in 16 locales | Ilya Taboukhi"><meta property="og:url" content="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/"><meta property="og:description" content="What changes when two pieces of software display 12345678? I compared 16 locale settings in Node.js and macOS. Three produced different text. Try your own browser below."><meta property="og:image" content="https://alphaagencydubai.github.io/ilya-taboukhi/ilya-taboukhi.jpg">
+<meta property="og:type" content="article"><meta property="og:title" content="One number in 16 locales | Ilya Taboukhi"><meta property="og:url" content="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/"><meta property="og:description" content="What changes when two pieces of software display 12345678? I compared 16 locale settings in Node.js and macOS. Three produced different text. Try your own browser below.">
 <link rel="author" href="https://alphaagencydubai.github.io/ilya-taboukhi/"><link rel="stylesheet" href="lab.css"><link rel="icon" href="../mark.svg"><script defer src="lab.js"></script>
 <script type="application/ld+json">
 {
@@ -23,9 +23,9 @@
         "alternateName": "ایلیا تبوخی",
         "url": "https://alphaagencydubai.github.io/ilya-taboukhi/"
       },
-      "image": "https://alphaagencydubai.github.io/ilya-taboukhi/ilya-taboukhi.jpg",
+      "image": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/figure-en.png",
       "datePublished": "2026-12-23T18:30:20+03:30",
-      "dateModified": "2026-12-24T15:21:12+03:30",
+      "dateModified": "2026-12-25T00:00:00+03:30",
       "mainEntityOfPage": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/",
       "hasPart": {
         "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/#data"
@@ -69,17 +69,23 @@
           "encodingFormat": "application/json"
         }
       ],
-      "license": "https://alphaagencydubai.github.io/ilya-taboukhi/data-terms/v1/"
+      "license": "https://alphaagencydubai.github.io/ilya-taboukhi/data-terms/v1/",
+      "image": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/figure-en.png"
     }
   ]
 }
 </script>
+<meta property="og:image" content="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/figure-en.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Node.js and macOS displayed the two test numbers differently in 3 of 16 locales. The differing locales were ur-PK, de-CH and bn-BD."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/figure-en.png">
 </head><body id="top"><header><a class="brand" href="../" rel="author"><img src="../mark.svg" width="35" height="35" alt="">Ilya Taboukhi</a><a id="lang" lang="fa" hreflang="fa" href="fa.html">فارسی</a></header>
 <main><article><div class="intro"><p class="eyebrow">Release 1 · 23 December 2026 · <a rel="author" href="../">Ilya Taboukhi</a></p><h1>Two ways to print the same number</h1><p class="lead">What changes when two pieces of software display 12345678? I compared 16 locale settings in Node.js and macOS. Three produced different text. Try your own browser below.</p></div>
 <section class="panel" aria-label="Test the first number in your browser">
 <div class="tool"><label for="locale">Language and region <select id="locale" dir="auto"><option value="fa-IR">Persian · Iran · fa-IR</option><option value="ar-AE">Arabic · UAE · ar-AE</option><option value="ar-SA">Arabic · Saudi Arabia · ar-SA</option><option value="ar-EG">Arabic · Egypt · ar-EG</option><option value="ur-PK" selected>Urdu · Pakistan · ur-PK</option><option value="tr-TR">Turkish · Türkiye · tr-TR</option><option value="it-IT">Italian · Italy · it-IT</option><option value="de-CH">German · Switzerland · de-CH</option><option value="en-CA">English · Canada · en-CA</option><option value="fr-CA">French · Canada · fr-CA</option><option value="fr-FR">French · France · fr-FR</option><option value="en-IN">English · India · en-IN</option><option value="bn-BD">Bengali · Bangladesh · bn-BD</option><option value="en-GB">English · UK · en-GB</option><option value="en-US">English · US · en-US</option><option value="ja-JP">Japanese · Japan · ja-JP</option></select></label><a id="sampleLink" href="#ur-PK">Link to this example</a></div>
 <div aria-live="polite"><div class="pair"><div class="tile" dir="ltr"><small>Node.js · Intl</small><strong id="node-value">12,345,678</strong><div class="mono"><span id="node-code">U+002C</span> &nbsp; parseInt → <b id="node-parse">12</b></div></div><div class="tile" dir="ltr"><small>macOS · Foundation</small><strong id="mac-value">1,23,45,678</strong><div class="mono"><span id="mac-code">U+002C</span> &nbsp; parseInt → <b id="mac-parse">1</b></div></div></div>
 <div class="result"><p>Your browser &nbsp; <bdi dir="ltr" id="live">—</bdi> &nbsp; <span id="match"></span></p><p id="detail"></p></div></div></section>
+<figure style="max-width:760px;margin:clamp(24px,5vw,52px) auto;display:block;border:0;padding:0">
+<a href="figure-en.png" style="display:block;border:0"><img loading="lazy" decoding="async" style="width:100%;height:auto;display:block;border:1px solid #bbc9bf;border-radius:12px" width="1200" height="630" src="figure-en.png" alt="Node.js and macOS displayed the two test numbers differently in 3 of 16 locales. The differing locales were ur-PK, de-CH and bn-BD."></a>
+<figcaption style="font-size:0.94rem;line-height:1.8;margin-top:12px">Research and synthetic examples by Ilya Taboukhi · <a href="figure-en.png" download>Full-size chart</a><br>
+Cite this study · <a href="reference-en.bib" download dir="ltr">BibTeX</a> · <a href="reference-en.ris" download dir="ltr">RIS</a> · <a href="https://github.com/alphaagencydubai/alphaagencydubai.github.io/tree/2c46e03b609ad93a4d8ca91ca15b2cdeb243db15/ilya-taboukhi/locale-lab">Original data and method</a></figcaption></figure>
 <section class="copy"><h2>Three differences worth checking</h2><div><p>The Urdu setting for Pakistan is a useful test case. The Mac printed <bdi>1,23,45,678</bdi>. Node printed <bdi>12,345,678</bdi>. The two strings describe exactly the same integer. The first group ends in a different place.</p><p>For German in Switzerland the difference is just a stroke. Node used a straight apostrophe (<bdi>U+0027</bdi>) and macOS used a curved one (<bdi>U+2019</bdi>). For Bengali in Bangladesh, the two agreed on grouping but used different digit sets.</p><p>The two Persian outputs matched. If you paste <bdi>۱۲٬۳۴۵٬۶۷۸</bdi> into a field that calls JavaScript <code>parseInt</code> directly, it still returns <bdi>NaN</bdi>. Correct display and correct input handling need separate tests.</p></div></section>
 <section><h2>The first amount, side by side</h2><div class="tgrid"><table><thead><tr><th scope="col">Setting</th><th scope="col">Language</th><th scope="col">Node.js</th><th scope="col">macOS</th><th scope="col">Compare</th></tr></thead><tbody><tr><th scope="row"><bdi>fa-IR</bdi></th><td>Persian · Iran</td><td><bdi dir="ltr">۱۲٬۳۴۵٬۶۷۸</bdi></td><td><bdi dir="ltr">۱۲٬۳۴۵٬۶۷۸</bdi></td><td>The same text</td></tr>
 <tr><th scope="row"><bdi>ar-AE</bdi></th><td>Arabic · UAE</td><td><bdi dir="ltr">12,345,678</bdi></td><td><bdi dir="ltr">12,345,678</bdi></td><td>The same text</td></tr>

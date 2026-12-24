@@ -25,15 +25,26 @@ function render(){
     badge.textContent=hit?label('Found the hyphen','خط تیره پیدا شد'):s.includes('−')?label('Missed · Unicode minus (U+2212)','پیدا نشد · علامت منفی یونیکد (U+2212)'):s.includes('(')&&s.includes(')')?label('Missed · parentheses','پیدا نشد · پرانتز'):label('Missed · no ASCII hyphen','خط تیرهٔ ساده پیدا نشد')
     byId(style+'Points').textContent=Array.from(s,c=>'U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')).join(' ')
   }
-  byId('share').href='#'+tag
-  byId('translation').href=(fa?'./':'fa.html')+'#'+tag
+  const fragment='#'+tag+(browser?'~local':'')
+  byId('share').href=fragment
+  byId('translation').href=(fa?'./':'fa.html')+fragment
 }
 function readHash(){
-  const tag=location.hash.slice(1)
-  if(Object.hasOwn(frozen,tag))loc.value=tag
+  const match=/^#([a-z]{2}-[A-Z]{2})(~local)?$/.exec(location.hash)
+  if(match && Object.prototype.hasOwnProperty.call(frozen,match[1])){
+    loc.value=match[1]
+    source.value=match[2]?'local':'recorded'
+  }else if(!location.hash){
+    loc.value='fa-IR'
+    source.value='recorded'
+  }
   render()
 }
-loc.addEventListener('change',()=>{render();history.replaceState(null,'','#'+loc.value)})
-source.addEventListener('change',render)
+function updateChoice(){
+  render()
+  history.replaceState(null,'',byId('share').getAttribute('href'))
+}
+loc.addEventListener('change',updateChoice)
+source.addEventListener('change',updateChoice)
 window.addEventListener('hashchange',readHash)
 readHash()
