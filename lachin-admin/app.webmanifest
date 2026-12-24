@@ -1,0 +1,35 @@
+{
+  "id": "./",
+  "scope": "./",
+  "start_url": "./",
+  "name": "Lachin Admin",
+  "short_name": "Lachin Admin",
+  "lang": "fa",
+  "dir": "rtl",
+  "description": "مدیریت فروش، مشتریان و ویترین لاچین خودرو",
+  "background_color": "#f4f7fc",
+  "theme_color": "#101f35",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "مشتریان",
+      "url": "./#customers"
+    },
+    {
+      "name": "پیگیری‌ها",
+      "url": "./#tasks"
+    }
+  ]
+}
