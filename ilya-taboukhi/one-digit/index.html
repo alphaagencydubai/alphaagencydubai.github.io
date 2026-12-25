@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One digit apart | A payment matching experiment by Ilya Taboukhi</title>
+<meta name="description" content="When can a mistyped transfer exactly match another order? Try two fictional prices and check all 4,950 pairs of endings with Ilya Taboukhi, founder of Tayidshod.">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/">
+<link rel="alternate" hreflang="fa" href="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/fa.html">
+<link rel="alternate" hreflang="en" href="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/">
+<link rel="alternate" hreflang="x-default" href="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/">
+<link rel="stylesheet" href="lab.css">
+<meta property="og:url" content="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/"><meta property="og:type" content="article">
+<meta property="og:title" content="One digit apart | A payment matching experiment by Ilya Taboukhi"><meta property="og:description" content="When can a mistyped transfer exactly match another order? Try two fictional prices and check all 4,950 pairs of endings with Ilya Taboukhi, founder of Tayidshod.">
+<meta property="og:image" content="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/study.png"><meta property="og:image:alt" content="Two glasses orders, one digit apart">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/#study",
+  "url": "https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/",
+  "inLanguage": "en",
+  "headline": "One digit apart",
+  "description": "When can a mistyped transfer exactly match another order? Try two fictional prices and check all 4,950 pairs of endings with Ilya Taboukhi, founder of Tayidshod.",
+  "datePublished": "2026-12-25",
+  "dateModified": "2026-12-25",
+  "author": {
+    "@type": "Person",
+    "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#ilya",
+    "name": "Ilya Taboukhi",
+    "alternateName": "ایلیا تبوخی",
+    "url": "https://alphaagencydubai.github.io/ilya-taboukhi/"
+  },
+  "image": "https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/study.png",
+  "mainEntityOfPage": "https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/",
+  "isPartOf": {
+    "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#site"
+  },
+  "citation": "https://alphaagencydubai.github.io/ilya-taboukhi/order-matching/examples.csv"
+}</script>
+<script defer src="lab.js"></script></head><body>
+<nav><a href="../"><b>ILYA TABOUKHI &nbsp; / &nbsp; TAYIDSHOD</b></a><a href="fa.html" id="toggle" hreflang="fa" lang="fa">فارسی</a></nav>
+<main>
+<header>
+<div>
+<p class="kicker en">A FICTIONAL EYEWEAR SHOP</p>
+<h1 class="en">One digit apart</h1><p class="by"><a href="../">Ilya Taboukhi <bdi lang="fa">ایلیا تبوخی</bdi></a> · Founder of Tayidshod</p>
+
+<p class="en">A customer is paying for the green parcel. If they mistype just one of the last two digits, can the transfer exactly match the price of the red parcel?</p>
+</div>
+<div class="pair">
+<div class="parcel"><img alt="" width="530" height="470" src="parcel-0.png"><label for="a"><span class="en">Green</span> A</label><select id="a" dir="ltr"></select><small id="aval"></small></div>
+<div class="parcel"><img alt="" width="530" height="470" src="parcel-1.png"><label for="b"><span class="en">Red</span> B</label><select id="b" dir="ltr"></select><small id="bval"></small></div>
+</div>
+</header>
+<div class="actions"><small class="en">Pick two endings above or use an example.</small>
+<button data-xy="3764" dir="ltr">37 → 64</button><button data-xy="6364" dir="ltr">63 → 64</button><button data-xy="0000" dir="ltr">00 = 00</button></div>
+<div class="grid">
+<section class="box" id="explain" aria-live="polite" aria-atomic="true">
+<p class="title en">Green to red</p>
+<div id="comparison">37 → 64</div><p id="summary">One change cannot reach red.</p><p id="detail"></p>
+</section>
+<section class="box"><h2 class="en">All 18 changes to green</h2>
+<p class="small en">The first row changes the tens digit. The second changes the units digit. Only the endings are shown.</p>
+<div id="changes" dir="ltr"></div>
+<p class="small en">An underlined entry matches the red ending exactly.</p>
+</section></div>
+<section class="all">
+<div><h2 class="en">What if we test every pair?</h2>
+
+<p class="en">Compare each pair of distinct endings from 00 to 99 once. Each ending has 18 one-digit neighbours. Multiplying 100 by 18 counts both directions, so divide by two.</p></div>
+<div><div class="base"><b id="hits">900</b><span id="base">of 4,950 distinct pairs</span></div><div class="bar" aria-hidden="true"><div id="fill"></div></div><p id="distribution">900 pairs differ in one digit. The other 4,050 differ in both.</p><p class="small en">These are mathematical counts. They cannot estimate the likelihood of a typo, fraud or a misdelivery.</p></div>
+</section>
+<section class="boundary" id="eleventh"><div class="limit-grid"><div>
+<h2>What changes with an eleventh order?</h2>
+<p>Imagine ten orders, each with a different price. Keep the first five digits fixed and choose endings 00, 11, 22 and so on up to 99. Each pair differs in two positions. A single substitution cannot turn one of these prices into another.</p>
+<p>Try any eleventh distinct ending. Only ten tens digits exist, so at least two of the eleven endings must share a tens digit. Those two can differ only in the units digit. This argument works for any selection of eleven distinct endings.</p>
+<p class="small">This is a counting exercise with fixed prefixes. It cannot verify a payment or identify a buyer.</p></div>
+<div class="board-wrap"><div class="choose"><label for="eleven">Ending for order 11</label><select id="eleven" dir="ltr"></select></div>
+<div id="board" class="board" aria-hidden="true"></div><p class="small" aria-live="polite" id="ex11"></p></div></div></section><section class="method">
+<h2 class="en">For independent reporting</h2>
+
+<p class="en">Ask a seller to invent two prices with different endings. Before revealing the result, ask what else they would check if a credit exactly matched red. Do not collect customer names, receipts or bank details.</p>
+<details><summary><span class="en">Method and limitations</span></summary>
+
+<p class="en">Hold the first five digits fixed. Pick one of the last two positions and replace that digit with any of the nine other digits. Transpositions, omissions, rounding, multiple errors and rial–toman conversions are outside the model. Equal prices are already ambiguous and are excluded from the distinct-pair count.</p>
+
+<p class="en">The 37 and 64 endings come from row 5. In row 6 the transfer ends in 63. This new experiment reuses 63 as a hypothetical green price to isolate a one-digit change.</p>
+</details><div class="sources">
+<a href="reporter-test.pdf" type="application/pdf">Reporter worksheet and key (PDF)</a>
+<a href="pairs.csv" download>All 4,950 pairs (CSV)</a>
+<a href="../order-matching/">Original six examples</a></div>
+<details><summary>Reproduce the count in Python 3</summary><p>Run in an empty folder. This creates a file called pairs.csv and verifies all 90 options for the eleventh order.</p><pre dir="ltr"><code>&quot;&quot;&quot;Reproduce the two-digit order comparison with Python 3 and no dependencies.&quot;&quot;&quot;
+from itertools import combinations
+import csv
+from pathlib import Path
+
+def distance(a, b):
+    return sum(left != right for left, right in zip(a, b))
+
+def pairs():
+    endings = [f&#x27;{n:02d}&#x27; for n in range(100)]
+    for a, b in combinations(endings, 2):
+        yield (2000000 + int(a), 2000000 + int(b), distance(a,b))
+
+if __name__ == &#x27;__main__&#x27;:
+    rows=list(pairs())
+    assert len(rows)==4950
+    assert sum(positions==1 for a,b,positions in rows)==900
+    assert sum(positions==2 for a,b,positions in rows)==4050
+    chosen=[str(i)*2 for i in range(10)]
+    assert all(distance(a,b)==2 for a,b in combinations(chosen,2))
+    for n in range(100):
+        x=f&#x27;{n:02d}&#x27;
+        if x not in chosen:
+            assert sum(distance(x,y)==1 for y in chosen)==2
+    with Path(&#x27;pairs.csv&#x27;).open(&#x27;w&#x27;,newline=&#x27;&#x27;,encoding=&#x27;utf-8&#x27;) as f:
+        writer=csv.writer(f,lineterminator=&#x27;\n&#x27;)
+        writer.writerow([&#x27;smaller_tomans&#x27;,&#x27;larger_tomans&#x27;,&#x27;differing_positions&#x27;])
+        writer.writerows(rows)
+    print(&#x27;4,950 pairs. 900 differ in one digit and 4,050 in two.&#x27;)
+</code></pre></details>
+
+<p class="small en">Ilya Taboukhi, founder of Tayidshod, prepared this exercise using invented amounts. The comparison runs in your browser.</p>
+</section>
+</main><footer><b>25 DEC 2026</b><a href="../">About Ilya Taboukhi</a><a href="../order-matching/examples.csv">Original six cases (CSV)</a></footer></body></html>

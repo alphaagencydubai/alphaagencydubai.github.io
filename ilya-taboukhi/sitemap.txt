@@ -12,3 +12,5 @@ https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/
 https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/fa.html
 https://alphaagencydubai.github.io/ilya-taboukhi/sign-test/
 https://alphaagencydubai.github.io/ilya-taboukhi/sign-test/fa.html
+https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/
+https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/fa.html
