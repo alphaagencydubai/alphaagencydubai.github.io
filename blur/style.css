@@ -539,3 +539,21 @@ dialog .inside{overflow-wrap:anywhere}
 .usual .primary{max-width:100%;white-space:normal;flex-wrap:wrap;gap:4px 8px;padding-block:9px}
 [dir=rtl] .sub h1{letter-spacing:0}
 @media(max-width:650px){.inside .x{width:44px;height:44px}.sheetin>.x{width:44px;height:44px;right:14px;top:14px}}
+
+/* A focused note must stay visible above compact viewports and software keyboards. */
+.schedule .bill{position:static}
+.field input{scroll-margin-block:16px 32px}
+.schedule .field:focus-within{color:#ffcc9c}
+@media(max-height:745px){
+ .schedule{padding-top:29px}
+ .schedule .return{margin-top:-12px;margin-bottom:4px}
+ .schedule>h2{font-size:25px;margin-bottom:4px}
+ .schedule .advice{margin-top:5px;font-size:13px}
+ .schedule .slots{margin:12px 0 8px}
+ .schedule .time{padding-block:9px}
+ .schedule .field{margin-top:11px;font-size:13px}
+ .schedule .field input,.schedule .otherTime{height:44px;margin-top:4px}
+ .schedule .fine{font-size:12px;margin-block:10px}
+ .schedule .summary{padding-block:12px}
+ .schedule .primary{min-height:48px}
+}

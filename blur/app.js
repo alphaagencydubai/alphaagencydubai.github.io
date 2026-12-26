@@ -233,6 +233,7 @@ function render(force=false){
 }
 let closing;
 function panel(body,focus=true){
+ $('#toast').classList.remove('on');
  clearTimeout(closing);sheet.classList.remove('closing');
  if(!sheet.open)focusBefore=document.activeElement;
  const scroll=focus?0:sheet.scrollTop;
@@ -335,7 +336,11 @@ function review(){
  if(!rows.length){navigate('order',true);return}
  if(!selectedTime){navigate('pickup',true);return}
  const where=o?o.buyer:buyer,note=o?o.notes:notes;
- panel('<div class="inside">'+action('backtimes',ic('prev')+t('Edit time','ویرایش زمان'),'inline return')+'<h2 id="sheetTitle">'+t('Review pickup','مرور سفارش')+'</h2><div class="timecard">'+ic('pickup')+'<b>'+whenText(selectedTime)+'</b><small>'+address()+'</small></div>'+recap(rows)+(where?'<p>'+clean(where)+'</p>':'')+(note?'<p>'+clean(note)+'</p>':'')+'<p class="fine">'+sample()+'</p><div class="bill"><div class="row sum">'+t('Pay at pickup','پرداخت هنگام تحویل')+price(total(rows))+'</div>'+action('confirm',o?t('Save new time','ثبت زمان جدید'):t('Place demo order','ثبت سفارش آزمایشی'),'primary wide')+'</div></div>');
+ panel('<div class="inside">'+action('backtimes',ic('prev')+t('Edit time','ویرایش زمان'),'inline return')+'<h2 id="sheetTitle">'+t('Review pickup','مرور سفارش')+'</h2><div class="timecard">'+ic('pickup')+'<b>'+whenText(selectedTime)+'</b><small>'+address()+'</small></div>'+recap(rows)+personalNote(where,note)+'<p class="fine">'+sample()+'</p><div class="bill"><div class="row sum">'+t('Pay at pickup','پرداخت هنگام تحویل')+price(total(rows))+'</div>'+action('confirm',o?t('Save new time','ثبت زمان جدید'):t('Place demo order','ثبت سفارش آزمایشی'),'primary wide')+'</div></div>');
+}
+function personalNote(who,note){
+ const line=(label,value)=>value?'<p>'+label+' · <bdi>'+clean(value)+'</bdi></p>':'';
+ return line(t('Name','نام'),who)+line(t('Note','یادداشت'),note)
 }
 function recap(rows){
  return rows.map(r=>'<div class="recap">'+photoFor(r.id)+'<div><span>'+number(r.q)+' × '+entry(r)+'</span><small>'+alternate(r)+'</small></div>'+price(unit(r)*r.q)+'</div>').join('')
@@ -362,7 +367,7 @@ function ordersPage(){
  let html=data.orders.map(o=>{
   const active=!o.cancelled&&!o.done&&o.when+3600000>Date.now();
   let state=o.cancelled?t('Cancelled','لغو شده'):o.done?t('Collected','دریافت شده'):active?liveLabel(o):t('Time passed','زمان گذشته');
-  return '<article class="receipt"><div class="row"><strong>'+t('Demo','آزمایشی')+' <bdi>#'+o.code+'</bdi></strong><span class="eta" '+(active?'data-eta="'+o.code+'"':'')+'>'+state+'</span></div><h2>'+whenText(o.when)+'</h2><p>'+address()+'</p>'+recap(o.rows)+(o.buyer?'<p>'+clean(o.buyer)+'</p>':'')+(o.notes?'<p>'+clean(o.notes)+'</p>':'')+'<div class="row sum">'+t('Total','مجموع')+price(total(o.rows))+'</div><div class="receipt-actions">'+(active?action('collected:'+o.code,ic('ok')+t('Collected','دریافت کردم'),'primary')+action('reschedule:'+o.code,t('Change time','تغییر زمان'),'inline')+action('cancel:'+o.code,t('Cancel','لغو سفارش'),'inline'):action('reorder:'+o.code,t('Order again','سفارش دوباره'),'primary'))+'</div></article>'
+  return '<article class="receipt"><div class="row"><strong>'+t('Demo','آزمایشی')+' <bdi>#'+o.code+'</bdi></strong><span class="eta" '+(active?'data-eta="'+o.code+'"':'')+'>'+state+'</span></div><h2>'+whenText(o.when)+'</h2><p>'+address()+'</p>'+recap(o.rows)+personalNote(o.buyer,o.notes)+'<div class="row sum">'+t('Total','مجموع')+price(total(o.rows))+'</div><div class="receipt-actions">'+(active?action('collected:'+o.code,ic('ok')+t('Collected','دریافت کردم'),'primary')+action('reschedule:'+o.code,t('Change time','تغییر زمان'),'inline')+action('cancel:'+o.code,t('Cancel','لغو سفارش'),'inline'):action('reorder:'+o.code,t('Order again','سفارش دوباره'),'primary'))+'</div></article>'
  }).join('');
  return '<div class="wrap sub history"><h1>'+t('Orders','سفارش‌ها')+'</h1>'+(html?'<p class="fine">'+sample()+'</p>'+html:'<div class="empty">'+ic('pickup')+'<h2>'+t('Plan a pickup','سفارش بیرون‌بر')+'</h2><p>'+t('Choose your items and select a time to collect them at Blur.','از منو انتخاب کن و زمان دریافت سفارشت را مشخص کن.')+'</p>'+action('ahead',t('Order ahead','سفارش آنلاین'),'primary')+'</div>')+'</div>'
 }
