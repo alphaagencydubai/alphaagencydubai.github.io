@@ -159,3 +159,6 @@ dialog::backdrop{background:#2016145e;-webkit-backdrop-filter:blur(6px);backdrop
 }
 @media(max-width:365px){:root{--tab:16.75vw;--bubble:55px}.hero .actions{gap:16px}.hero .primary{padding-inline:14px;gap:11px}.hero h1{font-size:29px}.callHero,.btn,.description .btn{font-size:13px}.btn{padding-inline:12px}.callLine{font-size:13px;gap:6px}.callLine bdi{font-size:14px}.times span{font-size:12px}.category span{font-size:13px}.category{flex-basis:43vw}.logo span{font-size:22px}.logo small{font-size:5.6px}.footLinks{gap:8px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}.splash{display:none}}
+
+@media(max-width:660px){.explore,.catalog{width:100%;padding-inline:var(--edge)}}
+@media(max-width:839px){nav.folded{width:var(--bubble)}nav.folded .rail{transform:translate3d(calc(25% * var(--pos,0) + (var(--tab) + 2 * var(--pad) - var(--bubble)) / 2),0,0)}}

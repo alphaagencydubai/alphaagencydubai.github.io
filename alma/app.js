@@ -227,7 +227,8 @@ function init(){
   if(travel< -23){travel=0;fold(false)}
  }
  addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(scrollFrame)},{passive:true});
- addEventListener('resize',()=>{travel=0;prevY=scrollY;fold(false);syncStrips()},{passive:true});
+ let previousWidth=innerWidth;
+ addEventListener('resize',()=>{if(previousWidth===innerWidth)return;previousWidth=innerWidth;travel=0;prevY=scrollY;fold(false);syncStrips()},{passive:true});
  nav.addEventListener('pointerdown',e=>{
   if(!mobile.matches||e.button!==0||!e.isPrimary||nav.classList.contains('folded'))return;
   pressed={id:e.pointerId,x:e.clientX,moved:false};
