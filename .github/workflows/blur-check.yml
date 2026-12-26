@@ -12,6 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: dd6f5a9b5468125aa54bc82ff2ded443dc484cd9
           sparse-checkout: |
             blur
             tools/bespoke
@@ -42,6 +43,13 @@ jobs:
           (async()=>{
           const b=await chromium.launch({channel:'chrome'}),base='https://alphaagencydubai.github.io/blur/';
           try{
+          let released=false;
+          for(let attempt=0;attempt<32;attempt++){
+            const html=await (await fetch(base+'?release=4&check='+attempt)).text();
+            if(html.includes('app.js?v=4')){released=true;break}
+            await new Promise(resolve=>setTimeout(resolve,5000));
+          }
+          assert(released);
           for(const [width,height] of [[390,844],[320,640],[430,932],[768,1024],[1440,960]]){
             const p=await b.newPage({viewport:{width,height},isMobile:width<600,hasTouch:width<600,reducedMotion:width===390?'no-preference':'reduce'});
             p.setDefaultTimeout(5000);
@@ -55,7 +63,7 @@ jobs:
               const issues=await p.evaluate(()=>[...document.querySelectorAll('html,body,.menurow,.time,.sheetin,.receipt,.summary,.rowtools,.toggle,.field')].filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>[e.className||e.tagName,e.scrollWidth,e.clientWidth]));
               console.log('LAYOUT',width,tag,JSON.stringify(issues));assert.equal(issues.length,0)
             };
-            const r=await p.goto(base,{waitUntil:'domcontentloaded',timeout:30000});
+            const r=await p.goto(base+'?release=4',{waitUntil:'domcontentloaded',timeout:30000});
             assert.equal(r.status(),200);
             if(width===390){await wait(1490);await snap('intro');await wait(2120)}
             await p.waitForSelector('#routeKey');await p.evaluate(()=>document.fonts.ready);
@@ -67,10 +75,13 @@ jobs:
             await p.evaluate(()=>scrollTo(0,510));await p.waitForSelector('#dock.fold');
             await p.evaluate(()=>scrollTo(0,0));await p.waitForSelector('#dock:not(.fold)');
             await doIt('lang');await layout('fa');await click('.menurow [href="#/item/espresso"]');
-            await doIt('option:1');await doIt('more:draft');await doIt('add');await p.waitForSelector('dialog',{state:'hidden'});
-            await click('.bagKey');await p.waitForSelector('.orderline');await layout('cart');
+            if(width===390){await wait(440);await snap('product')}await doIt('option:1');await doIt('more:draft');await doIt('add');await p.waitForSelector('dialog',{state:'hidden'});
+            await click('.bagKey');await p.waitForSelector('.orderline');await layout('cart');if(width===390){await wait(450);await snap('cart')}
             await doIt('pickup');await doIt('time:'+await p.locator('.slots button').nth(1).getAttribute('data-do').then(v=>v.split(':')[1]));
             await p.locator('#buyer').fill('تست');await p.locator('#notes').fill('بدون شکر');
+            assert.equal(await p.locator('.schedule .bill').evaluate(el=>getComputedStyle(el).position),'static');
+            const bounds=await p.locator('#notes').boundingBox(),bill=await p.locator('.schedule .bill').boundingBox();
+            assert(bounds.y+bounds.height<=bill.y);
             await layout('pickup');await snap('pickup');await doIt('review');await layout('review');await doIt('confirm');
             await p.waitForSelector('.receipt');await p.waitForSelector('dialog',{state:'hidden'});await wait(390);await layout('receipt');await snap('receipt');
             await click('[data-do^="reschedule:"]');await click('.time:not([aria-pressed=true])');await doIt('review');await doIt('confirm');await p.waitForSelector('dialog',{state:'hidden'});
