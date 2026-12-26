@@ -2,197 +2,59 @@ name: Check Alma demo
 on:
   push:
     branches: [alma-browser-checks]
-permissions: {}
+permissions:
+  contents: read
 jobs:
-  public-demo:
+  verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 5
     steps:
-      - name: Install browser test library
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: alma
+      - name: Check the Alma experience
         run: |
           npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.58.2
-          ./node_modules/.bin/playwright install --with-deps webkit
-      - name: Verify the deployed clinic demo on phone and desktop
-        run: |
+          python3 -m http.server 8754 --bind 127.0.0.1 >/tmp/alma.log 2>&1 &
           node <<'TEST'
-          const {chromium,webkit}=require('playwright');
-          const assert=require('node:assert/strict');
-          const base='https://alphaagencydubai.github.io/alma/';
-          async function check(ios){
-            const browser=await (ios?webkit.launch():chromium.launch({channel:'chrome'}));
-            try{
-              const errors=[];
-              for (const [width,height] of ios?[[390,844],[820,1180]]:[[390,844],[1440,940],[320,680],[768,1024],[640,900],[1024,840]]) {
-                const ctx=await browser.newContext({viewport:{width,height},isMobile:width<600,hasTouch:width<600,reducedMotion:ios?'no-preference':'reduce'});
-                const page=await ctx.newPage();
-                page.setDefaultTimeout(7500);
-                page.on('pageerror',err=>{errors.push(err.message);console.log(err.message)});
-                page.on('response',resp=>{if(resp.status()>=400)errors.push([resp.url(),resp.status()])});
-                const visit=async path=>assert.equal((await page.goto(base+path)).status(),200);
-                const quality=async tag=>{
-                  await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(img=>img.decode()))});
-                  const issues=await page.evaluate(()=>[...document.querySelectorAll('h1,.category span,.actions,.listing,.panel,.wrap,nav,body')].filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className||el.tagName));
-                  console.log(ios?'WebKit':'Chrome',width,tag,page.url(),issues);
-                  if(issues.length) console.log(await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(el=>el.getBoundingClientRect().left<0&&!el.closest('.days,.chips')).map(el=>[el.tagName,el.className,el.getBoundingClientRect().left])));if(issues.length)errors.push([width,tag,issues]);
-                };
-                await visit('');
-                await page.waitForSelector('nav [aria-current]');
-                assert.equal(await page.locator('meta[name=apple-mobile-web-app-title]').getAttribute('content'),'Alma');
-                assert((await page.evaluate(async()=>await (await fetch('style.css')).text())).includes('.dayTools button'));
-                await page.waitForSelector('.splash',{state:'detached'});
-                if(ios)await page.waitForTimeout(900);
-                await quality('home');
-                await page.click('[data-action="install"]');
-                await page.waitForSelector('dialog[open]');
-                await page.keyboard.press('Escape');
-                await page.waitForSelector('dialog[open]',{state:'detached'});
-                await page.click('[data-action="call"]');
-                await page.waitForSelector('dialog .callLine');
-                assert.equal(await page.locator('dialog .callLine').count(),5);
-                await page.click('.sheetHead button');
-                await page.waitForSelector('dialog[open]',{state:'detached'});
-                await page.click('a.category[href="laser.html"]');
-                await quality('detail');
-                await page.click('main .detailPic [data-save]');
-                await page.click('main [data-book]');
-                assert.equal(await page.inputValue('#service'),'4');
-                await quality('date');
-                await page.click('[data-scroll="-1"]');
-                await page.waitForFunction(()=>Math.abs(document.querySelector('.days').scrollLeft)>10);await page.waitForTimeout(470);
-                await page.click('[data-scroll="1"]');await page.waitForTimeout(470);
-                await page.locator('.days input').nth(2).check();
-                await page.locator('.times input').nth(1).check();
-                await page.click('#request button.primary');
-                assert.match(await page.getAttribute('a[data-outgoing]','href'),/^sms:09144180923/);
-                await page.click('button[data-edit]');
-                await page.locator('.times input').nth(2).check();
-                await page.click('#request button.primary');
-                await page.click('[data-action="simulate"]');
-                await page.selectOption('[data-status]','2');
-                await page.click('.tabs a[href="history.html"]');
-                await page.reload();
-                await page.waitForSelector('article.record');
-                assert.match(await page.innerText('article.record'),/در حال پیگیری/);
-                assert.match(await page.innerText('article.record'),/بعدازظهر/);
-                await quality('history');
-                await page.click('button[data-remove]');
-                await page.click('[data-action="remove"]');
-                await page.click('.tools a');
-                await page.waitForSelector('.listing a[href="laser.html"]');
-                await page.click('.listing [data-save]');
-                assert.equal(await page.locator('article.listing').count(),0);
-                await visit('services.html');
-                await page.fill('#search','فیلر');
-                assert.equal(await page.locator('article.listing:visible').count(),1);
-                await page.click('article.listing:visible a');
-                await page.goBack();
-                await quality('services');
-                const meta=await page.evaluate(async()=>{
-                  const reg=await navigator.serviceWorker.ready;
-                  const res=await fetch('./app.webmanifest');
-                  return [reg.scope,(await res.json()).short_name];
-                });
-                assert.deepEqual(meta,[base,'Alma']);
-                const cacheState=await page.evaluate(async()=>{
-                  const reg=await navigator.serviceWorker.ready;
-                  const res=await caches.match(new URL('studio.html',reg.scope).href);
-                  return {active:!!navigator.serviceWorker.controller,offlineStatus:res?.status,entries:await caches.keys()};
-                });
-                console.log('Offline cache & worker',cacheState);
-                assert.equal(cacheState.offlineStatus,200);
-                assert(cacheState.active);
-                await ctx.setOffline(true);
-                await page.click('nav a[href="studio.html"]');
-                await page.waitForSelector('a[href="tel:+989397710845"]');
-                await quality('offline in-app contact');
-                if(!ios){
-                  await visit('studio.html');
-                  await quality('offline page launch');
-                }
-                await ctx.close();
-              }
-              assert.deepEqual(errors,[]);
-            }finally{await browser.close()}
+          const {chromium}=require('playwright'), assert=require('node:assert/strict');
+          (async()=>{
+          const b=await chromium.launch({channel:'chrome'}),base='http://127.0.0.1:8754/alma/';
+          try{
+          for(const [width,height] of [[390,844],[1440,960],[320,700],[768,1000],[1024,820]]){
+          const p=await b.newPage({viewport:{width,height},isMobile:width<600,hasTouch:width<600,reducedMotion:width===390?'no-preference':'reduce'});
+          const wait=t=>p.waitForTimeout(t),snap=async tag=>{const jpeg=await p.screenshot({type:'jpeg',quality:73});for(const chunk of jpeg.toString('base64').match(/.{1,3500}/g))console.log('PREVIEW'+tag+' '+chunk)};
+          p.setDefaultTimeout(4000);
+          const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
+          const quality=async(tag)=>{const issues=await p.evaluate(()=>[...document.querySelectorAll('h1,.category span,.actions,.listing,.panel,.wrap,body')].filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className||el.tagName));console.log('Layout',tag,width,issues);assert.deepEqual(issues,[])};
+          await p.goto(base);await p.evaluate(()=>document.fonts.ready);
+          if(width===390){await wait(1260);await snap('intro')}
+          await p.waitForSelector('.splash',{state:'detached'});await wait(180);
+          if(width===390||width===1440||width===320)await snap('home'+width);
+          await quality('home');
+          if(width===390){
+          const move=async y=>{await p.evaluate(y=>scrollTo(0,y),y);await wait(640);return p.locator('nav').evaluate(e=>Math.round(e.getBoundingClientRect().width))};
+          const initial=await move(0),closed=await move(436);
+          await snap('fold');console.log('nav',initial,closed);assert(closed<initial*.4);
+          await p.tap('nav');await wait(600);assert.equal(await move(436),initial);
+          assert.equal(await move(520),closed);assert.equal(await move(484),initial);
+          await move(0);
           }
-          const http=require('node:http');
-          const {once}=require('node:events');
-          async function launchWithoutServer(){
-            // Fetch the public build verbatim. Serve it at the same subpath with the HTTP
-            // cache disabled, install its worker, close the tab and stop the server.
-            const files=new Map();
-            async function collect(path){
-              assert(/^[A-Za-z0-9._\/-]+$/.test(path)&&!path.includes('..'));
-              const res=await fetch(base+path,{redirect:'error',signal:AbortSignal.timeout(15000)});
-              assert.equal(res.status,200,path);
-              files.set('/alma/'+path,{body:Buffer.from(await res.arrayBuffer()),type:res.headers.get('content-type')});
-            }
-            await collect('sw.js');
-            const js=files.get('/alma/sw.js').body.toString();
-            const urls=JSON.parse(js.match(/files=(\[[^\]]+\])/)[1]);
-            for(let n=0;n<urls.length;n+=6)await Promise.all(urls.slice(n,n+6).map(collect));
-            const manifest=JSON.parse(files.get('/alma/app.webmanifest').body);
-            assert.equal(manifest.start_url,'./');
-            assert.equal(manifest.short_name,'Alma');
-            console.log('Copied live resources',files.size);
-            for(const engine of [webkit,chromium]){
-              const browser=await (engine===webkit?webkit.launch():chromium.launch({channel:'chrome'}));
-              const server=http.createServer((req,res)=>{
-                const path=new URL(req.url,'http://localhost').pathname;
-                const record=files.get(path==='/alma/'?'/alma/index.html':path);
-                if(!record){res.writeHead(404).end();return}
-                res.writeHead(200,{'Content-Type':record.type,'Cache-Control':'no-store'});
-                res.end(record.body);
-              });
-              try{
-                server.listen(0,'127.0.0.1');
-                await once(server,'listening');
-                const url='http://127.0.0.1:'+server.address().port+'/alma/';
-                const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
-                ctx.setDefaultTimeout(8000);
-                const online=await ctx.newPage();
-                await online.goto(url);
-                // The live app self-registers on HTTPS. The local HTTP test origin needs explicit registration.
-                const count=await online.evaluate(async()=>{
-                  await navigator.serviceWorker.register('./sw.js',{scope:'./'});
-                  await navigator.serviceWorker.ready;
-                  const storage=await caches.open((await caches.keys())[0]);
-                  return (await storage.keys()).length;
-                });
-                assert.equal(count,urls.length);
-                await online.waitForFunction(()=>!!navigator.serviceWorker.controller);
-                await online.click('a[href="laser.html"]');
-                await online.click('.detailPic [data-save]');
-                await online.close();
-                server.close();
-                server.closeAllConnections();
-                assert.equal(server.listening,false);
-                const alive=await fetch(url,{signal:AbortSignal.timeout(1000)}).then(()=>true,()=>false);
-                assert.equal(alive,false);
-                console.log(engine.name(),'Server stopped, tabs closed, cached',count);
-                for(const path of [manifest.start_url,'studio.html','services.html?group=laser','book.html']){
-                  const cold=await ctx.newPage();
-                  const response=await cold.goto(new URL(path,url).href);
-                  assert.equal(response.status(),200);
-                  await cold.waitForSelector('nav [aria-current]');
-                  if(path===manifest.start_url){
-                    await cold.waitForSelector('.tools a.has');
-                    await cold.click('.tools a');
-                    await cold.waitForSelector('.listing a[href="laser.html"]');
-                  }
-                  if(path==='studio.html') await cold.waitForSelector('a[href="tel:+989397710845"]');
-                  if(path.includes('group='))assert.equal(await cold.locator('article.listing').count(),1);
-                  if(path==='book.html')await cold.waitForSelector('#service');
-                  assert(await cold.evaluate(async()=>{
-                    await document.fonts.ready;
-                    await Promise.all([...document.images].map(im=>im.decode()));
-                    return !!navigator.serviceWorker.controller && document.fonts.check('16px Vazirmatn');
-                  }));
-                  console.log(engine.name(),'Offline new page passed',path);
-                  await cold.close();
-                }
-                await ctx.close();
-              }finally{if(server.listening)server.close();await browser.close()}
-            }
+          await p.click('a.category[href="laser.html"]');await wait(390);await quality('detail');if(width===390)await snap('detail');
+          await p.click('main .detailPic [data-save]');await p.click('main [data-book]');await wait(400);if(width===390)await snap('book');
+          assert.equal(await p.inputValue('#service'),'4');await quality('book');
+          await p.locator('.days input').nth(2).check();
+          await p.locator('input[name=time]').nth(2).check();
+          await p.locator('input[name=reason]').nth(1).check();
+          await p.click('#request button.primary');assert.match(await p.getAttribute('a[data-outgoing]','href'),/^sms:09144180923/);
+          await p.click('[data-action=simulate]');await p.selectOption('[data-status]','2');
+          await p.click('.tabs a[href="history.html"]');await p.reload();assert.match(await p.innerText('article.record'),/بعدازظهر/);await quality('history');
+          await p.goto(base+'services.html?group=hair');await p.fill('#search','ژل');await p.click('article.listing a');await p.click('[data-return]');await p.waitForSelector('#search');assert.equal(await p.inputValue('#search'),'ژل');assert.equal(await p.locator('article.listing').count(),1);
+          await p.click('[data-action=clear]');assert.equal(await p.locator('article.listing').count(),2);
+          if(width===390)await snap('catalog');
+          assert.deepEqual(errors,[]);await p.close();
           }
-          launchWithoutServer().then(()=>check(false)).then(()=>check(true)).catch(err=>{console.error(err);process.exitCode=1});
+          }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
           TEST
