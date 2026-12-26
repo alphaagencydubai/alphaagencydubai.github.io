@@ -1,0 +1,29 @@
+#batches{scroll-margin-top:16px}
+#batches .batch-title{font-size:clamp(24px,3.7vw,36px);line-height:1.35;max-width:34em;text-wrap:balance}
+#batches .lead{max-width:75ch}
+#batches .interactive{margin-block:24px 16px;padding:clamp(15px,3vw,30px);background:#eef1e8;border-radius:16px}
+#batches .batch-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+#batches .batch-controls label{font-weight:bold}
+#batches .quick{display:flex;gap:6px;flex-wrap:wrap}
+#batches .quick button{font-size:15px;padding:5px 10px;min-width:44px}
+#batches [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#batches #size-number{color:var(--g);font-size:1.35em;font-weight:700}
+#batch-size{box-sizing:border-box;margin:8px 0 12px;width:100%;min-height:32px;accent-color:var(--g);cursor:pointer}
+#batch-size:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+#batches .samples{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2.1vw,26px)}
+#batches .sample{display:flex;flex-direction:column;align-items:start;gap:4px;padding:clamp(10px,1.7vw,22px);border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+#batches .sample strong{font-size:clamp(14px,2vw,18px);line-height:1.4}
+#batches .sample b{display:block;font-size:clamp(24px,3.4vw,43px);line-height:1.25;font-variant-numeric:tabular-nums;color:var(--g);margin-bottom:7px}
+#batches #from-zero{color:var(--r)}
+#batches .matrix{align-self:center;direction:ltr;display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(2px,.45vw,5px);margin:auto 0 0;width:min(100%,230px)}
+#batches .matrix span{aspect-ratio:1;background:#e4e6dd;border-radius:2px}
+#batches .chosen{background:var(--g)!important}
+#consecutive-grid .chosen{background:var(--r)!important}
+#batches .small{line-height:1.7}
+#batches .sources{padding-bottom:0}
+#batches .formula{display:block;text-align:center;overflow-wrap:anywhere;font:600 .96em/1.6 monospace;margin:1em auto}
+#batches details p{max-width:78ch}
+#batches #summary-counts{font-weight:bold;line-height:1.6}
+#batches .data-note{font-size:14px;color:var(--mute);margin:0}
+@media(max-width:540px){#batches .quick button{min-width:39px;padding:3px 7px}#batches .sample strong{min-height:2.9em}#batches .sample{padding:9px}#batches .interactive{padding:12px}}
+@media print{#batches .quick,#batch-size,#batches .matrix{display:none}#batches .samples{break-inside:avoid}}

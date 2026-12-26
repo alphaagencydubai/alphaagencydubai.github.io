@@ -2,9 +2,14 @@
 <html lang="en" dir="ltr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>One number in 16 locales | Ilya Taboukhi</title><meta name="description" content="What changes when two pieces of software display 12345678? I compared 16 locale settings in Node.js and macOS. Three produced different text. Try your own browser below.">
+<link rel="author" href="https://alphaagencydubai.github.io/ilya-taboukhi/">
 <link rel="canonical" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/"><link rel="alternate" hreflang="fa" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/fa.html"><link rel="alternate" hreflang="en" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/"><link rel="alternate" hreflang="x-default" href="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/">
 <meta property="og:type" content="article"><meta property="og:title" content="One number in 16 locales | Ilya Taboukhi"><meta property="og:url" content="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/"><meta property="og:description" content="What changes when two pieces of software display 12345678? I compared 16 locale settings in Node.js and macOS. Three produced different text. Try your own browser below.">
-<link rel="author" href="https://alphaagencydubai.github.io/ilya-taboukhi/"><link rel="stylesheet" href="lab.css"><link rel="icon" href="../mark.svg"><script defer src="lab.js"></script>
+<link rel="stylesheet" href="lab.css"><link rel="icon" href="../mark.svg"><script defer src="lab.js"></script>
+<meta name="author" content="Ilya Taboukhi">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="fa_IR">
+<meta property="og:site_name" content="Ilya Taboukhi">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -20,15 +25,21 @@
         "@type": "Person",
         "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#ilya",
         "name": "Ilya Taboukhi",
-        "alternateName": "ایلیا تبوخی",
+        "alternateName": [
+          "ایلیا تبوخی",
+          "ilyataboukhi"
+        ],
         "url": "https://alphaagencydubai.github.io/ilya-taboukhi/"
       },
       "image": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/figure-en.png",
       "datePublished": "2026-12-23T18:30:20+03:30",
-      "dateModified": "2026-12-25T00:00:00+03:30",
+      "dateModified": "2026-12-26T12:41:18+03:30",
       "mainEntityOfPage": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/",
       "hasPart": {
         "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/#data"
+      },
+      "isPartOf": {
+        "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#site"
       }
     },
     {
@@ -41,7 +52,10 @@
         "@type": "Person",
         "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#ilya",
         "name": "Ilya Taboukhi",
-        "alternateName": "ایلیا تبوخی",
+        "alternateName": [
+          "ایلیا تبوخی",
+          "ilyataboukhi"
+        ],
         "url": "https://alphaagencydubai.github.io/ilya-taboukhi/"
       },
       "datePublished": "2026-12-23T18:30:20+03:30",
@@ -76,6 +90,13 @@
 }
 </script>
 <meta property="og:image" content="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/figure-en.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Node.js and macOS displayed the two test numbers differently in 3 of 16 locales. The differing locales were ur-PK, de-CH and bn-BD."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://alphaagencydubai.github.io/ilya-taboukhi/locale-lab/figure-en.png">
+<style>
+.continue-study{padding:22px 0 26px;margin:28px 0 0;border-top:1px solid currentColor;display:block;text-align:start}
+.continue-study p{max-width:68ch;font:inherit;line-height:1.75;margin:0 0 9px}
+.continue-study a{color:inherit;font:inherit;font-weight:bold;text-decoration:underline;text-underline-offset:.24em}
+.continue-study a:focus-visible{outline:2px solid currentColor;outline-offset:5px}
+@media print{.continue-study{display:none}}
+</style>
 </head><body id="top"><header><a class="brand" href="../" rel="author"><img src="../mark.svg" width="35" height="35" alt="">Ilya Taboukhi</a><a id="lang" lang="fa" hreflang="fa" href="fa.html">فارسی</a></header>
 <main><article><div class="intro"><p class="eyebrow">Release 1 · 23 December 2026 · <a rel="author" href="../">Ilya Taboukhi</a></p><h1>Two ways to print the same number</h1><p class="lead">What changes when two pieces of software display 12345678? I compared 16 locale settings in Node.js and macOS. Three produced different text. Try your own browser below.</p></div>
 <section class="panel" aria-label="Test the first number in your browser">
@@ -108,4 +129,8 @@ Cite this study · <a href="reference-en.bib" download dir="ltr">BibTeX</a> · <
 <p class="sub">Save results.json, apple.json and verify.mjs together. Run the first command to check all 64 reference strings. To repeat both runs on a Mac, also save format.swift and compare.mjs, then run the next two commands. On another system, use the original apple.json instead of my-apple.json in the final command. Software versions can change the output.</p><pre dir="ltr">node verify.mjs
 swift format.swift &gt; my-apple.json
 node compare.mjs my-apple.json &gt; my-results.json</pre><p class="sub">The CSV contains exact text and code points. Spreadsheets may change the visible input. Use JSON for a lossless copy. A null parser result in the JSON means NaN.</p><p class="sub">References · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat">Intl.NumberFormat</a> · <a href="https://developer.apple.com/documentation/foundation/numberformatter">NumberFormatter</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseInt">parseInt</a></p><p class="sub" style="margin-block:1.25rem"><a href="../sign-test/">Where did the minus sign go?</a> · <a rel="license" href="../data-terms/v1/">Data use terms</a></p></div></section>
-</article></main><footer><a href="../amount-test/">Earlier test with 72 inputs</a><a href="#top">Back to top ↑</a></footer></body></html>
+</article><aside class="continue-study" aria-label="Related exercise">
+<p>Suppose the price is displayed correctly. What if a buyer mistypes one digit?</p>
+<a href="../one-digit/">Try the last two digits</a>
+</aside>
+</main><footer><a href="../amount-test/">Earlier test with 72 inputs</a><a href="#top">Back to top ↑</a></footer></body></html>

@@ -1,33 +1,44 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>One digit apart | A payment matching experiment by Ilya Taboukhi</title>
-<meta name="description" content="When can a mistyped transfer exactly match another order? Try two fictional prices and check all 4,950 pairs of endings with Ilya Taboukhi, founder of Tayidshod.">
+<title>One digit apart | Order matching by Ilya Taboukhi</title>
+<meta name="description" content="Ilya Taboukhi tests 4,950 pairs of fictional prices. Explore why 20 orders can produce 100 pairs that differ by one digit or as few as 20.">
 <meta name="referrer" content="no-referrer">
+<link rel="author" href="https://alphaagencydubai.github.io/ilya-taboukhi/">
 <link rel="canonical" href="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/">
 <link rel="alternate" hreflang="fa" href="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/fa.html">
 <link rel="alternate" hreflang="en" href="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/">
 <link rel="alternate" hreflang="x-default" href="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/">
 <link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="batches.css">
+<script defer src="batches.js"></script>
 <meta property="og:url" content="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/"><meta property="og:type" content="article">
-<meta property="og:title" content="One digit apart | A payment matching experiment by Ilya Taboukhi"><meta property="og:description" content="When can a mistyped transfer exactly match another order? Try two fictional prices and check all 4,950 pairs of endings with Ilya Taboukhi, founder of Tayidshod.">
+<meta property="og:title" content="One digit apart | Order matching by Ilya Taboukhi"><meta property="og:description" content="Ilya Taboukhi tests 4,950 pairs of fictional prices. Explore why 20 orders can produce 100 pairs that differ by one digit or as few as 20.">
 <meta property="og:image" content="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/study.png"><meta property="og:image:alt" content="Two glasses orders, one digit apart">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{
+<meta name="author" content="Ilya Taboukhi">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="fa_IR">
+<meta property="og:site_name" content="Ilya Taboukhi">
+<script type="application/ld+json">
+{
   "@context": "https://schema.org",
   "@type": "Article",
   "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/#study",
   "url": "https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/",
   "inLanguage": "en",
   "headline": "One digit apart",
-  "description": "When can a mistyped transfer exactly match another order? Try two fictional prices and check all 4,950 pairs of endings with Ilya Taboukhi, founder of Tayidshod.",
+  "description": "Ilya Taboukhi tests 4,950 pairs of fictional prices. Explore why 20 orders can produce 100 pairs that differ by one digit or as few as 20.",
   "datePublished": "2026-12-25",
-  "dateModified": "2026-12-25",
+  "dateModified": "2026-12-26T12:41:18+03:30",
   "author": {
     "@type": "Person",
     "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#ilya",
     "name": "Ilya Taboukhi",
-    "alternateName": "ایلیا تبوخی",
+    "alternateName": [
+      "ایلیا تبوخی",
+      "ilyataboukhi"
+    ],
     "url": "https://alphaagencydubai.github.io/ilya-taboukhi/"
   },
   "image": "https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/study.png",
@@ -35,8 +46,15 @@
   "isPartOf": {
     "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#site"
   },
-  "citation": "https://alphaagencydubai.github.io/ilya-taboukhi/order-matching/examples.csv"
-}</script>
+  "citation": "https://alphaagencydubai.github.io/ilya-taboukhi/order-matching/examples.csv",
+  "hasPart": {
+    "@type": "WebPageElement",
+    "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/#batches",
+    "name": "Compare 20 orders",
+    "url": "https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/#batches"
+  }
+}
+</script>
 <script defer src="lab.js"></script></head><body>
 <nav><a href="../"><b>ILYA TABOUKHI &nbsp; / &nbsp; TAYIDSHOD</b></a><a href="fa.html" id="toggle" hreflang="fa" lang="fa">فارسی</a></nav>
 <main>
@@ -46,6 +64,7 @@
 <h1 class="en">One digit apart</h1><p class="by"><a href="../">Ilya Taboukhi <bdi lang="fa">ایلیا تبوخی</bdi></a> · Founder of Tayidshod</p>
 
 <p class="en">A customer is paying for the green parcel. If they mistype just one of the last two digits, can the transfer exactly match the price of the red parcel?</p>
+<p><a href="#batches">Compare 20 orders</a></p>
 </div>
 <div class="pair">
 <div class="parcel"><img alt="" width="530" height="470" src="parcel-0.png"><label for="a"><span class="en">Green</span> A</label><select id="a" dir="ltr"></select><small id="aval"></small></div>
@@ -76,7 +95,33 @@
 <p>Try any eleventh distinct ending. Only ten tens digits exist, so at least two of the eleven endings must share a tens digit. Those two can differ only in the units digit. This argument works for any selection of eleven distinct endings.</p>
 <p class="small">This is a counting exercise with fixed prefixes. It cannot verify a payment or identify a buyer.</p></div>
 <div class="board-wrap"><div class="choose"><label for="eleven">Ending for order 11</label><select id="eleven" dir="ltr"></select></div>
-<div id="board" class="board" aria-hidden="true"></div><p class="small" aria-live="polite" id="ex11"></p></div></div></section><section class="method">
+<div id="board" class="board" aria-hidden="true"></div><p class="small" aria-live="polite" id="ex11"></p></div></div></section><section id="batches" class="boundary" aria-labelledby="batch-heading">
+<p class="kicker">SECOND EXPERIMENT · 26 DEC 2026</p>
+<h2 class="batch-title" id="batch-heading">How many pairs of prices differ by one digit in a batch of 20?</h2>
+<p class="lead">Hold the first five digits fixed and give every order a distinct price. With endings 00 through 19, 100 of the 190 pairs differ by a single digit. Use each digit twice in the tens position and twice in the units position, and the count falls to 20. That is the lowest possible count.</p>
+<div id="interactive-batches" class="interactive" hidden>
+<div class="batch-controls"><label for="batch-size">Orders · <span id="size-number">20</span></label>
+<div class="quick"><button type="button" data-n="10">10</button><button type="button" data-n="11">11</button><button type="button" data-n="20">20</button><button type="button" data-n="50">50</button><button type="button" data-n="100">100</button></div></div>
+<input id="batch-size" type="range" min="1" max="100" step="1" value="20" dir="ltr" aria-describedby="batch-key">
+<div class="samples">
+<div class="sample"><strong>Consecutive from 00</strong><b id="from-zero">100</b><div id="consecutive-grid" class="matrix" aria-hidden="true"></div></div>
+<div class="sample"><strong>Balanced minimum</strong><b id="minimum">20</b><div id="balanced-grid" class="matrix" aria-hidden="true"></div></div>
+</div>
+<p id="summary-counts" aria-live="polite" aria-atomic="true"></p>
+<p id="batch-key" class="small">Each coloured square marks an order. Rows show the tens digit from top to bottom, columns the units digit from left to right, both from 0 to 9. Each two marked squares in a shared row or column count as one pair.</p>
+</div>
+<p class="lead">Start with 00, 11, 22 and so on through 99. Adding 37 gives two pairs, one with 33 and one with 77. In contrast, using 00 through 10 for eleven orders produces 46 pairs.</p>
+<p class="small">All prices are fictional. Counting pairs does not measure how often buyers mistype an amount. The model cannot identify a payer or determine whether an order should ship.</p>
+<details><summary>Why can’t the count go any lower?</summary>
+<p>A row with k marks contributes k(k−1)/2 pairs. If two row counts differ by at least two, moving one mark from the fuller row to the emptier row reduces the row total. So the lowest row total occurs when counts differ by at most one. The same argument applies to columns. Distinct cells cannot share both a row and a column, so adding those two lower bounds counts no pair twice.</p>
+<p>Divide the number of orders by 10. Let q be the integer quotient and r the remainder. In each direction, r groups have q+1 marks and the rest have q. The minimum is</p>
+<code class="formula" dir="ltr">(10 − r) × q × (q − 1) + r × q × (q + 1)</code>
+<p>Both bounds are attainable together. Fill the main diagonal from top to bottom. For each new pass shift one column to the right, wrapping after column 9. Each full pass adds one mark per row and column, and even a partial pass visits each row and column at most once.</p>
+</details>
+<div class="sources"><a download href="batch-counts.csv">All 100 batch sizes (CSV)</a><a download href="batch-counts.py">Reproduce with Python 3</a></div>
+<p class="data-note">The Python script counts every pair directly and checks the result against the formula.</p>
+</section>
+<section class="method">
 <h2 class="en">For independent reporting</h2>
 
 <p class="en">Ask a seller to invent two prices with different endings. Before revealing the result, ask what else they would check if a credit exactly matched red. Do not collect customer names, receipts or bank details.</p>
@@ -122,4 +167,4 @@ if __name__ == &#x27;__main__&#x27;:
 
 <p class="small en">Ilya Taboukhi, founder of Tayidshod, prepared this exercise using invented amounts. The comparison runs in your browser.</p>
 </section>
-</main><footer><b>25 DEC 2026</b><a href="../">About Ilya Taboukhi</a><a href="../order-matching/examples.csv">Original six cases (CSV)</a></footer></body></html>
+</main><footer><b>25 DEC 2026 · UPDATED 26 DEC 2026</b><a href="../">About Ilya Taboukhi</a><a href="../order-matching/examples.csv">Original six cases (CSV)</a></footer></body></html>
