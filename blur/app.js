@@ -26,7 +26,7 @@ const social='https://www.instagram.com/blurstation.ir/';
 const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('کافه بلار، رودکی، ولیعصر، تبریز');
 const external='target="_blank" rel="noopener noreferrer"';
 const key='blur.station.v1';
-let data={lang:'en',saved:[],bag:[],usual:[],take:false};
+let data={lang:'en',saved:[],bag:[],usual:[],take:true};
 try{Object.assign(data,JSON.parse(localStorage.getItem(key))||{})}catch{}
 for (const k of ['bag','usual']) data[k]=(Array.isArray(data[k])?data[k]:[]).filter(r=>r&&items.has(r.id)&&Number.isInteger(r.q)&&r.q>0&&r.q<=99&&Number.isInteger(r.v)&&r.v>=0&&r.v<Math.max(1,items.get(r.id).variants.length));
 data.saved=Array.isArray(data.saved)?data.saved.filter(id=>items.has(id)):[];
@@ -50,15 +50,75 @@ function notice(message){
 }
 let section='',category='',slide=0,search='',focusBefore,draft,step=0,drinkType=0,taste=0,installEvent=null;
 const navs=[['home','Home','خانه'],['menu','Menu','منو'],['saved','Saved','ذخیره‌ها'],['visit','Visit','نشانی']];
+// The compact bar remains available on every screen. An overlay holds less frequent actions.
+Object.assign(symbols,{
+ grid:'<rect x="3.5" y="3.5" rx="1.8" width="6.3" height="6.3"/><rect x="14.2" y="3.5" rx="1.8" width="6.3" height="6.3"/><rect x="3.5" y="14.2" rx="1.8" width="6.3" height="6.3"/><rect x="14.2" y="14.2" rx="1.8" width="6.3" height="6.3"/>',
+ orders:'<path d="M6 3h12a1 1 0 0 1 1 1v17l-3.5-2-3.5 2-3.5-2L5 21V4a1 1 0 0 1 1-1ZM9 8h6m-6 4h4"/>',
+ pickup:'<path d="M5 6h14l-2 15H7L5 6Zm-1 0h16M6 6l1-3h10l1 3M6 11h12M7 16h10"/>'
+});
+navs.push(['orders','Orders','سفارش‌ها']);
+let lastY=0,travel=0;
+const navIsOpen=()=>dock.classList.contains('unfolded');
+function setNav(open,focus=false){
+ const menu=$('#places'),primary=$('#routeKey');
+ if(!menu||!primary)return;
+ if(open)dock.classList.remove('fold');
+ dock.classList.toggle('unfolded',open);
+ primary.setAttribute('aria-expanded',String(open));
+ document.body.classList.toggle('choosing',open);
+ menu.inert=!open;
+ $('#compact').inert=open;
+ for(const node of [stage,foot,bar])node.inert=open;
+ if(open)menu.querySelector('a[aria-current="page"],a')?.focus({preventScroll:true});
+ else if(focus)primary.focus({preventScroll:true});
+}
+function activeTicket(){
+ return data.orders.filter(o=>!o.cancelled&&!o.done&&o.when+3600000>Date.now()).sort((a,b)=>a.when-b.when)[0];
+}
+function liveLabel(o){
+ const mins=Math.ceil((o.when-Date.now())/60000);
+ if(mins>180)return whenText(o.when);
+ return (mins>0?t(number(mins)+' min left',number(mins)+' دقیقه مانده'):t('Pickup time','زمان دریافت'))+' · '+clock(o.when);
+}
 function header(){
- const a=amount();
- bar.innerHTML=link('home',logo,'brand')+'<div class="tools">'+action('lang',ic('globe')+'<span>'+t('فا','EN')+'</span>','glass language','aria-label="'+t('فارسی','English')+'"')+action('bag',ic('bag')+(a?'<b>'+number(a)+'</b>':''),'glass circle basket','aria-label="'+t('My order','سفارش من')+' · '+a+'"')+'</div>';
- if(dock.lang!==data.lang){
-  dock.lang=data.lang;
-  dock.setAttribute('aria-label',t('Navigation','بخش‌ها'));
-  dock.innerHTML='<i></i>'+navs.map(([id,en,ir])=>link(id,ic(id)+'<span>'+t(en,ir)+'</span>')).join('')
- }
- dock.querySelectorAll('a').forEach((el,i)=>{const active=navs[i][0]===section;el.setAttribute('aria-current',active?'page':'false');if(active)dock.style.setProperty('--pos',i)});
+ if(navIsOpen())setNav(false);
+ const a=amount(),live=activeTicket(),page=navs.find(k=>k[0]===section)||navs[0];
+ const posted=live&&!a;
+ const checkout=a?t('View order','مشاهده سبد'):t('Order ahead','سفارش آنلاین');
+ bar.innerHTML=link('home',logo,'brand')+'<div class="tools">'+action('lang',ic('globe')+'<span>'+t('فا','EN')+'</span>','glass language','aria-label="'+t('فارسی','English')+'"')+action('ahead',ic(a?'bag':'pickup')+checkout,'ahead')+'</div>';
+ dock.lang=data.lang;
+ dock.setAttribute('aria-label',t('Navigation','بخش‌ها'));
+ const name=t(page[1],page[2]);
+ const choices=navs.map(([id,en,ir])=>'<a href="#/'+id+'" aria-current="'+(id===section?'page':'false')+'">'+ic(id)+'<span>'+t(en,ir)+'</span></a>').join('');
+ const brief=posted?'<span class="navcopy active"><strong>'+t('Pickup','تحویل')+' #'+live.code+'</strong><small data-left>'+liveLabel(live)+'</small></span>':'<span class="navcopy">'+name+'</span>';
+ dock.innerHTML='<div class="shade" data-do="navclose"></div>'+
+ '<div id="compact" class="'+(posted?'pending':'')+'">'+
+ action('nav','<i class="signal"></i>'+brief+ic('grid'),'routeKey','id="routeKey" aria-expanded="false" aria-controls="places" aria-label="'+name+t(', open navigation','، نمایش بخش‌ها')+'"')+
+ '<span class="navrule"></span>'+action(posted?'history':'bag',ic(posted?'orders':'bag')+(a?'<b>'+number(a)+'</b>':''),'bagKey '+(a?'full':''),'aria-label="'+(posted?t('View pickup','مشاهده زمان تحویل'):t('My order','سفارش من')+' · '+a)+'"')+'</div>'+
+ '<div id="places" inert><div class="navtop">'+logo+iconBtn('navclose','close',t('Close navigation','بستن فهرست'))+'</div><div class="tiles">'+choices+action('lang',ic('globe')+'<span>'+t('فارسی','English')+'</span>')+'</div>'+
+ action(posted?'history':'ahead',(a?ic('bag')+t('Review order','بررسی سفارش')+' · '+price(total(data.bag)):posted?ic('clock')+liveLabel(live):checkout+ic('arrow')),'primary wide')+'</div>';
+}
+function scrolled(){
+ const y=Math.max(0,Math.min(scrollY,Math.max(0,document.documentElement.scrollHeight-innerHeight)));
+ bar.classList.toggle('solid',section!=='home'||y>40);
+ const dy=y-lastY;
+ lastY=y;
+ if(navIsOpen()||sheet.open)return;
+ if(Math.abs(dy)>.6)travel=dy*travel>0?travel+dy:dy;
+ if(y<45||travel < -18)dock.classList.remove('fold');
+ else if(travel>34)dock.classList.add('fold');
+}
+document.addEventListener('keydown',e=>{
+ if(navIsOpen()&&e.key==='Escape'){e.preventDefault();setNav(false,true)}
+ if(e.key==='Tab'&&!navIsOpen()&&dock.classList.contains('fold'))dock.classList.remove('fold');
+});
+
+// Fixed atlas mapping lets the café rearrange menu categories independently.
+const photoIDs='boba gelato berry panna espresso americano black v60 turkish dairy plant cortado salted bisconut irish coconut lavender cocomatcha lotusmatcha mango berrymatcha dirty lotus roll suisse coldbrew cbtonic kinder snickers nesquik kitkat oreo double nutmocha masala salep tealatte bisco sohan pistachio taro milky dblchoco coco cherry mangochoc berrychoc nutchoc blacktea peach dream sunset apple mint jasmine queen rose margarita cocoberry cherryberry cocochano velvet strawberry lemon mangopunch mintpunch cocopunch crunch nutshake lotusshake oreoshake cocoshake whey gainer lemontonic ginger mangotonic tamarind jam banana straw cheese turkey bacon tiramisu cheesecake fraisier caramel hazelnut dubai tres walnut raisin cookie'.split(' ');
+function food(id){
+ const n=photoIDs.indexOf(id);
+ const css=n<0?'background-image:url(img/'+id+'.webp)':'background-image:url(img/selection-'+(1+Math.floor(n/16))+'.jpg);background-position:'+((n%4)*100/3)+'% '+((Math.floor(n/4)%4)*100/3)+'%';
+ return '<span aria-hidden="true" class="food'+(n<0?'':' tilePhoto')+'" style="'+css+'"></span>'
 }
 function footer(){
  foot.innerHTML='<div class="wrap footbar"><div>'+link('home',logo)+'<span>'+t('Valiasr, Tabriz','تبریز، ولیعصر')+'</span></div><div class="social">'+action('install',ic('share')+t('Add to Home Screen','افزودن به صفحه اصلی'),'inline install')+'<a href="'+social+'" '+external+' aria-label="Instagram">'+ic('insta')+'</a></div><a class="agency" dir="ltr" href="https://alphaa.agency/" '+external+'><img src="img/alpha.png" alt=""><span><small>Powered by</small>Alpha Agency</span></a></div><div class="wrap fine">'+t('Independent concept · Illustrative product photos · Confirm prices at the café.','نسخه نمایشی · تصاویر محصولات نمونه‌اند. قیمت نهایی را از کافه بپرسید.')+'</div>'
@@ -85,8 +145,8 @@ function menuPage(){
  return '<div class="wrap sub"><div class="row heading"><h1>'+t('Menu','منو')+'</h1>'+action('match',ic('spark')+t('Find my drink','انتخاب نوشیدنی'),'inline')+'</div><div class="filters"><label class="search">'+ic('search')+'<input type="search" placeholder="'+t('Search','جستجو')+'" aria-label="'+t('Search the menu','جستجو در منو')+'"></label><label class="select"><select aria-label="'+t('Category','دسته‌بندی')+'"><option value="">'+t('All','همه')+'</option>'+sections.map(([key,en,ir])=>'<option value="'+key+'" '+(category===key?'selected':'')+'>'+t(en,ir)+'</option>').join('')+'</select>'+ic('down')+'</label></div><div class="chips">'+[['','All','همه'],...sections].map(([id,en,ir])=>link('menu'+(id?'/'+id:''),t(en,ir),category===id?'selected':'')).join('')+'</div><div id="results"></div><p class="fine">'+t('T = tomans. This demo treats 199 on the café menu as 199,000 tomans.','در این نسخه نمایشی، عدد ۱۹۹ در منوی کافه معادل ۱۹۹٬۰۰۰ تومان در نظر گرفته شده است.')+' <a href="https://blurstation.ir/" '+external+'>'+t('Original menu ↗','منوی اصلی ↗')+'</a></p></div>'
 }
 function menuRow(p){
- const small=picks.includes(p.id)?photo(p.id):'';
- return '<article class="menurow">'+link('item/'+p.id,small+'<span class="names"><strong>'+label(p)+'</strong><small dir="'+t('rtl','ltr')+'">'+t(p.local,p.name)+'</small></span><span>'+(p.variants.some(v=>v[2]>p.price)?'<small>'+t('From','از')+'</small>':'')+price(p.price)+'</span>')+heart(p.id)+'</article>'
+ const small=photoFor(p.id);
+ return '<article class="menurow">'+link('item/'+p.id,small+'<span class="names"><strong>'+label(p)+'</strong><small dir="'+t('rtl','ltr')+'">'+t(p.local,p.name)+'</small><span class="menuprice">'+(p.variants.some(v=>v[2]>p.price)?'<small>'+t('From','از')+'</small>':'')+price(p.price)+'</span></span>')+'<div class="rowtools">'+heart(p.id)+iconBtn('quick:'+p.id,'plus',t('Add ','افزودن ')+label(p),'fastadd')+'</div></article>'
 }
 const norm=v=>v.toLowerCase().replace(/ك/g,'ک').replace(/[يى]/g,'ی').replace(/آ/g,'ا').replace(/[\s\u200c\u064b-\u065f]/g,'');
 function results(){
@@ -100,7 +160,7 @@ function results(){
 }
 function savedPage(){
  let a=data.usual;
- return '<div class="wrap sub"><h1>'+t('Saved','ذخیره‌ها')+'</h1>'+(a.length?'<section class="usual"><h2>'+t('My usual','سفارش همیشگی من')+'</h2>'+a.map(r=>'<p>'+number(r.q)+' × '+entry(r)+'</p>').join('')+'<div class="row">'+action('repeat',t('Add to order','افزودن به سفارش')+' · '+price(total(a)),'primary')+action('forget',t('Remove','حذف'),'inline')+'</div></section>':'')+(data.saved.length?'<div class="list">'+data.saved.map(id=>menuRow(items.get(id))).join('')+'</div>':'<div class="empty">'+ic('saved')+'<h2>'+t('Save your favorites','علاقه‌مندی‌ها')+'</h2><p>'+t('Tap the heart on a menu item to keep it here.','قلب کنار هر آیتم را بزن تا اینجا ذخیره شود.')+'</p>'+link('menu',t('Explore menu','مشاهده منو')+ic('arrow'),'primary')+'</div>')+'</div>'
+ return '<div class="wrap sub"><h1>'+t('Saved','ذخیره‌ها')+'</h1>'+(a.length?'<section class="usual"><h2>'+t('My usual','سفارش همیشگی من')+'</h2>'+recap(a)+'<div class="row">'+action('repeat',t('Add to order','افزودن به سفارش')+' · '+price(total(a)),'primary')+action('forget',t('Remove','حذف'),'inline')+'</div></section>':'')+(data.saved.length?'<div class="list">'+data.saved.map(id=>menuRow(items.get(id))).join('')+'</div>':'<div class="empty">'+ic('saved')+'<h2>'+t('Save your favorites','علاقه‌مندی‌ها')+'</h2><p>'+t('Tap the heart on a menu item to keep it here.','قلب کنار هر آیتم را بزن تا اینجا ذخیره شود.')+'</p>'+link('menu',t('Explore menu','مشاهده منو')+ic('arrow'),'primary')+'</div>')+'</div>'
 }
 function address(){return t('Roudaki St, towards Moallem · Valiasr, Tabriz','تبریز، ولیعصر، رودکی، به سمت معلم')}
 function visitPage(){
@@ -108,7 +168,7 @@ function visitPage(){
 }
 
 // In-app links keep the screen and sheet addressable, including on an offline launch.
-const paths=['item','order','match','counter','install','edit'];
+const paths=['item','order','match','counter','install','edit','pickup','review','cancel'];
 function navigate(path,replace=false){
  const hash='#/'+path;
  if(location.hash===hash){if(!sheet.open)scrollTo({top:0,behavior:'smooth'});return}
@@ -130,6 +190,8 @@ function render(force=false){
  const filter=page==='menu'&&sections.some(x=>x[0]===cat)?cat:'';
  const first=!section, changed=page!==section||category!==filter;
  const was=section;
+ if(changed){dock.classList.remove('fold');travel=0}
+ if(!modal){editTicket=null;selectedTime=0}
  if(page!==section)search='';
  section=page;category=filter;
  document.documentElement.lang=data.lang;
@@ -137,7 +199,7 @@ function render(force=false){
  header();
  if(changed||force||!modal){
   const y=scrollY;
-  stage.innerHTML=({home:homepage,menu:menuPage,saved:savedPage,visit:visitPage})[page]();
+  stage.innerHTML=({home:homepage,menu:menuPage,saved:savedPage,visit:visitPage,orders:ordersPage})[page]();
   footer();
   if(page==='menu'){
     $('.search input').value=search;results();
@@ -161,7 +223,13 @@ function render(force=false){
  }else if(route==='order')order();
  else if(route==='counter')counter();
  else if(route==='match'){step=0;recommend()}
- else if(route==='install')installHelp()
+ else if(route==='install')installHelp();
+ else if(route==='pickup')schedule();
+ else if(route==='review')review();
+ else if(route==='cancel'){
+  if(data.orders.some(x=>x.code===arg&&!x.cancelled&&!x.done))ticketAction('confirmCancel',arg);
+  else dismiss()
+ }
 }
 let closing;
 function panel(body,focus=true){
@@ -188,21 +256,147 @@ function detail(refresh=false){
  const p=items.get(draft.id);
  document.title=label(p)+' · Blur';
  const opts=p.variants.map(([en,ir,cost],i)=>action('option:'+i, '<span>'+t(en,ir)+'</span>'+(cost?price(cost):'')+(i===draft.v?ic('ok'):''),'choice','aria-pressed="'+(i===draft.v)+'"')).join('');
- panel((picks.includes(p.id)?'<div class="detailphoto">'+photo(p.id)+'</div>':'')+'<div class="inside"><span class="kicker">'+t(p.en,p.fa)+'</span><div class="row"><h2 id="sheetTitle">'+label(p)+'</h2>'+heart(p.id)+'</div><p>'+t(p.details,p.desc)+'</p>'+opts+'<div class="row quantity">'+stepper(draft.q,'draft')+price(unit(draft)*draft.q)+'</div>'+action('add',draft.index===-1?t('Add to order','افزودن به سفارش'):t('Update order','ویرایش سفارش'),'primary wide')+'</div>',!refresh)
+ panel('<div class="detailphoto">'+food(p.id)+'</div><div class="inside"><span class="kicker">'+t(p.en,p.fa)+'</span><div class="row"><h2 id="sheetTitle">'+label(p)+'</h2>'+heart(p.id)+'</div><p>'+t(p.details,p.desc)+'</p>'+opts+'<div class="row quantity">'+stepper(draft.q,'draft')+price(unit(draft)*draft.q)+'</div>'+action('add',draft.index===-1?t('Add to order','افزودن به سفارش'):t('Update order','ویرایش سفارش'),'primary wide')+'</div>',!refresh)
 }
 function put(row){
+ dock.classList.remove("fold");travel=0;
  const old=data.bag.find(r=>row.id===r.id&&row.v===r.v);
  if(old)old.q=Math.min(99,old.q+row.q);else data.bag.push({id:row.id,q:row.q,v:row.v});
  save();header()
 }
+// Local demo checkout. Time slots and labels always use the café's clock.
+const clean=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const minute=60000,day=1440*minute;
+const clock=at=>new Intl.DateTimeFormat(fa()?'fa-IR':'en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(at);
+function midnight(now){
+ const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now).split(':').map(Number);
+ return (Math.floor(now/minute)-p[0]*60-p[1])*minute
+}
+function prep(rows){
+ const count=rows.reduce((s,r)=>s+r.q,0);
+ return Math.min(90,15+(rows.some(r=>['waffle','sandwich'].includes(items.get(r.id).group))?5:0)+5*Math.floor((count-1)/4))
+}
+function slots(now,rows){
+ const start=midnight(now),wait=prep(rows),list=[];
+ const append=z=>{if(z>=now+wait*minute&&z<start+day*2&&!list.includes(z))list.push(z)};
+ for(let d=0;d<2;d++){
+  const base=start+d*day;
+  for(let i=480+wait;i<=1425;i+=5){
+   const z=base+i*minute;
+   if(i%15===0||!list.length||i===480+wait)append(z)
+  }
+ }
+ return list
+}
+function whenText(at,now=Date.now()){
+ const base=midnight(now),diff=at-base;
+ const date=diff>=0&&diff<day?t('Today','امروز'):diff>=day&&diff<day*2?t('Tomorrow','فردا'):new Intl.DateTimeFormat(fa()?'fa-IR':'en-GB',{timeZone:'Asia/Tehran',month:'short',day:'numeric'}).format(at);
+ return date+' · '+clock(at)
+}
+const validRow=r=>r&&items.has(r.id)&&Number.isInteger(r.q)&&r.q>0&&r.q<=99&&Number.isInteger(r.v)&&r.v>=0&&r.v<Math.max(1,items.get(r.id).variants.length);
+data.orders=(Array.isArray(data.orders)?data.orders:[]).filter(o=>o&&/^\d{4}$/.test(String(o.code))&&Number.isFinite(o.when)&&Math.abs(o.when)<1e14&&Array.isArray(o.rows)&&o.rows.length&&o.rows.every(validRow)).slice(0,15);
+let selectedTime=0,editTicket=null,buyer='',notes='';
+const sample=()=>t('Demo order only. Nothing is sent to the café. No payment is taken.','سفارش آزمایشی است. چیزی برای کافه ارسال نمی‌شود و پرداختی انجام نمی‌شود.');
+const photoFor=id=>'<span class="thumb">'+food(id)+'</span>';
 function order(refresh=false){
  const rows=data.bag;
- const content=rows.map((r,i)=>'<div class="orderline"><div class="row">'+action('edit:'+i,entry(r)+ic('edit'),'editline')+price(unit(r)*r.q)+'</div><div class="row">'+stepper(r.q,i)+action('remove:'+i,t('Remove','حذف'),'remove')+'</div></div>').join('');
+ const content=rows.map((r,i)=>'<div class="orderline">'+photoFor(r.id)+'<div><div class="row">'+action('edit:'+i,entry(r)+ic('edit'),'editline')+price(unit(r)*r.q)+'</div><div class="row">'+stepper(r.q,i)+action('remove:'+i,t('Remove','حذف'),'remove')+'</div></div></div>').join('');
  const suggest=rows.length&&rows.every(r=>!['bakery','dessert','sandwich','waffle'].includes(items.get(r.id).group))?(rows.some(r=>items.get(r.id).group==='matcha')?'lotus':'nutella'):null;
- const pair=suggest?'<div class="addon"><div><small>'+t('Pair it with','پیشنهاد کنار نوشیدنی')+'</small><strong>'+label(items.get(suggest))+'</strong>'+price(items.get(suggest).price)+'</div>'+iconBtn('extra:'+suggest,'plus',t('Add pastry','افزودن شیرینی'),'glass')+'</div>':'';
- const service='<div class="toggle">'+[t('For here','داخل کافه'),t('To go','بیرون‌بر')].map((s,i)=>action('mode:'+i,s,'','aria-pressed="'+(+data.take===i)+'"')).join('')+'</div>';
- panel('<div class="inside"><h2 id="sheetTitle">'+t('My order','سفارش من')+'</h2>'+(rows.length?service+content+pair+'<div class="row sum">'+t('Total','مجموع')+price(total(rows))+'</div>'+action('show',t('Show barista','نمایش به باریستا')+ic('arrow'),'primary wide')+action('usual',ic('saved')+t('Save as my usual','ذخیره به عنوان سفارش همیشگی'),'inline center')+'<p class="fine">'+t('Demo only. Show your list at the counter to order and pay.','نسخه نمایشی است. برای ثبت سفارش و پرداخت، این فهرست را به باریستا نشان دهید.')+'</p>':'<div class="empty">'+ic('bag')+'<p>'+t('Your order is empty.','سفارشت خالی است.')+'</p>'+link('menu',t('Explore menu','مشاهده منو'),'primary')+'</div>')+'</div>',!refresh)
+ const pair=suggest?'<div class="addon">'+photoFor(suggest)+'<div><small>'+t('Pair it with','پیشنهاد کنار نوشیدنی')+'</small><strong>'+label(items.get(suggest))+'</strong>'+price(items.get(suggest).price)+'</div>'+iconBtn('extra:'+suggest,'plus',t('Add pastry','افزودن شیرینی'),'glass')+'</div>':'';
+ const service='<div class="toggle">'+[t('For here','داخل کافه'),t('Takeaway','بیرون‌بر')].map((s,i)=>action('mode:'+i,ic(i?'pickup':'menu')+s,'','aria-pressed="'+(+data.take===i)+'"')).join('')+'</div>';
+ const call=data.take?action('pickup',t('Choose pickup time','انتخاب زمان تحویل')+ic('arrow'),'primary wide'):action('show',t('Show barista','نمایش به باریستا')+ic('arrow'),'primary wide');
+ const cut=rows.length?'<div class="bill"><div class="row sum">'+t('Total','مجموع')+price(total(rows))+'</div>'+call+'</div>':'';
+ const empty='<div class="empty">'+ic('bag')+'<p>'+t('Your order is empty.','سفارشت خالی است.')+'</p>'+link('menu',t('Explore menu','مشاهده منو'),'primary')+'</div>';
+ const estimated=data.take&&rows.length?'<div class="approx">'+ic('clock')+t('Earliest pickup','اولین زمان تحویل')+' <strong>'+whenText(slots(Date.now(),rows)[0])+'</strong></div>':'';
+ panel('<div class="inside cart"><h2 id="sheetTitle">'+t('My order','سفارش من')+'</h2>'+service+estimated+(rows.length?content+pair+action('usual',ic('saved')+t('Save as my usual','ذخیره به عنوان سفارش همیشگی'),'inline center')+cut:empty)+'</div>',!refresh)
 }
+function schedule(refresh=false,message=''){
+ const o=editTicket,rows=o?o.rows:data.bag;
+ if(!rows.length){navigate('order',true);return}
+ const now=Date.now(),list=slots(now,rows),start=midnight(now);
+ if(!list.includes(selectedTime))selectedTime=list[0];
+ let suggested=[list[0],...list.filter(x=>x>=list[0]+12*minute)].slice(0,4);
+ if(!suggested.includes(selectedTime))suggested=[...suggested.slice(0,3),selectedTime].sort((a,b)=>a-b);
+ let options=suggested.map((at,i)=>{
+  const left=Math.ceil((at-now)/minute);
+  const caption=i===0?t('Earliest','زودترین'):left<=120?t('In '+number(left)+' min',number(left)+' دقیقه دیگر'):at>=start+day?t('Tomorrow','فردا'):t('Today','امروز');
+  return action('time:'+at,'<bdi>'+clock(at)+'</bdi><small>'+caption+'</small>','time','aria-pressed="'+(at===selectedTime)+'"')
+ }).join('');
+ const picker='<div class="slots">'+options+'</div><label class="otherTime">'+ic('clock')+'<span>'+t('All pickup times','همه زمان‌ها')+'</span><select aria-label="'+t('All pickup times','همه زمان‌ها')+'">'+list.map(at=>'<option value="'+at+'" '+(selectedTime===at?'selected':'')+'>'+whenText(at,now)+'</option>').join('')+'</select>'+ic('down')+'</label>';
+ const form=o?'':'<label class="field">'+t('Name for pickup','نام برای تحویل')+'<input dir="auto" id="buyer" autocomplete="off" maxlength="32" placeholder="'+t('Optional','اختیاری')+'" value="'+clean(buyer)+'"></label><label class="field">'+t('Note for the barista','یادداشت برای باریستا')+'<input dir="auto" id="notes" maxlength="140" placeholder="'+t('Optional, e.g. less ice','اختیاری، مثلاً یخ کمتر')+'" value="'+clean(notes)+'"></label>';
+ const title=o?t('Change pickup time','تغییر زمان تحویل'):t('Pickup time','زمان تحویل');
+ const delay=Math.ceil((selectedTime-now)/minute);
+ const arrival=delay<=180?t('Pickup in '+number(delay)+' min',number(delay)+' دقیقه دیگر'):whenText(selectedTime,now);
+ const intro='<p class="advice">'+t('Allow '+number(prep(rows))+' min for preparation. Times are local to Tabriz.',number(prep(rows))+' دقیقه برای آماده‌سازی در نظر بگیر. ساعت‌ها به وقت تبریز است.')+'</p>';
+ panel('<div class="inside schedule">'+action(o?'history':'bag',ic('prev')+t('Back','بازگشت'),'inline return')+'<h2 id="sheetTitle">'+title+'</h2>'+intro+picker+form+'<p class="fine">'+sample()+'</p><div class="bill">'+(message?'<p role="alert">'+message+'</p>':'')+'<div class="row summary"><b aria-live="polite">'+arrival+'</b>'+price(total(rows))+'</div>'+action('review',t('Review pickup','مرور سفارش')+ic('arrow'),'primary wide')+'</div></div>',!refresh);
+}
+function review(){
+ const o=editTicket,rows=o?o.rows:data.bag;
+ if(!rows.length){navigate('order',true);return}
+ if(!selectedTime){navigate('pickup',true);return}
+ const where=o?o.buyer:buyer,note=o?o.notes:notes;
+ panel('<div class="inside">'+action('backtimes',ic('prev')+t('Edit time','ویرایش زمان'),'inline return')+'<h2 id="sheetTitle">'+t('Review pickup','مرور سفارش')+'</h2><div class="timecard">'+ic('pickup')+'<b>'+whenText(selectedTime)+'</b><small>'+address()+'</small></div>'+recap(rows)+(where?'<p>'+clean(where)+'</p>':'')+(note?'<p>'+clean(note)+'</p>':'')+'<p class="fine">'+sample()+'</p><div class="bill"><div class="row sum">'+t('Pay at pickup','پرداخت هنگام تحویل')+price(total(rows))+'</div>'+action('confirm',o?t('Save new time','ثبت زمان جدید'):t('Place demo order','ثبت سفارش آزمایشی'),'primary wide')+'</div></div>');
+}
+function recap(rows){
+ return rows.map(r=>'<div class="recap">'+photoFor(r.id)+'<div><span>'+number(r.q)+' × '+entry(r)+'</span><small>'+alternate(r)+'</small></div>'+price(unit(r)*r.q)+'</div>').join('')
+}
+function confirmOrder(){
+ if(location.hash!=='#/review')return;
+ const o=editTicket,rows=o?o.rows:data.bag;
+ if(!rows.length)return;
+ const now=Date.now();
+ if(selectedTime<now+prep(rows)*minute-45000||!selectedTime||!Number.isFinite(selectedTime)){
+   selectedTime=0;history.replaceState(history.state,'','#/pickup');schedule(false,t('That time has passed. Please review the new time.','مهلت انتخاب این ساعت تمام شد. زمان جدید را بررسی کن.'));return
+ }
+ if(o){o.when=selectedTime}
+ else{
+   let code;
+   do {code=String(1000+Math.floor(Math.random()*9000))}while(data.orders.some(x=>x.code===code));
+   data.orders.unshift({code,when:selectedTime,rows:rows.map(r=>({...r})),buyer:buyer.trim(),notes:notes.trim()});
+   data.orders.length=Math.min(15,data.orders.length);
+   data.bag=[];buyer='';notes='';
+ }
+ editTicket=null;selectedTime=0;save();navigate('orders',true);scrollTo(0,0);
+}
+function ordersPage(){
+ let html=data.orders.map(o=>{
+  const active=!o.cancelled&&!o.done&&o.when+3600000>Date.now();
+  let state=o.cancelled?t('Cancelled','لغو شده'):o.done?t('Collected','دریافت شده'):active?liveLabel(o):t('Time passed','زمان گذشته');
+  return '<article class="receipt"><div class="row"><strong>'+t('Demo','آزمایشی')+' <bdi>#'+o.code+'</bdi></strong><span class="eta" '+(active?'data-eta="'+o.code+'"':'')+'>'+state+'</span></div><h2>'+whenText(o.when)+'</h2><p>'+address()+'</p>'+recap(o.rows)+(o.buyer?'<p>'+clean(o.buyer)+'</p>':'')+(o.notes?'<p>'+clean(o.notes)+'</p>':'')+'<div class="row sum">'+t('Total','مجموع')+price(total(o.rows))+'</div><div class="receipt-actions">'+(active?action('collected:'+o.code,ic('ok')+t('Collected','دریافت کردم'),'primary')+action('reschedule:'+o.code,t('Change time','تغییر زمان'),'inline')+action('cancel:'+o.code,t('Cancel','لغو سفارش'),'inline'):action('reorder:'+o.code,t('Order again','سفارش دوباره'),'primary'))+'</div></article>'
+ }).join('');
+ return '<div class="wrap sub history"><h1>'+t('Orders','سفارش‌ها')+'</h1>'+(html?'<p class="fine">'+sample()+'</p>'+html:'<div class="empty">'+ic('pickup')+'<h2>'+t('Plan a pickup','سفارش بیرون‌بر')+'</h2><p>'+t('Choose your items and select a time to collect them at Blur.','از منو انتخاب کن و زمان دریافت سفارشت را مشخص کن.')+'</p>'+action('ahead',t('Order ahead','سفارش آنلاین'),'primary')+'</div>')+'</div>'
+}
+function ticketAction(cmd,id){
+ const row=data.orders.find(x=>x.code===id);
+ if(!row)return;
+ if(cmd==='reschedule'){editTicket=row;selectedTime=row.when;navigate('pickup');return}
+ if(cmd==='cancel'){
+  navigate('cancel/'+id);return
+ }
+ if(cmd==='confirmCancel'){
+  panel('<div class="inside"><h2 id="sheetTitle">'+t('Cancel pickup','لغو سفارش')+' <bdi>#'+id+'</bdi>'+t('?','؟')+'</h2>'+action('void:'+id,t('Cancel demo order','تأیید لغو سفارش'),'primary wide')+action('close',t('Keep order','حفظ سفارش'),'inline center')+'</div>');return
+ }
+ if(cmd==='reorder'){data.take=true;row.rows.forEach(put);navigate('order');return}
+ if(cmd==='collected')row.done=true;
+ if(cmd==='void')row.cancelled=true;
+ save();if(sheet.open)dismiss();else render(true);
+}
+setInterval(()=>{
+ const o=activeTicket();
+ const live=$('[data-left]');
+ if(live&&o)live.textContent=liveLabel(o);
+ if(sheet.open&&location.hash==='#/pickup'&&sheet.querySelector('.summary b')){
+  const left=Math.ceil((selectedTime-Date.now())/minute);
+  sheet.querySelector('.summary b').textContent=left<=0?t('Select another time','زمان دیگری انتخاب کن'):left<=180?t('Pickup in '+number(left)+' min',number(left)+' دقیقه دیگر'):whenText(selectedTime);
+ }
+ if(live&&!o&&!sheet.open&&!navIsOpen())header();
+ document.querySelectorAll('[data-eta]').forEach(node=>{
+  const obj=data.orders.find(r=>r.code===node.dataset.eta);
+  if(!obj)return;
+  if(obj.when+3600000<=Date.now()&&!sheet.open&&!navIsOpen()){render(true);return}
+  node.textContent=liveLabel(obj)
+ });
+},15000);
 function counter(){
  if(!data.bag.length){navigate('order',true);return}
  panel('<div class="inside ticket">'+logo+'<h2 id="sheetTitle">'+(data.take?t('To go','بیرون‌بر'):t('For here','داخل کافه'))+'</h2>'+data.bag.map(r=>'<div class="row"><bdi>'+number(r.q)+' ×</bdi><strong>'+entry(r)+'<small>'+alternate(r)+'</small></strong></div>').join('')+'<div class="sum row">'+t('Total','مجموع')+price(total(data.bag))+'</div><p>'+t('Demo · No order sent or payment taken.','نسخه نمایشی · سفارش ارسال نشده و پرداختی انجام نشده است.')+'</p>'+action('bag',t('Edit order','ویرایش سفارش'),'secondary glass wide')+'</div>')
@@ -219,7 +413,7 @@ function recommend(){
  if(step<2)html+=sets[step].map((s,i)=>action('choose:'+i,s+ic('arrow'),'choice')).join('');
  else {
   const ids=pairings[drinkType][taste];
-  html+=ids.map((id,i)=>{const p=items.get(id);return '<div class="pair">'+(picks.includes(id)?photo(id):ic(i?'pastry':'menu'))+'<div><small>'+t(p.en,p.fa)+'</small><strong>'+label(p)+'</strong>'+price(p.price)+'</div>'+iconBtn('one:'+id,'plus',t('Add ','افزودن ')+label(p),'glass')+'</div>'}).join('');
+  html+=ids.map((id,i)=>{const p=items.get(id);return '<div class="pair">'+photoFor(id)+'<div><small>'+t(p.en,p.fa)+'</small><strong>'+label(p)+'</strong>'+price(p.price)+'</div>'+iconBtn('one:'+id,'plus',t('Add ','افزودن ')+label(p),'glass')+'</div>'}).join('');
   html+=action('both',t('Add both','افزودن هر دو')+' · '+price(ids.reduce((s,id)=>s+items.get(id).price,0)),'primary wide')
  }
  if(step)html+=action('retry',t('Start over','شروع دوباره'),'inline center');
@@ -231,10 +425,25 @@ function installHelp(){
 function handle(cmd,id){
  const i=Number(id);
  switch(cmd){
+ case 'nav':setNav(!navIsOpen(),true);break;
+ case 'navclose':setNav(false,true);break;
+ case 'ahead':
+  if(!data.bag.length){data.take=true;save()}
+  if(data.bag.length)navigate('order');
+  else{search='';if(section==='menu'&&!category){render(true);scrollTo(0,0)}else navigate('menu');
+  notice(t('Choose your items, then tap the bag for pickup times.','از منو انتخاب کن، بعد برای تعیین ساعت تحویل روی سبد بزن.'))}
+  break;
+ case 'history':editTicket=null;navigate('orders',sheet.open);break;
+ case 'pickup':editTicket=null;selectedTime=0;navigate('pickup',true);break;
+ case 'time':selectedTime=Number(id);schedule(true);break;
+ case 'review':navigate('review',true);break;
+ case 'backtimes':navigate('pickup',true);break;
+ case 'confirm':confirmOrder();break;
+ case 'collected':case 'cancel':case 'void':case 'reorder':case 'reschedule':ticketAction(cmd,id);break;
  case 'lang':data.lang=t('fa','en');save();render(true);break;
  case 'prev':case 'next':changeSlide(cmd==='prev'?-1:1);break;
  case 'close':dismiss();break;
- case 'bag':navigate('order',sheet.open);break;
+ case 'bag':editTicket=null;selectedTime=0;navigate('order',sheet.open);break;
  case 'match':navigate('match');break;
  case 'install':if(installEvent){installEvent.prompt();installEvent=null}else navigate('install');break;
  case 'reset':search='';if(category)navigate('menu');else{$('.search input').value='';results()}break;
@@ -278,6 +487,7 @@ function handle(cmd,id){
 }
 document.addEventListener('click',e=>{
  if(sheet.open&&sheet.classList.contains('closing'))return;
+ if(navIsOpen()&&!e.target.closest('[data-do="navclose"],[data-do="nav"]'))setNav(false);
  const anchor=e.target.closest('a[href^="#/"]');
  if(anchor&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){
   e.preventDefault();const path=anchor.getAttribute('href').slice(2);
@@ -288,13 +498,13 @@ document.addEventListener('click',e=>{
  if(button){handle(...button.dataset.do.split(':'));return}
  if(e.target===sheet)dismiss()
 });
-document.addEventListener('change',e=>{if(e.target.matches('select')){search='';navigate('menu'+(e.target.value?'/'+e.target.value:''))}});
-document.addEventListener('input',e=>{if(e.target.matches('.search input')){search=e.target.value;results()}});
+document.addEventListener('change',e=>{if(e.target.closest('.otherTime')){selectedTime=Number(e.target.value);schedule(true);return}if(e.target.matches('select')){search='';navigate('menu'+(e.target.value?'/'+e.target.value:''))}});
+document.addEventListener('input',e=>{if(e.target.id==='buyer')buyer=e.target.value;if(e.target.id==='notes')notes=e.target.value;if(e.target.matches('.search input')){search=e.target.value;results()}});
 sheet.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
 let swipe;
 document.addEventListener('touchstart',e=>{const el=e.target.closest('#hero,.handle');swipe=el?[e.touches[0].clientX,e.touches[0].clientY,el.id]:null},{passive:true});
 document.addEventListener('touchend',e=>{if(!swipe)return;const x=e.changedTouches[0].clientX-swipe[0],y=e.changedTouches[0].clientY-swipe[1];if(swipe[2]&&Math.abs(x)>60&&Math.abs(y)<45)changeSlide(x<0?1:-1);else if(!swipe[2]&&y>55)dismiss();swipe=null},{passive:true});
-function scrolled(){bar.classList.toggle('solid',section!=='home'||scrollY>45)}
+
 addEventListener('scroll',scrolled,{passive:true});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
 addEventListener('appinstalled',()=>{installEvent=null;document.body.classList.add('installed')});
@@ -303,6 +513,13 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 setInterval(()=>{const node=$('.status');if(node)node.outerHTML=hours()},60000);
 if(navigator.standalone)document.body.classList.add('installed');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
-if(location.hash.length>2||matchMedia('(prefers-reduced-motion: reduce)').matches)$('#intro').remove();
-else setTimeout(()=>$('#intro')?.remove(),2900);
+const intro=$('#intro');
+if((location.hash.length>2&&location.hash!=='#/home')||matchMedia('(prefers-reduced-motion: reduce)').matches)intro.remove();
+else{
+ const finish=()=>{intro.remove();document.removeEventListener('keydown',skip)};
+ const skip=e=>{if(e.key==='Escape'||e.key==='Tab')finish()};
+ intro.addEventListener('click',finish);
+ document.addEventListener('keydown',skip);
+ setTimeout(finish,3450)
+}
 render();
