@@ -137,7 +137,7 @@ function favorites(){
 function book(){
  const zero=today(), days=Array.from({length:14},(_,n)=>zero+(n+1)*86400000);
  if(draft.day&&!days.includes(draft.day)){draft.day=0;writeData()}
- return `<section class="wrap inner compact">${titleBlock('درخواست نوبت')}
+ return `<section class="wrap inner compact"><a href="index.html" data-return class="back">${ic('back',17)}بازگشت</a><h1>درخواست نوبت</h1>
  <form id="request" class="panel">
  <label for="service">انتخاب خدمت</label>
  <select name="service" id="service" required><option value="" disabled ${!validId(draft.i)?'selected':''}>خدمت مورد نظر را انتخاب کنید</option>
@@ -147,19 +147,19 @@ function book(){
  ${days.map(day=>`<label><input type="radio" name="day" value="${day}" ${day===draft.day?'checked':''}><span>${dateText(day,{weekday:'short'})}<b>${dateText(day,{day:'numeric'})}</b>${dateText(day,{month:'short'})}</span></label>`).join('')}</div></fieldset>
  <fieldset><legend>زمان ترجیحی</legend><div class="times">${periods.map((time,j)=>`<label><input type="radio" name="time" value="${j}" ${j===draft.time?'checked':''}><span>${time}</span></label>`).join('')}</div></fieldset>
  <p class="note">این زمان‌ها پیشنهادی هستند. نوبت شما پس از هماهنگی با پذیرش قطعی می‌شود.</p>
- <button class="btn primary full">مرور درخواست ${ic('go',18)}</button></form></section>`
+ <button class="btn primary full">مرور و ارسال درخواست ${ic('go',18)}</button></form></section>`
 }
 const getRecord=()=>data.records.find(r=>r.id===Number(new URLSearchParams(location.search).get('id')));
 function review(){
  const rec=getRecord(),r=rec||draft;
  if(!validId(r.i)||(!rec&&location.search))return `<section class="wrap inner compact">${titleBlock('مرور درخواست') }${empty('درخواستی پیدا نشد','برای شروع، خدمت مورد نظرتان را انتخاب کنید.',btnBook())}</section>`;
  const p=items[r.i], laser=r.i===4;
- const msg=`سلام، برای ${p.name} در کلینیک آلما درخواست نوبت دارم. زمان پیشنهادی من ${when(r)} است. ${reasons[r.reason||0]} لطفاً زمان‌های خالی را بفرمایید. ممنونم.`;
+ const msg=`سلام، برای ${p.name} در کلینیک آلما ${r.reason===1?'می‌خواستم هزینه را بپرسم.':'درخواست نوبت دارم.'} ${r.reason===1?'':reasons[r.reason||0]+' '}زمان پیشنهادی من ${when(r)} است. لطفاً زمان‌های خالی را بفرمایید. ممنونم.`;
  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const sms='sms:'+lines[laser?1:0]+(apple?'&':'?')+'body='+encodeURIComponent(msg);
- return `<section class="wrap inner compact">${titleBlock('مرور درخواست',rec?'history.html':'book.html',rec?'نوبت‌های من':'تغییر زمان یا خدمت')}
+ return `<section class="wrap inner compact">${titleBlock('مرور درخواست',rec?'history.html':'book.html',rec?'نوبت‌های من':'بازگشت به انتخاب‌ها')}
  <div class="panel"><div class="row"><img class="thumb" src="${p.photos[0]}" alt=""><div><h2>${p.name}</h2><p>${when(r)}${reasonText(r)?' · '+reasonText(r):''}</p></div><button class="link" data-edit="${rec?rec.id:0}">ویرایش</button></div>
- <p class="note">متن آماده برای ${laser?'پذیرش لیزر':'پذیرش زیبایی'} <bdi dir="ltr">${lines[laser?1:0]}</bdi></p>
+ <p class="note">متن پیشنهادی برای ${laser?'پذیرش لیزر':'پذیرش زیبایی'} <bdi dir="ltr">${lines[laser?1:0]}</bdi></p>
  <p class="message" id="message">${msg}</p>
  <div class="actions"><a class="btn primary" href="${sms}" data-outgoing>${ic('chat',19)}باز کردن پیامک</a><button class="btn light" data-action="copy">${ic('copy',18)}کپی متن</button></div>
  <p class="note">پیام فقط با تأیید شما در برنامه پیامک ارسال می‌شود. برای نهایی کردن نوبت، منتظر پاسخ کلینیک بمانید.</p>
@@ -323,6 +323,7 @@ function init(){
  function go(to){
   clearTimeout(noticeTimeout);msg.classList.remove('visible');closeSheet(true);
   if(local){location.assign(to);return}
+  if(to===routeOf()+location.search){window.scrollTo({top:0,behavior:motion()});return}
   const before=scrollY;
   history.replaceState({...history.state,y:before,rail:$('.categories')?.scrollLeft,query:$('#search')?.value},'');
   history.pushState({y:0,from:prevPath},'',to);render(1)
