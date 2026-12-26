@@ -37,11 +37,11 @@ window.BRAND={
     "https://baklavayarat.ir/"
   ],
   "fact": "باقلوای تنوری یارات، پنج شعبه در تبریز",
-  "artDirection": "Vazirmatn Black for titles, Vazirmatn for reading. Honey on emerald, pastry cutouts over pale ceramic. Mobile portrait crop over velvet. Header artwork is a styled interpretation of supplied walnut midye posts. Product photos from the official menu. Branch hours from the latest supplied highlights for each location.",
+  "artDirection": "Original walnut midye served on YARAT's plate from the supplied post, and official menu photographs. The sleeve is a design concept over an illustrative Tabriz assortment from Tripiano. Prices and counts are calculated from the actual flavor selection.",
   "decisions": [
-    "A customer adds walnut midye to a mixed pastry box, adjusts the selection and saves a reusable pickup or shipping inquiry.",
-    "Dock layout keeps box and five locations within thumb reach. Unlike Balance’s fixed-width table order and Tiffany’s campaign-first collection, the customer edits a visual pastry assortment and shares the piece count before phoning.",
-    "The first screen opens the box editor. The next shows individual pastries and favourites. No claim of pre-set official packs, prices for freight or accepted orders."
+    "Choose one of three sample sizes, adjust flavors individually or use one of four suggested mixes. Only the remaining spots are filled unless a new mix is requested.",
+    "A compact order summary follows the selection while the navigation contracts on downward scroll and opens on upward movement.",
+    "Illustrative box photograph from https://tripiano.ir/uploads/6832b7ed16f14441b3cdfde481604dd3.jpg. For YARAT's packaged assortment see https://baklavayarat.ir/shop/."
   ],
   "items": [
     {
