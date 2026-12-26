@@ -33,28 +33,31 @@ jobs:
           await p.waitForSelector('.splash',{state:'detached'});await wait(180);
           
           await quality('home');
-          if(width===390){
+          if(width===390){await snap('final');
           const move=async y=>{await p.evaluate(y=>scrollTo(0,y),y);await wait(640);return p.locator('nav').evaluate(e=>Math.round(e.getBoundingClientRect().width))};
           const initial=await move(0),closed=await move(436);
           console.log('nav',initial,closed);assert(closed<initial*.4);
           await p.tap('nav');await wait(600);assert.equal(await move(436),initial);
           assert.equal(await move(520),closed);assert.equal(await move(484),initial);
           await move(0);
-          const box=await p.locator('nav').boundingBox();await p.mouse.move(box.x+box.width-35,box.y+30);await p.mouse.down();await p.mouse.move(box.x+32,box.y+30,{steps:9});await p.mouse.up();await wait(650);assert.match(p.url(),/studio.html/);await snap('contact');await p.click('nav [href="index.html"]');await wait(600);
+          const box=await p.locator('nav').boundingBox();await p.mouse.move(box.x+box.width-35,box.y+30);await p.mouse.down();await p.mouse.move(box.x+32,box.y+30,{steps:9});await p.mouse.up();await wait(650);assert.match(p.url(),/studio.html/);await p.click('nav [href="index.html"]');await wait(600);
           }
-          await p.click('a.category[href="laser.html"]');await wait(390);await quality('detail');if(width===390)await snap('detail');
-          await p.click('main .detailPic [data-save]');await p.click('main [data-book]');await wait(400);if(width===390||width===320)await snap('book'+width);
+          await p.click('a.category[href="laser.html"]');await wait(390);await quality('detail');
+          await p.click('main .detailPic [data-save]');await p.click('main [data-book]');await wait(400);
           assert.equal(await p.inputValue('#service'),'4');await quality('book');
           await p.locator('.days input').nth(2).check();
           await p.locator('input[name=time]').nth(2).check();
           await p.locator('input[name=reason]').nth(1).check();
           await p.click('#request button.primary');assert.match(await p.getAttribute('a[data-outgoing]','href'),/^sms:09144180923/);
-          if(width===390){await wait(420);await snap('review')}await p.click('[data-action=simulate]');await p.selectOption('[data-status]','2');
+          await p.click('[data-action=simulate]');await p.selectOption('[data-status]','2');
           await p.click('.tabs a[href="history.html"]');await p.reload();assert.match(await p.innerText('article.record'),/بعدازظهر/);await quality('history');
           await p.goto(base+'services.html?group=hair');await p.fill('#search','ژل');await p.click('article.listing a');await p.click('[data-return]');await p.waitForSelector('#search');assert.equal(await p.inputValue('#search'),'ژل');assert.equal(await p.locator('article.listing').count(),1);
           await p.click('[data-action=clear]');assert.equal(await p.locator('article.listing').count(),2);
-          await wait(400);if(width===390)await snap('catalog');
-          if(width===390){await p.goto(base+'services.html');await wait(410);await snap('all');await p.goto(base+'book.html');await p.selectOption('#service','0');await p.locator('.days input').nth(2).check();await p.locator('input[name=time]').nth(2).check();await p.goto(base+'laser.html');await p.click('main [data-book]');assert(await p.locator('.days input').nth(2).isChecked());assert(await p.locator('input[name=time]').nth(2).isChecked());console.log('Date and time retained')}
+          await wait(400);
+          if(width===390){await p.goto(base+'services.html');await wait(410);await snap('all');await p.goto(base+'brow.html');await wait(500);await snap('brow');await p.goto(base+'book.html');await p.selectOption('#service','0');await p.locator('.days input').nth(2).check();await p.locator('input[name=time]').nth(2).check();await p.goto(base+'laser.html');await p.click('main [data-book]');assert(await p.locator('.days input').nth(2).isChecked());assert(await p.locator('input[name=time]').nth(2).isChecked());console.log('Date and time retained')}
+          if(width===390||width===1440){for(const path of ['botox','brow','care','chin','face','fat','filler','fitness','hair','laser','skin-care','studio','subcision','transplant','saved','desk']){
+          await p.goto(base+path+'.html');await p.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()))});await quality(path);
+          }}
           assert.deepEqual(errors,[]);await p.close();
           }
           }finally{await b.close()}

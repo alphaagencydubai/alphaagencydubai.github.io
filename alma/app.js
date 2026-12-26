@@ -75,7 +75,7 @@ const titleBlock=(title,link='index.html',back='خانه')=>`<a class="back" hre
 const groups=Object.fromEntries(categories.map(([k,l,ids])=>[k,{label:l,ids}]));
 const categoryFor=i=>categories.find(c=>c[2].includes(i));
 const railOrder=['skin','laser','hair','inject','profile','body'];
-const captions=['مشاوره و بررسی پوست','بررسی جای جوش','مشاوره تزریق ژل','مشاوره تزریق بوتاکس','پذیرش اختصاصی لیزر','ارزیابی و طراحی خط رویش','بررسی فرم و تراکم ابرو','مشاوره فرم زیر چانه','ارزیابی تناسب اندام','مشاوره تزریق چربی'];
+const captions=['انتخاب خدمات پوستی','بررسی جای جوش','مشاوره تزریق ژل','هماهنگی ویزیت و پیگیری','پذیرش اختصاصی لیزر','ارزیابی و طراحی خط رویش','بررسی فرم و تراکم ابرو','مشاوره فرم زیر چانه','ارزیابی تناسب اندام','مشاوره تزریق چربی'];
 const reasonLabels=['مشاوره اولیه','استعلام هزینه','مراجعه مجدد'];
 const reasons=['برای اولین بار مراجعه می‌کنم.','لطفاً درباره هزینه هم راهنمایی کنید.','برای مراجعه مجدد هماهنگ می‌کنم.'];
 const reasonText=r=>Number.isInteger(r.reason)?reasonLabels[r.reason]||'':'';
@@ -100,7 +100,7 @@ function home(){
  <section class="visit"><div class="wrap"><div><h2>کلینیک آلما در تبریز</h2><p>${fact}</p></div><div class="actions"><a class="btn light" href="${map}" ${ext}>${ic('nav',17)}مسیریابی</a><a class="link" href="studio.html">تماس با ما ${ic('go',17)}</a></div></div></section>`
 }
 const fav=i=>`<button data-save="${i}" class="round save" aria-label="${data.saved.includes(i)?'حذف از':'افزودن به'} علاقه‌مندی‌ها، ${items[i].name}" aria-pressed="${data.saved.includes(i)}">${ic('heart',20)}</button>`;
-const card=i=>`<article class="listing" data-idx="${i}"><a href="${items[i].url}"><img width="91" height="91" src="${items[i].photos[0]}" alt=""><span><strong>${items[i].name}</strong><small>${captions[i]}</small></span>${ic('chev',18)}</a>${fav(i)}</article>`;
+const card=i=>`<article class="listing" data-idx="${i}"><a href="${items[i].url}"><div class="portrait"><img width="91" height="91" src="${items[i].photos[0]}" alt=""></div><span><strong>${items[i].name}</strong><small>${captions[i]}</small></span>${ic('chev',18)}</a>${fav(i)}</article>`;
 const list=ids=>`<div class="listingGrid">${ids.map(card).join('')}</div>`;
 function catalog(url){
  const group=categories.find(c=>c[0]===new URLSearchParams(location.search).get('group'));
@@ -116,10 +116,10 @@ function detail(i){
  const p=items[i], c=categoryFor(i), s=sections.find(s=>s.items.includes(i));
  const others=[...new Set([...c[2],...s.items])].filter(n=>n!==i).slice(0,3);
  return `<section class="wrap inner"><a href="services.html" data-return class="back">${ic('back',17)}بازگشت</a>
- <div class="detail"><div class="detailPic"><img src="${p.photos[0]}" width="506" height="506" alt="">${fav(i)}</div>
+ <div class="detail"><div class="detailPic" data-idx="${i}"><img src="${p.photos[0]}" width="506" height="506" alt="">${fav(i)}</div>
  <div class="description"><a class="accent" href="services.html?group=${c[0]}">${c[1]}</a>
  <h1>${p.name}</h1><p>${p.detail}</p><div class="actions">${btnBook(i)}<button class="btn light" data-action="${i===4?'laser':'beauty'}">${ic('phone',17)}تماس با ${i===4?'بخش لیزر':'پذیرش'}</button></div>
- <div class="prompt"><small>پرسش پیشنهادی برای پذیرش</small><p id="question">${p.question}</p><button data-question="${i}" class="link">${ic('chat',17)}پرسیدن از کلینیک</button></div></div></div>
+ <div class="prompt"><small>از پذیرش بپرسید</small><p id="question">${p.question}</p><button data-question="${i}" class="link">${ic('chat',17)}راه‌های ارسال سؤال</button></div></div></div>
  <div class="section-title"><h2>خدمات مرتبط</h2><a href="${s.url}">${s.name} ${ic('go',18)}</a></div>${list(others)}</section>`
 }
 function line(i){
