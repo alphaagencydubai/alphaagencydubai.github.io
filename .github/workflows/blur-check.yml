@@ -1,0 +1,87 @@
+name: Check Blur PWA
+on:
+  push:
+    branches: [blur-browser-checks]
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            blur
+            tools/bespoke
+            concepts/assets
+      - name: Render a disposable route set and check asset coverage
+        run: |
+          mkdir -p concepts/blur
+          cp -r blur/img blur/*.png blur/app.webmanifest concepts/blur/
+          node <<'CHECK'
+          const fs=require('node:fs');
+          const script=fs.readFileSync('blur/app.js','utf8');
+          const ids=script.match(/const photoIDs='([^']+)'/)[1].split(' ');
+          const {items,sections}=Function(fs.readFileSync('blur/menu.js','utf8')+';return {items,sections}')();
+          const index=Array.from(items.keys()),source='https://blurstation.ir/';
+          const d={name:'Blur',short:'Blur',system:'Island',layout:'tasting',mode:'menu',nav:'Menu',tool:'tray',catalog:'menu.html',work:'pickup.html',cover:0,identity:'img/blur.png',font:'Vazir',title:'Choose pickup time',fact:'Valiasr, Tabriz',intro:'Plan a takeaway at Blur.',headline:'Pace smells like coffee.',palette:['#130f0d','#fffaf4','#f0bb8b','#f8ddc3'],gallery:['img/pour.webp','img/summer.webp','img/station.webp'],researchSource:source,identitySource:'https://www.instagram.com/blurstation.ir/',artDirection:'Blurred espresso pour and a warm wood menu',decisions:['Folding navigation with persistent order access','Estimate pickup in Tabriz before checkout'],
+          sections:sections.map(([id,name,body,rows])=>({name,body,url:'list-'+id+'.html',items:rows.map(r=>index.indexOf(r[0]))})),
+          items:index.map(id=>{const p=items.get(id),n=ids.indexOf(id);return {name:p.name,detail:p.local,price:p.price*1000,currency:'T',url:'item-'+id+'.html',group:p.en,source,photos:[n<0?'img/'+id+'.webp':'img/selection-'+(1+Math.floor(n/16))+'.jpg']}})};
+          fs.writeFileSync('concepts/blur/brand.js','window.BRAND='+JSON.stringify(d)+';\n');
+          CHECK
+          python3 tools/bespoke/render.py
+          python3 tools/bespoke/audit.py
+      - name: Test the Pages app with Chrome
+        if: always()
+        run: |
+          npm install --no-save --no-audit --no-fund --ignore-scripts playwright@1.58.2
+          node <<'TEST'
+          const {chromium}=require('playwright'), assert=require('node:assert/strict');
+          (async()=>{
+          const b=await chromium.launch({channel:'chrome'}),base='https://alphaagencydubai.github.io/blur/';
+          try{
+          for(const [width,height] of [[390,844],[320,640],[430,932],[768,1024],[1440,960]]){
+            const p=await b.newPage({viewport:{width,height},isMobile:width<600,hasTouch:width<600,reducedMotion:width===390?'no-preference':'reduce'});
+            p.setDefaultTimeout(5000);
+            const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log('App error',e.message)});
+            const wait=t=>p.waitForTimeout(t),click=async s=>p.locator(s).first().click(),doIt=x=>click('[data-do="'+x+'"]');
+            const snap=async tag=>{
+              if(width!==390&&!(width===1440&&tag==='home')&&!(width===320&&tag==='pickup'))return;
+              const jpeg=await p.screenshot({type:'jpeg',quality:63});for(const chunk of jpeg.toString('base64').match(/.{1,3300}/g))console.log('SHOT'+width+tag+' '+chunk)
+            };
+            const layout=async tag=>{
+              const issues=await p.evaluate(()=>[...document.querySelectorAll('html,body,.menurow,.time,.sheetin,.receipt,.summary,.rowtools,.toggle,.field')].filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>[e.className||e.tagName,e.scrollWidth,e.clientWidth]));
+              console.log('LAYOUT',width,tag,JSON.stringify(issues));assert.equal(issues.length,0)
+            };
+            const r=await p.goto(base,{waitUntil:'domcontentloaded',timeout:30000});
+            assert.equal(r.status(),200);
+            if(width===390){await wait(1490);await snap('intro');await wait(2120)}
+            await p.waitForSelector('#routeKey');await p.evaluate(()=>document.fonts.ready);
+            await snap('home');await layout('home');await doIt('nav');await wait(width===390?540:10);await snap('nav');
+            await p.keyboard.press('Escape');await doIt('nav');await click('#places [href="#/menu"]');
+            await p.waitForSelector('.menurow');assert.equal(await p.locator('.menurow .food').count(),98);
+            const unique=await p.evaluate(async()=>{const photos=[...document.querySelectorAll('.menurow .food')],all=[...new Set(photos.map(x=>x.style.backgroundImage.slice(5,-2)))];await Promise.all(all.map(async src=>{const i=new Image();i.src=src;await i.decode()}));return new Set(photos.map(x=>x.style.cssText)).size});
+            assert.equal(unique,98);await layout('menu');await snap('menu');
+            await p.evaluate(()=>scrollTo(0,510));await p.waitForSelector('#dock.fold');
+            await p.evaluate(()=>scrollTo(0,0));await p.waitForSelector('#dock:not(.fold)');
+            await doIt('lang');await layout('fa');await click('.menurow [href="#/item/espresso"]');
+            await doIt('option:1');await doIt('more:draft');await doIt('add');await p.waitForSelector('dialog',{state:'hidden'});
+            await click('.bagKey');await p.waitForSelector('.orderline');await layout('cart');
+            await doIt('pickup');await doIt('time:'+await p.locator('.slots button').nth(1).getAttribute('data-do').then(v=>v.split(':')[1]));
+            await p.locator('#buyer').fill('تست');await p.locator('#notes').fill('بدون شکر');
+            await layout('pickup');await snap('pickup');await doIt('review');await layout('review');await doIt('confirm');
+            await p.waitForSelector('.receipt');await p.waitForSelector('dialog',{state:'hidden'});await wait(390);await layout('receipt');await snap('receipt');
+            await click('[data-do^="reschedule:"]');await click('.time:not([aria-pressed=true])');await doIt('review');await doIt('confirm');await p.waitForSelector('dialog',{state:'hidden'});
+            await p.reload();await p.waitForSelector('.receipt');assert.equal(await p.locator('.receipt').count(),1);assert((await p.locator('.receipt').innerText()).includes('بدون شکر'));
+            await click('[data-do^="cancel:"]');await click('[data-do^="void:"]');await p.waitForSelector('dialog',{state:'hidden'});
+            await click('[data-do^="reorder:"]');await doIt('close');await p.waitForSelector('dialog',{state:'hidden'});
+            await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+            await p.context().setOffline(true);await p.reload();await p.waitForSelector('.receipt');
+            assert.deepEqual(errors,[]);console.log('PASS',width,'items',unique,'saved and offline');
+            await p.context().close()
+          }
+          }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          TEST
