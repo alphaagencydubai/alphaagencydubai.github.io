@@ -144,7 +144,7 @@ jobs:
             }
             await collect('sw.js');
             const js=files.get('/alma/sw.js').body.toString();
-            const urls=JSON.parse(js.match(/files=(\[[^\]]+\])/)[1]);
+            assert(js.includes('261226alma5'));const urls=JSON.parse(js.match(/files=(\[[^\]]+\])/)[1]);
             for(let n=0;n<urls.length;n+=6)await Promise.all(urls.slice(n,n+6).map(collect));
             const manifest=JSON.parse(files.get('/alma/app.webmanifest').body);
             assert.equal(manifest.start_url,'./');
@@ -210,5 +210,5 @@ jobs:
               }finally{if(server.listening)server.close();await browser.close()}
             }
           }
-          launchWithoutServer().then(()=>check(false)).then(()=>check(true)).catch(err=>{console.error(err);process.exitCode=1});
+          Promise.all([launchWithoutServer(),check(false),check(true)]).catch(err=>{console.error(err);process.exitCode=1});
           TEST
