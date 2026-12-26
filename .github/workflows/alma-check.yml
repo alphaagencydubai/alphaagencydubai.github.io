@@ -44,7 +44,7 @@ jobs:
                 await quality('home');
                 assert.equal(await page.locator('.categories > a').count(),6);
                 if(width<840){
-                  const move=async y=>{await page.evaluate(y=>scrollTo(0,y),y);await page.waitForTimeout(660);return page.locator('nav').evaluate(el=>Math.round(el.getBoundingClientRect().width))};
+                  const move=async y=>{await page.evaluate(y=>scrollTo(0,y),y);await page.waitForTimeout(660);return page.locator('nav').evaluate(async el=>{await Promise.allSettled(el.getAnimations().map(a=>a.finished));await new Promise(done=>requestAnimationFrame(done));return Math.round(el.getBoundingClientRect().width)})};
                   const opened=await move(0),folded=await move(330);
                   assert(folded<opened*.4);
                   await page.click('nav');
@@ -210,5 +210,5 @@ jobs:
               }finally{if(server.listening)server.close();await browser.close()}
             }
           }
-          Promise.all([launchWithoutServer(),check(false),check(true)]).catch(err=>{console.error(err);process.exitCode=1});
+          launchWithoutServer().then(()=>Promise.all([check(true),check(false)])).catch(err=>{console.error(err);process.exitCode=1});
           TEST
