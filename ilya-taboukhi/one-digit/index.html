@@ -10,8 +10,8 @@
 <link rel="alternate" hreflang="en" href="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/">
 <link rel="alternate" hreflang="x-default" href="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/">
 <link rel="stylesheet" href="lab.css">
-<link rel="stylesheet" href="batches.css">
-<script defer src="batches.js"></script>
+<link rel="stylesheet" href="batches.css?v=2">
+<script defer src="batches.js?v=2"></script>
 <meta property="og:url" content="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/"><meta property="og:type" content="article">
 <meta property="og:title" content="One digit apart | Order matching by Ilya Taboukhi"><meta property="og:description" content="Ilya Taboukhi tests 4,950 pairs of fictional prices. Explore why 20 orders can produce 100 pairs that differ by one digit or as few as 20.">
 <meta property="og:image" content="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/study.png"><meta property="og:image:alt" content="Two glasses orders, one digit apart">
@@ -30,7 +30,7 @@
   "headline": "One digit apart",
   "description": "Ilya Taboukhi tests 4,950 pairs of fictional prices. Explore why 20 orders can produce 100 pairs that differ by one digit or as few as 20.",
   "datePublished": "2026-12-25",
-  "dateModified": "2026-12-26T12:41:18+03:30",
+  "dateModified": "2026-12-26T12:49:52+03:30",
   "author": {
     "@type": "Person",
     "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#ilya",
@@ -103,8 +103,12 @@
 <div class="batch-controls"><label for="batch-size">Orders · <span id="size-number">20</span></label>
 <div class="quick"><button type="button" data-n="10">10</button><button type="button" data-n="11">11</button><button type="button" data-n="20">20</button><button type="button" data-n="50">50</button><button type="button" data-n="100">100</button></div></div>
 <input id="batch-size" type="range" min="1" max="100" step="1" value="20" dir="ltr" aria-describedby="batch-key">
+<div class="offset">
+<label for="offset">First ending in the consecutive group</label>
+<select id="offset" dir="ltr" aria-describedby="batch-key"><option value="0">00</option></select>
+</div>
 <div class="samples">
-<div class="sample"><strong>Consecutive from 00</strong><b id="from-zero">100</b><div id="consecutive-grid" class="matrix" aria-hidden="true"></div></div>
+<div class="sample"><strong id="interval">00 to 19</strong><b id="from-zero">100</b><div id="consecutive-grid" class="matrix" aria-hidden="true"></div></div>
 <div class="sample"><strong>Balanced minimum</strong><b id="minimum">20</b><div id="balanced-grid" class="matrix" aria-hidden="true"></div></div>
 </div>
 <p id="summary-counts" aria-live="polite" aria-atomic="true"></p>
@@ -120,6 +124,19 @@
 </details>
 <div class="sources"><a download href="batch-counts.csv">All 100 batch sizes (CSV)</a><a download href="batch-counts.py">Reproduce with Python 3</a></div>
 <p class="data-note">The Python script counts every pair directly and checks the result against the formula.</p>
+<h3 id="windows">What if the first ending is 05 instead of 00?</h3>
+<p>There are 81 ways to place 20 consecutive endings between 00 and 99 without wrapping. The count of pairs that differ by one digit ranges from 75 to 100. Set the order count to 20 and choose 05 above to see the lower end of that range.</p>
+<table class="windowTable">
+<caption>20 orders with 190 possible pairs</caption>
+<thead><tr><th scope="col">Endings</th><th scope="col">Pairs one digit apart</th></tr></thead>
+<tbody>
+<tr><th scope="row">00 to 19</th><td>100</td></tr>
+<tr><th scope="row">05 to 24</th><td>75</td></tr>
+<tr><th scope="row">Balanced, non-consecutive</th><td>20</td></tr>
+</tbody></table>
+<p class="small">The range 05 to 24 has three groups sharing a tens digit, with 5, 10 and 5 entries. They contribute 10, 45 and 10 pairs respectively. Ten more pairs share a units digit, giving 75 in total. These are synthetic examples.</p>
+<div class="sources"><a download href="windows.csv">All 5,050 intervals (CSV)</a><a download href="reproduce.py">Verify the intervals with Python</a></div>
+<p class="data-note">Each row gives the order count, first and last endings inclusive, all pairs, one-digit pairs, the balanced minimum and the excess over that minimum. Read single-digit endings with a leading zero.</p>
 </section>
 <section class="method">
 <h2 class="en">For independent reporting</h2>

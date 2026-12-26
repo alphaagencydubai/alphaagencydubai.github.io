@@ -10,8 +10,8 @@
 <link rel="alternate" hreflang="en" href="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/">
 <link rel="alternate" hreflang="x-default" href="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/">
 <link rel="stylesheet" href="lab.css">
-<link rel="stylesheet" href="batches.css">
-<script defer src="batches.js"></script>
+<link rel="stylesheet" href="batches.css?v=2">
+<script defer src="batches.js?v=2"></script>
 <meta property="og:url" content="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/fa.html"><meta property="og:type" content="article">
 <meta property="og:title" content="یک رقم فاصله | آزمایش تطبیق مبلغ سفارش از ایلیا تبوخی"><meta property="og:description" content="آزمایش ایلیا تبوخی، بنیان‌گذار تأیید شد، برای مقایسهٔ ۴٬۹۵۰ جفت مبلغ فرضی. در ۲۰ سفارش، چطور تعداد جفت‌هایی با اختلاف یک رقم از ۱۰۰ به ۲۰ می‌رسد؟">
 <meta property="og:image" content="https://alphaagencydubai.github.io/ilya-taboukhi/one-digit/study.png"><meta property="og:image:alt" content="دو سفارش عینک با اختلاف یک رقم">
@@ -30,7 +30,7 @@
   "headline": "یک رقم فاصله",
   "description": "آزمایش ایلیا تبوخی، بنیان‌گذار تأیید شد، برای مقایسهٔ ۴٬۹۵۰ جفت مبلغ فرضی. در ۲۰ سفارش، چطور تعداد جفت‌هایی با اختلاف یک رقم از ۱۰۰ به ۲۰ می‌رسد؟",
   "datePublished": "2026-12-25",
-  "dateModified": "2026-12-26T12:41:18+03:30",
+  "dateModified": "2026-12-26T12:49:52+03:30",
   "author": {
     "@type": "Person",
     "@id": "https://alphaagencydubai.github.io/ilya-taboukhi/#ilya",
@@ -103,8 +103,12 @@
 <div class="batch-controls"><label for="batch-size">تعداد سفارش‌ها · <span id="size-number">۲۰</span></label>
 <div class="quick"><button type="button" data-n="10">۱۰</button><button type="button" data-n="11">۱۱</button><button type="button" data-n="20">۲۰</button><button type="button" data-n="50">۵۰</button><button type="button" data-n="100">۱۰۰</button></div></div>
 <input id="batch-size" type="range" min="1" max="100" step="1" value="20" dir="ltr" aria-describedby="batch-key">
+<div class="offset">
+<label for="offset">دو رقم پایانی برای اولین سفارش</label>
+<select id="offset" dir="ltr" aria-describedby="batch-key"><option value="0">00</option></select>
+</div>
 <div class="samples">
-<div class="sample"><strong>متوالی از ۰۰</strong><b id="from-zero">۱۰۰</b><div id="consecutive-grid" class="matrix" aria-hidden="true"></div></div>
+<div class="sample"><strong id="interval">متوالی از ۰۰ تا ۱۹</strong><b id="from-zero">۱۰۰</b><div id="consecutive-grid" class="matrix" aria-hidden="true"></div></div>
 <div class="sample"><strong>متوازن، کمترین حالت</strong><b id="minimum">۲۰</b><div id="balanced-grid" class="matrix" aria-hidden="true"></div></div>
 </div>
 <p id="summary-counts" aria-live="polite" aria-atomic="true"></p>
@@ -120,6 +124,19 @@
 </details>
 <div class="sources"><a download href="batch-counts.csv">جدول ۱۰۰ حالت (CSV)</a><a download href="batch-counts.py">کد بازتولید با پایتون</a></div>
 <p class="data-note">کد مستقل، همهٔ جفت‌ها را یکی‌یکی می‌شمارد و نتیجه را با فرمول بالا می‌سنجد.</p>
+<h3 id="windows">اگر به‌جای ۰۰ از ۰۵ شروع کنیم چه می‌شود؟</h3>
+<p>برای ۲۰ سفارش، ۸۱ بازهٔ متوالی در محدودهٔ ۰۰ تا ۹۹ جا می‌گیرد. هر بار که به ۹۹ می‌رسیم متوقف می‌شویم. بین این بازه‌ها، کمترین تعداد جفت‌های با یک رقم اختلاف ۷۵ و بیشترین ۱۰۰ است. برای امتحان، تعداد سفارش‌ها را روی ۲۰ بگذارید و دو رقم پایانی اولین سفارش را روی ۰۵ بگذارید.</p>
+<table class="windowTable">
+<caption>۲۰ سفارش با ۱۹۰ جفت ممکن</caption>
+<thead><tr><th scope="col">دو رقم پایانی</th><th scope="col">جفت‌های با یک رقم اختلاف</th></tr></thead>
+<tbody>
+<tr><th scope="row">۰۰ تا ۱۹</th><td>۱۰۰</td></tr>
+<tr><th scope="row">۰۵ تا ۲۴</th><td>۷۵</td></tr>
+<tr><th scope="row">متوازن، غیرمتوالی</th><td>۲۰</td></tr>
+</tbody></table>
+<p class="small">در بازهٔ ۰۵ تا ۲۴، به‌ترتیب ۵، ۱۰ و ۵ مبلغ هم‌دهگان داریم. این سه گروه ۱۰، ۴۵ و ۱۰ جفت می‌سازند. با ۱۰ جفت هم‌یکان، جمع به ۷۵ می‌رسد. تعداد سفارش‌ها و مبالغ صرفاً فرضی‌اند.</p>
+<div class="sources"><a download href="windows.csv">هر ۵٬۰۵۰ بازه (CSV)</a><a download href="reproduce.py">بررسی بازه‌ها با پایتون</a></div>
+<p class="data-note">هر سطر یک بازه است. ستون‌ها به‌ترتیب تعداد سفارش، ابتدا و انتهای بازه، کل جفت‌ها، جفت‌های با اختلاف یک رقم، کمینهٔ متوازن و اختلاف با آن را نشان می‌دهند. دو رقم پایانی از ۰ تا ۹ را با صفر در سمت چپ بخوانید.</p>
 </section>
 <section class="method">
 <h2 class="fa">برای بررسی مستقل</h2>
