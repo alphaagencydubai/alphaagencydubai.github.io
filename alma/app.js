@@ -309,7 +309,7 @@ function init(){
   window.scrollTo(0,direction?st.y||0:oldY);prevY=scrollY;travel=0;scrollFrame();
   if(direction&&!reduce.matches){
    root.getAnimations().forEach(a=>a.cancel());
-   root.animate([{opacity:.22,transform:`translate3d(${-11*direction}px,4px,0)`},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.18,.78,.29,1)'})
+   root.animate([{opacity:.22,transform:`translate3d(0,${8*direction}px,0)`},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.18,.78,.29,1)'})
   }
   prevPath=url;
  }
