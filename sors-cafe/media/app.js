@@ -180,10 +180,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  const aliases=new Map(Object.entries({
   pizza:'پیتزا',pasta:'پاستا',salad:'سالاد',burger:'برگر',sandwich:'ساندویچ',breakfast:'صبحانه',omelet:'املت',omelette:'املت',egg:'تخم مرغ',eggs:'تخم مرغ',steak:'استیک',fries:'فرایز',bacon:'بیکن',pesto:'پستو',avocado:'اووکادو',chicken:'چیکن',beef:'بیف',cheese:'پنیر',
   coffee:'قهوه',espresso:'اسپرسو',latte:'لاته',matcha:'ماچا',americano:'امریکانو',cappuccino:'کاپوچینو',iced:'ایس',ice:'ایس',chocolate:'چاکلت',choc:'چاکلت',mocha:'موکا',caramel:'کارامل',tea:'چای',masala:'ماسالا',milkshake:'شیک',shake:'شیک',smoothie:'اسموتی',juice:'ابمیوه',mocktail:'ماکتل',frappe:'فراپه',strawberry:'توتفرنگی',nutella:'نوتلا',lotus:'لوتوس',cold:'سرد',hot:'گرم',food:'غذا',drink:'نوشیدنی',drinks:'نوشیدنی',
-  کوزی:'cozy',الوا:'elva',هلا:'hela',میست:'mist',ویلو:'willo',وی60:'v60'
+  ویلو:'willo',وی60:'v60',pancake:'پنکیک',granola:'گرانولا',pink:'پینک',panther:'پنتر',berry:'بری',دیزنی:'دیزی',مارگاریتا:'مارگریتا',lemon:'لیمون',juices:'ابمیوه',frappuccino:'فراپاچینو',تیرامیسو:'ترامیسو'
  }));
- const categoryIcons=['همه','نوشیدنی سرد','ماکتل','کافی گرم','قهوه سرد','فراپه','غذا های اصلی','صبحانه','شیک','ساندویچ و برگر','سالاد','دمنوش','چاکلت','تی','پیش غذا','پیتزا','اسموتی','آبمیوه'];
- const suggestions=['آیس لاته','سالاد کاپرزه','شیک لوتوس','پیتزا چیکن پستو','لاته','آبدوغ خیار','بری پنکیک','ماچا لاته'];
+ const categoryIcons=["همه","نوشیدنی سرد","ماکتل","کافی گرم","قهوه سرد","فراپه","غذاهای اصلی","صبحانه","شیک","ساندویچ و برگر","سالاد","دمنوش","چاکلت","تی","پیش‌غذا","پیتزا","اسموتی","آبمیوه"];
+ const suggestions=['آیس لاته','سالاد آووکادو','شیک لوتوس','پیتزا چیکن پستو','لاته','ترافل برگر','بری پنکیک','ماچا لاته'];
  let data,request,kind='all',loadedError=false;
  function indexItem(item){
   const name=compact(item.name);
@@ -192,8 +192,14 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(cats.includes('قهوه سرد'))cats.push('کافی سرد');
   if(cats.includes('چاکلت'))cats.push('شکلات');
   const rank=suggestions.indexOf(item.name);
-  const label=item.group==='food'?'غذا':'نوشیدنی';
-  const fields=[name,...cats.map(compact),label,compact(item.description)];
+  const label=item.group==='food'?'غذا ناهار شام':item.group==='breakfast'?'غذا صبحانه':'کافه نوشیدنی';
+  if(item.group==='food')cats.push('ناهار','شام','نهار','غذا');
+  if(item.group==='breakfast')cats.push('غذا');
+  if(item.group==='drinks')cats.push('کافه','نوشیدنی');
+  const fields=[name,...cats.map(compact),compact(label),compact(item.description)];
+  if(item.name==='BBC برگر')fields.push('بیبیسی');
+  if(item.name==='شیک دیزی لند')fields.push('دیزنیلند');
+  if(item.name.includes('آووکادو'))fields.push('اوکادو');
   if(name.includes('چیکن'))fields.push('مرغ');
   if(name.includes('مرغ')&&!name.includes('تخممرغ'))fields.push('چیکن');
   return {item,name,fields,order:rank>=0&&!item.no_photo?rank:item.featured?10:20};
@@ -250,7 +256,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   message.hidden=true;
   const terms=words(q.value).map(t=>compact(aliases.get(t)||t));
   const whole=terms.join('');
-  heading.textContent=whole?'نتایج جستجو':kind==='all'?'منوی سورس':kind==='drinks'?'نوشیدنی‌ها':'غذاها';
+  heading.textContent=whole?'نتایج جستجو':kind==='all'?'منوی سورس':kind==='drinks'?'کافه':kind==='breakfast'?'صبحانه':'ناهار و شام';
   if(!data){
    status.textContent=loadedError?'':'در حال دریافت منو…';
    if(loadedError)notice('منو بارگیری نشد','تلاش دوباره',loadMenu);
@@ -277,7 +283,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  function loadMenu(){
   loadedError=false;render();
   if(data||request)return;
-  request=fetch(local('catalog.json'),{credentials:'omit'}).then(r=>{if(!r.ok)throw Error();return r.json()})
+  request=fetch(local('catalog.json?v=sors2812'),{credentials:'omit',cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()})
    .then(list=>{data=list.map(indexItem)})
    .catch(()=>{loadedError=true})
    .finally(()=>{request=null;render()});
@@ -329,26 +335,77 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(e.key==='ArrowDown'){e.preventDefault();e.target.nextElementSibling?.focus()}
   if(e.key==='ArrowUp'){e.preventDefault();(e.target.previousElementSibling||q).focus()}
  };
- all('[data-open]').forEach(b=>b.onclick=()=>b.dataset.open==='search'?search():document.getElementById(b.dataset.open).showModal());
+ const drawer=$('#drawer'),trigger=$('[data-open=drawer]');
+ let closing=false,closeTimer;
+ function finishDrawer(){
+  clearTimeout(closeTimer);closing=false;
+  drawer.classList.remove('closing');
+  if(drawer.open)drawer.close();
+  trigger.setAttribute('aria-expanded','false');
+ }
+ function dismissDrawer(){
+  if(!drawer.open||closing)return;
+  if(reduced.matches)return finishDrawer();
+  closing=true;
+  drawer.classList.add('closing');
+  closeTimer=setTimeout(finishDrawer,210);
+ }
+ function showDrawer(){
+  if(drawer.open)return;
+  trigger.setAttribute('aria-expanded','true');
+  drawer.showModal();drawer.scrollTop=0;
+  drawer.querySelector('[data-close]').focus({preventScroll:true});
+ }
+ drawer.addEventListener('animationend',e=>{
+  if(closing&&e.target===drawer&&e.animationName==='drawer-out')finishDrawer();
+ });
+ drawer.addEventListener('cancel',e=>{e.preventDefault();dismissDrawer()});
+ drawer.addEventListener('close',()=>{if(!drawer.open)finishDrawer()});
+ window.addEventListener('pagehide',()=>{finishDrawer();if(sheet.open)sheet.close();$('#zoom')?.close()});
+ const desktop=matchMedia('(min-width:741px)');
+ desktop.addEventListener?.('change',()=>{if(desktop.matches)finishDrawer()});
+ all('[data-open]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.open==='search')search();
+  else if(b.dataset.open==='drawer')showDrawer();
+  else document.getElementById(b.dataset.open).showModal();
+ });
  all('dialog').forEach(d=>{
-  d.querySelector('[data-close]').onclick=()=>d.close();
-  d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
-  d.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>d.close()));
+  const close=()=>d===drawer?dismissDrawer():d.close();
+  d.querySelector('[data-close]').onclick=close;
+  d.addEventListener('click',e=>{
+   if(e.target!==d)return;
+   const r=d.getBoundingClientRect();
+   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();
+  });
+  d.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>d===drawer?finishDrawer():d.close()));
  });
  function filter(){
   if(location.hash==='#search')search();
-  const mode=['#food','#drinks'].includes(location.hash)?location.hash.slice(1):'all';
+  const mode=['#food','#drinks','#breakfast'].includes(location.hash)?location.hash.slice(1):'all';
   all('[data-group]').forEach(a=>a.hidden=mode!=='all'&&mode!==a.dataset.group);
   all('[data-mode]').forEach(a=>a.setAttribute('aria-current',a.dataset.mode===mode?'true':'false'));
   if($('#total')){
    all('.dock [aria-current],.dock a[href$="#food"],.dock a[href$="#drinks"],.dock a[href$="menu/"]').forEach(a=>{
-    if(mode==='all'?a.href.endsWith('/menu/'):a.hash==='#'+mode)a.setAttribute('aria-current','page');
+    if(mode==='all'||mode==='breakfast'?a.href.endsWith('/menu/'):a.hash==='#'+mode)a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
    });
   }
   if($('#total'))$('#total').textContent=digits(all('.grid [data-group]:not([hidden])').length)+' آیتم';
  }
- window.addEventListener('hashchange',filter);filter();
+ window.addEventListener('hashchange',()=>{
+  filter();
+  if($('#total')&&['#all','#breakfast','#food','#drinks'].includes(location.hash))window.scrollTo(0,0);
+  if(location.hash!=='#search'&&sheet.open)sheet.close();
+ });
+ all('.dock a, .meal-links a').forEach(a=>a.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.pathname!==location.pathname)return;
+  if(!a.hash&&location.hash){
+   e.preventDefault();history.pushState(null,'',a.href);filter();
+  }
+  window.scrollTo(0,0);
+ }));
+ window.addEventListener('pageshow',e=>{if(e.persisted)filter()});
+ filter();
  const row=$('.categories');
  if(row){
   const active=row.querySelector('[aria-current=page]');
