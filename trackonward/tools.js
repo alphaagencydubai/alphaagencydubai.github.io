@@ -38,9 +38,44 @@ function finishTimer(automatic=false){
 }
 function settings(){
  dialog(title('settings'),`<div class="row">${p().photo?`<img class="avatar" src="${esc(p().photo)}">`:ic('goal')}<div><h2>${esc(p().name)}</h2><small>${num(items('task').filter(t=>t.done).length)} ${L('tasks done','کار انجام شده')} · ${num(items('goal').length)} ${title('goal')}</small></div></div>`+
- list(row('profile','tune',L('Profile & calendar','پروفایل و تقویم'))+row('lang','star',L('Language','زبان'),L('فارسی','English'))+row('theme','picture',L('Appearance','ظاهر'))+row('layout','menu',L('Home & navigation','صفحه اول و منو'))+row('weights','insights',L('Daily score','امتیاز روزانه')))+list(row('pin','pin',key?L('Manage PIN','مدیریت رمز'):L('Set a PIN','فعال کردن رمز'))+row('backup','file',L('Backup & export','پشتیبان و خروجی'))+row('bin','trash',L('Trash','سطل زباله'))+row('install','share',L('Install on iPhone','نصب روی آیفون')))+`<small>TrackOnward 1.1.0 · <span class="offline"></span></small>${Btn('checkUpdate',L('Check for updates','بررسی نسخهٔ جدید'),'link','id="checkUpdate"')}<button class="primary" data-a="update" id="upgrade" ${pendingSW?'':'hidden'}>${L('Apply update','دریافت نسخهٔ جدید')}</button>`);statusUI()
+ list(row('profile','tune',L('Profile & calendar','پروفایل و تقویم'))+row('lang','star',L('Language','زبان'),L('فارسی','English'))+row('theme','picture',L('Appearance','ظاهر'))+row('layout','menu',L('Home & navigation','صفحه اول و منو'))+row('weights','insights',L('Daily score','امتیاز روزانه')))+list(row('pin','pin',key?L('Manage PIN','مدیریت رمز'):L('Set a PIN','فعال کردن رمز'))+row('backup','file',L('Backup & export','پشتیبان و خروجی'))+row('bin','trash',L('Trash','سطل زباله'))+row('install','share',L('Install on iPhone','نصب روی آیفون')))+`<small>TrackOnward 1.1.1 · <span class="offline"></span></small>${Btn('checkUpdate',L('Check for updates','بررسی نسخهٔ جدید'),'link','id="checkUpdate"')}<button class="primary" data-a="update" id="upgrade" ${pendingSW?'':'hidden'}>${L('Apply update','دریافت نسخهٔ جدید')}</button>`);statusUI()
 }
-function themesDialog(){dialog(L('Appearance','ظاهر'),palette()+Btn('settings',L('Done','تمام'),'primary'))}
+// The optional web font lives separately from personal records, even with a PIN.
+let yekanFace;
+async function loadYekan(buffer,install=false){
+ if(!buffer)return;
+ const font=new FontFace('OnwardYekan',buffer,{weight:'100 1000',unicodeRange:'U+0600-06FF,U+0750-077F,U+0870-089F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF'});
+ await font.load();
+ if(install)await new Promise((resolve,reject)=>{
+  const tx=db.transaction('vault','readwrite');
+  tx.objectStore('vault').put(buffer,'typography.iranYekan');
+  tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error)
+ });
+ if(yekanFace)document.fonts.delete(yekanFace);
+ document.fonts.add(font);yekanFace=font;
+ const state=$('#fontStatus');if(state)state.textContent=L('IRANYekan X · Ready offline','ایران‌یکان X · آمادهٔ استفاده آفلاین')
+}
+function readFont(){
+ try{
+  const req=db.transaction('vault').objectStore('vault').get('typography.iranYekan');
+  req.onsuccess=()=>{if(!yekanFace&&req.result)loadYekan(req.result).catch(()=>{})}
+ }catch{}
+}
+function fontControl(){
+ const label=L('Persian typeface','فونت فارسی');
+ return `<div class="fontSection"><h3>${label}</h3><div class="fontSample" dir="rtl" lang="fa">امروز، ${labelDate(today())}</div><small id="fontStatus">${yekanFace?L('IRANYekan X · Ready offline','ایران‌یکان X · آمادهٔ استفاده آفلاین'):L('Select your IRANYekan X file once on this device.','یک‌بار فایل ایران‌یکان X رو از Files انتخاب کن.')}</small><label class="fontPick">${ic('file')}${yekanFace?L('Change font file','تغییر فایل فونت'):L('Add IRANYekan X','افزودن ایران‌یکان X')}<input name="yekan" type="file" aria-label="${label}"></label></div>`
+}
+document.addEventListener('change',async e=>{
+ if(e.target.name!=='yekan')return;
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  if(!/\.(woff2?|ttf|otf)$/i.test(file.name)||file.size>2500000)throw Error();
+  await loadYekan(await file.arrayBuffer(),true);
+  if(e.target.isConnected)themesDialog()
+ }catch{if(e.target.isConnected)notice(L('Select a valid WOFF2, WOFF or TTF font file.','فایل معتبر WOFF2، WOFF یا TTF انتخاب کن.'))}
+ finally{e.target.value=''}
+});
+function themesDialog(){dialog(L('Appearance','ظاهر'),palette()+fontControl()+Btn('settings',L('Done','تمام'),'primary'))}
 function profile(){dialog(L('Profile & calendar','پروفایل و تقویم'),field('name',L('Name','نام'),p().name,'text','required maxlength="36"')+field('photo',L('Picture','عکس'),'','file','accept="image/*"')+(p().photo?tick('clearPhoto',L('Remove picture','حذف عکس'),false):'')+select('tone',L('Tone','لحن'),tones(),p().tone)+calendarFields(),'profileForm')}
 function layout(){
  dialog(L('Home & navigation','صفحه اول و منو'),`<p>${L('Show on Today','نمایش در امروز')}</p>`+Object.entries({week:L('Week','هفته'),score:L('Rings','حلقه‌ها'),tools:L('Shortcuts','میانبرها'),habits:title('habit'),goals:title('goal')}).map(([k,v])=>tick('visible',v,!p().hide.includes(k),k)).join('')+'<p>'+L('Choose five different tabs','پنج صفحهٔ متفاوت انتخاب کن')+'</p>'+p().nav.map((k,i)=>select('nav',num(i+1),Object.fromEntries(['today','planner','habit','goal','project','note','insights','focus','inbox','search'].map(a=>[a,title(a)])),k)).join(''),'layoutForm')
@@ -410,7 +445,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 async function boot(){
  bootSW();try{
- await openDB();const rec=await readDB();revision=rec?.rev||0;
+ await openDB();readFont();const rec=await readDB();revision=rec?.rev||0;
  if(rec?.cipher)await lock();
  else if(rec?.json){data=JSON.parse(rec.json);begin()}
  else onboarding();
