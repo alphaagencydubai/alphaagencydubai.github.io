@@ -97,9 +97,9 @@ function writeDB(record){return new Promise((ok,no)=>{
  tx.oncomplete=()=>{revision++;ok()};tx.onabort=()=>no(tx.error)
 })}
 const bytes=str=>new TextEncoder().encode(str);
-async function derive(pin,s){
+async function derive(pin,s,forWrap=false){
  const base=await crypto.subtle.importKey('raw',bytes(pin),'PBKDF2',false,['deriveKey']);
- return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:s,iterations:600000},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:s,iterations:600000},base,{name:'AES-GCM',length:256},forWrap,['encrypt','decrypt'])
 }
 async function setKey(pin){
  let s=pin?crypto.getRandomValues(new Uint8Array(16)):null;
@@ -107,16 +107,19 @@ async function setKey(pin){
 }
 async function decryptRecord(record,pin){
  const k=await derive(pin,record.salt);
+ return decryptWithKey(record,k)
+}
+async function decryptWithKey(record,k){
  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:record.iv},k,record.cipher);
  return {k,value:JSON.parse(new TextDecoder().decode(raw))}
 }
-let saving=0, failed=false;
+let saving=0, failed=false, faceBinding=null;
 function save(){
  if(locked||fatal||!db)return Promise.resolve(false);
- snapshot();const json=JSON.stringify(stagedProfile()),k=key,s=salt;saving++;
+ snapshot();const json=JSON.stringify(stagedProfile()),k=key,s=salt,binding=faceBinding,rtl=!!fa();saving++;
  queue=queue.then(async()=>{
   if(fatal)throw Error();
-  if(k){let iv=crypto.getRandomValues(new Uint8Array(12));let cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,bytes(json));await writeDB({cipher,iv,salt:s})}
+  if(k){let iv=crypto.getRandomValues(new Uint8Array(12));let cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,bytes(json));await writeDB({cipher,iv,salt:s,rtl,face:binding})}
   else await writeDB({json});
   failed=false;return true
  }).catch(()=>{failed=true;return false}).finally(()=>{saving--;statusUI()});

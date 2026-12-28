@@ -1,5 +1,6 @@
 'use strict';
 const paths={
+ face:'M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8m8 0h2.5A2.5 2.5 0 0 1 21 5.5V8m0 8v2.5a2.5 2.5 0 0 1-2.5 2.5H16m-8 0H5.5A2.5 2.5 0 0 1 3 18.5V16M8 8.5v2M16 8.5v2m-4-2.3v4.3q0 .9-1 .9M8.4 15.8q3.6 3 7.2 0',
  today:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0',
  planner:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2',
  habit:'M3 11a9 9 0 0 1 16-5l2 3m0-5v5h-5m5 4a9 9 0 0 1-16 5l-2-3m0 5v-5h5m1-3 2 2 4-4',
@@ -60,7 +61,7 @@ function opts(pref,choices){return Object.entries(choices).map(([k,v])=>Btn('pre
 function palette(){return `<div class="grid">${Object.entries(themes()).map(([k,[c,t]])=>Btn('pref:surface:'+k,`<span class="sample" style="background:${c}"></span>${t}${surface()===k?ic('ok'):''}`,'option')).join('')}</div><div class="swatches">${colors.map((c,i)=>Btn('pref:tint:'+i,'','swatch '+(tint()===i?'active':''),`aria-label="${L('Accent','رنگ')} ${i+1}" style="background:${c}"`)).join('')}</div>`}
 function weekdays(){return Object.fromEntries(seq(7).map(i=>[i,fmt(shift('2026-01-04',i),{weekday:'long'})]))}
 function calendarFields(){return select('calendar',L('Calendar','تقویم'),{both:L('Both calendars','شمسی و میلادی'),gregory:L('Gregorian','میلادی'),persian:L('Persian','شمسی')},p().calendar)+select('week',L('First day of the week','شروع هفته'),weekdays(),p().week)+select('cut',L('Start a new tracking day at','روز بعد از این ساعت شروع شود'),Object.fromEntries(seq(12).map(i=>[i,pad(i)+':00'])),p().cut)}
-function pinFields(){return field('code',L('New PIN · 6 to 12 digits','رمز جدید · ۶ تا ۱۲ رقم'),'','password','inputmode="numeric" pattern="[0-9]{6,12}" autocomplete="new-password"')+field('again',L('Confirm PIN','تکرار رمز'),'','password','inputmode="numeric" autocomplete="new-password"')+`<p class="minor">${L('Optional. A forgotten PIN cannot be recovered. Backups are separate, readable files.','اختیاری است. رمز فراموش‌شده بازیابی نمی‌شود. فایل پشتیبان بدون رمز است.')}</p>`}
+function pinFields(){return field('code',L('New PIN · 6 to 12 digits','رمز جدید · ۶ تا ۱۲ رقم'),'','password','inputmode="numeric" pattern="[0-9]{6,12}" autocomplete="new-password"')+field('again',L('Confirm PIN','تکرار رمز'),'','password','inputmode="numeric" autocomplete="new-password"')+`<p class="minor">${L('A forgotten PIN cannot be recovered. Backups are separate, readable files.','رمز فراموش‌شده بازیابی نمی‌شود. فایل پشتیبان بدون رمز است.')}</p>`}
 function onboarding(){
  skin();dock.hidden=true;root.className='setup';
  const s=introStep,f=p().name;
@@ -83,17 +84,32 @@ function dialog(title,content,form='',saveLabel=''){
  sheet.innerHTML=`<div class="sheetHead bar"><h2 id="modalTitle">${title}</h2>${circle('close','x',L('Close','بستن'))}</div><div class="sheetBody">${form?`<form id="${form}" class="stack">${content}${submit(saveLabel)}</form>`:`<div class="stack">${content}</div>`}</div>`;
  sheet.setAttribute('aria-labelledby','modalTitle');if(!sheet.open)sheet.showModal();sheet.scrollTop=0;updateTimer()
 }
-function closeSheet(){if(sheet.open)sheet.close();sheet.innerHTML=''}
+function closeSheet(){resetPairing();if(sheet.open)sheet.close();sheet.innerHTML=''}
 function notice(msg){let el=sheet.open?sheet:root;let e=el.querySelector('.message');if(!e){e=document.createElement('p');e.className='message danger';e.setAttribute('role','alert');(el.querySelector('form')||el).append(e)}e.textContent=msg;e.scrollIntoView({block:'nearest'})}
 function quick(){dialog(L('Quick add','ثبت سریع'),'<div class="grid">'+['task','habit','goal','project','note','inbox'].map(k=>Btn(k==='inbox'?'new:task:inbox':'new:'+k,ic(k)+singular(k),'quick')).join('')+'</div>'+row('new:habit:challenge','star',L('Start a challenge','شروع چالش')))}
 function menu(){dialog(brand(),list(['today','planner','habit','goal','insights','project','note','inbox','focus','search'].map(k=>row('go:'+k,k,title(k))).join(''))+list(row('settings','tune',title('settings'))+row('backup','file',L('Data & backups','داده و پشتیبان'))+(key?row('lock','pin',L('Lock now','قفل کردن')):'')))}
-// Only the list scrolls. Keep the same navigation nodes while changing tabs.
+// Keep a single glass surface mounted across page changes. Only the selection slides.
+const tabPaths={
+ today:'M12 2v2.1M12 19.9V22M2 12h2.1M19.9 12H22M4.93 4.93l1.5 1.5m11.14 11.14 1.5 1.5M4.93 19.07l1.5-1.5M17.57 6.43l1.5-1.5M16.7 12a4.7 4.7 0 1 1-9.4 0 4.7 4.7 0 1 1 9.4 0Z',
+ planner:'M3.1 8.7h17.8M7.6 2.1v4M16.4 2.1v4M6.6 4.1h10.8q3.5 0 3.5 3.5v9.7q0 3.5-3.5 3.5H6.6q-3.5 0-3.5-3.5V7.6q0-3.5 3.5-3.5ZM7.7 12.6h.16m4.06 0h.16m4.06 0h.16m-8.6 4h.16m4.06 0h.16',
+ habit:'M20.9 11.96a8.94 8.94 0 1 1-2.03-5.67M15.6 6.8l3.98.4.47-4.03M8.1 12.5l2.65 2.62 5.36-5.44',
+ goal:'M21.1 11.2a9.15 9.15 0 1 1-8.3-8.3M16.8 11.55a4.81 4.81 0 1 1-4.35-4.35M12 12l5.5-5.5m0 0V4.4L20.2 1.8l.18 1.82 1.82.18-2.6 2.7Z',
+ insights:'M4 19v-4.7M9.3 19V8.9M14.7 19V4M20 19v-8.2'
+};
+function tabIcon(k){
+ if(!tabPaths[k])return ic(k);
+ return `<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="${k==='insights'?3:1.85}"><path d="${tabPaths[k]}"/></svg>`
+}
 function syncDock(){
  const signature=JSON.stringify([fa(),p().nav]);
  if(dock.dataset.layout!==signature){
   dock.dataset.layout=signature;
-  dock.innerHTML=`<div class="nav"><nav aria-label="${L('Navigation','پیمایش')}">${p().nav.map(k=>Btn('go:'+k,ic(k)+`<span>${title(k)}</span>`,'navtab',`data-tab="${k}"`)).join('')}</nav>${circle('quick','add',L('Quick add','ثبت سریع'),'add solid')}</div>`
+  const tabs=p().nav.map(k=>Btn('go:'+k,tabIcon(k)+`<span>${title(k)}</span>`,'navtab',`data-tab="${k}"`)).join('');
+  dock.innerHTML=`<div class="nav"><nav aria-label="${L('Navigation','پیمایش')}"><i class="lens" aria-hidden="true"></i>${tabs}</nav>${circle('quick','add',L('Quick add','ثبت سریع'),'add')}</div>`
  }
+ const pos=p().nav.indexOf(page);
+ dock.style.setProperty('--selection',String((fa()?-1:1)*Math.max(0,pos)*100)+'%');
+ dock.dataset.selected=pos<0?'none':'shown';
  for(const el of $$('#dock [data-tab]')){
   if(el.dataset.tab===page)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')
  }

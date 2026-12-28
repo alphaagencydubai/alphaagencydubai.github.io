@@ -13,8 +13,14 @@
 [data-theme=midnight]{--bg:#202021;--panel:#2c2c2d;--up:#39393b}
 [data-theme=stone]{--bg:#373738;--panel:#434345;--up:#525254}
 html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y}
-body{position:fixed;inset:0;display:flex;flex-direction:column}
-#root{width:100%;max-width:640px;margin-inline:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overflow-anchor:none;flex:1 1 0;min-height:0;scroll-padding-block:28px calc(22px + var(--keyboard));padding:calc(env(safe-area-inset-top,0px) + 14px) max(var(--gut),env(safe-area-inset-right,0px)) calc(42px + var(--keyboard)) max(var(--gut),env(safe-area-inset-left,0px))}
+body{position:fixed;inset:0;height:auto;display:flex;flex-direction:column}
+:root{--dock-gap:clamp(11px,calc(var(--bottom) - 15px),20px);--dock-size:65px;--dock-room:calc(var(--dock-gap) + var(--dock-size) + 26px);--glass:#fafafafc;--rim:#ffffffcf;--sheen:#ffffffcc;--puck:#77778021;--shadow:#29293420;--idle:#303034}
+:root:is([data-theme=ink],[data-theme=stone],[data-theme=midnight]){--glass:#29292bf8;--rim:#ffffff26;--sheen:#ffffff24;--puck:#ededf027;--shadow:#0006;--idle:#f2f2f3}
+@supports ((-webkit-backdrop-filter:blur(2px)) or (backdrop-filter:blur(2px))){
+ :root{--glass:rgba(253,253,254,.73)}
+ :root:is([data-theme=ink],[data-theme=stone],[data-theme=midnight]){--glass:rgba(40,40,43,.75)}
+}
+#root{width:100%;max-width:640px;margin-inline:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overflow-anchor:none;flex:1 1 0;min-height:0;scroll-padding-block:28px max(var(--dock-room),calc(18px + var(--keyboard)));padding:calc(env(safe-area-inset-top,0px) + 14px) max(var(--gut),env(safe-area-inset-right,0px)) max(var(--dock-room),calc(42px + var(--keyboard))) max(var(--gut),env(safe-area-inset-left,0px))}
 body:has(dialog[open]) #root{overflow-y:hidden}
 *{box-sizing:border-box;min-width:0}
 body,h1,h2,h3,p,figure{margin:0}
@@ -147,16 +153,38 @@ bdi{overflow-wrap:anywhere}
 .todayTools{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-block:28px 10px}
 .todayTools button{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;font-size:14px;font-weight:500}
 .todayTools svg{width:19px;color:var(--action)}
-#dock{flex:none;width:100%;position:relative;background:var(--bg);border-top:1px solid var(--edge);padding:6px max(12px,env(safe-area-inset-right,0px)) calc(max(7px,var(--bottom)) + 1px) max(12px,env(safe-area-inset-left,0px));z-index:3}
-.nav{height:55px;max-width:610px;margin-inline:auto;gap:12px}
-.nav nav{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:100%}
-.navtab{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--dim);font-size:10.5px;line-height:1.35;font-weight:500;letter-spacing:-.015em}
+/* Floating controls overlay the scrolling pane without resizing it. */
+#dock{position:fixed;z-index:5;inset-inline:0;bottom:0;padding:0 max(14px,env(safe-area-inset-right,0px)) var(--dock-gap) max(14px,env(safe-area-inset-left,0px));pointer-events:none;isolation:isolate;transition:opacity .15s}
+#dock::before{content:"";position:absolute;z-index:-1;inset:-20px 0 0;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 42%,transparent) 45%,var(--bg) 100%)}
+.nav{height:var(--dock-size);gap:10px;max-width:518px;margin:auto;pointer-events:none}
+.nav nav,.nav .add{border:1px solid var(--rim);border-radius:100px;background:linear-gradient(158deg,#fff1,transparent 50%),var(--glass);box-shadow:inset 0 1px .6px var(--sheen),inset 0 -1px 1px #00000008,0 0 0 .5px #0000000a,0 4px 19px var(--shadow),0 1px 4px #00000008;-webkit-backdrop-filter:blur(28px) saturate(165%);backdrop-filter:blur(28px) saturate(165%);pointer-events:auto}
+.nav nav{isolation:isolate;flex:1;height:100%;position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px}
+.lens{position:absolute;pointer-events:none;inset-block:4px;inset-inline-start:4px;width:calc((100% - 8px)/5);background:var(--puck);border-radius:60px;transform:translate3d(var(--selection,0%),0,0);transition:transform .37s cubic-bezier(.22,.85,.24,1.05),opacity .16s}
+#dock[data-selected=none] .lens{opacity:0}
+.navtab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--idle);border-radius:40px;gap:3px;line-height:1.14;font-size:10.5px;font-weight:540;letter-spacing:-.018em;transition:color .17s,transform .16s;user-select:none;-webkit-user-select:none}
 .navtab span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.navtab .icon{width:23px;height:23px;stroke-width:1.65}
-.navtab[aria-current]{color:var(--action);font-weight:600}
-.navtab[aria-current] svg{color:var(--accent);stroke-width:2.1}
-.nav .add{width:46px;height:46px;flex:none}
-.nav .add svg{width:25px;height:25px}
+.navtab .icon{width:24px;height:24px;transition:transform .23s cubic-bezier(.2,.9,.2,1.2)}
+.navtab[aria-current]{color:var(--action);font-weight:660}
+.navtab[aria-current] svg{color:var(--accent)}
+.navtab[data-tab=today][aria-current] path{fill:currentColor}
+.navtab:active{transform:scale(.94);opacity:.92}
+.navtab:active .icon{transform:scale(.94)}
+.nav .add{flex:none;height:var(--dock-size);width:var(--dock-size);color:var(--accent);transition:transform .2s cubic-bezier(.26,.8,.22,1.2)}
+.nav .add svg{width:32px;height:32px;stroke-width:2.05}
+.nav .add:active{transform:scale(.92);opacity:.93}
+:root[data-keyboard=up] #dock{opacity:0;visibility:hidden}
+@media(max-width:375px){
+ :root{--dock-size:59px}
+ #dock{padding-inline:9px}
+ .nav{gap:7px}
+ .navtab{font-size:9.5px}
+ .navtab .icon{width:22px;height:22px}
+ .nav .add svg{width:29px;height:29px}
+}
+@media(max-width:345px){:root{--dock-size:54px}.navtab{font-size:9px}.navtab .icon{width:20px;height:20px}.nav nav{padding-inline:3px}.nav .add{width:50px;height:50px}}
+@media(max-height:550px){:root{--dock-size:55px;--dock-gap:8px}}
+@media(prefers-reduced-transparency:reduce){.nav nav,.nav .add{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
 .tabs{padding:4px;background:var(--panel);border-radius:18px;gap:2px}
 .tabs button{flex:1;border-radius:15px;padding:9px 5px;font-size:13px;font-weight:540;color:var(--dim)}
 .tabs button.active{background:var(--up);color:var(--text);box-shadow:0 2px 6px #0001}
@@ -250,10 +278,7 @@ to{stroke-dashoffset:0;opacity:1}
 .setup .intro{min-height:min(870px,92dvh)}
 .cluster{margin-top:30px}
 }
-@media(max-width:365px){.nav{gap:6px}
-.nav .add{width:43px;height:43px}
-.navtab{font-size:9px}
-.navtab .icon{width:19px}
+@media(max-width:365px){
 .todayTools button{font-size:11px}
 .panel{padding:14px}
 .intro{gap:14px}
@@ -264,8 +289,6 @@ to{stroke-dashoffset:0;opacity:1}
 @media(max-height:550px){.intro{gap:14px}
 .intro .art{min-height:68px}
 .intro .art svg{width:64px}
-#dock{padding-top:2px}
-.nav{height:46px}
 .navtab{gap:1px}
 .navtab .icon{width:20px;height:20px}
 }
@@ -299,3 +322,20 @@ body>*{display:none!important}
 .fontPick{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;color:var(--action);background:var(--panel);border-radius:16px;padding:12px;min-height:48px;font-size:15px;cursor:pointer}
 .fontPick:focus-within{outline:2px solid var(--accent)}
 .fontPick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+
+/* Keep task content out of the app switcher during background transitions. */
+body.covered #root,body.covered #dock,body.covered dialog[open],body.covered #toast{visibility:hidden;opacity:0;transition:none}
+[aria-busy=true] button{pointer-events:none;opacity:.57}
+.faceMark{color:var(--accent);display:grid;place-items:center;padding:8px}
+.faceMark svg{width:56px;height:56px;stroke-width:1.35}
+.lockView{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;max-width:375px;margin-inline:auto}
+.lockView .art{flex:none;min-height:96px}
+.lockView .stack{width:100%;gap:22px}
+.lockView h1{font-size:27px;text-align:center;line-height:1.3;letter-spacing:-.04em}
+.lockView .bioButton{gap:12px;border-radius:30px}
+.bioButton .icon{width:26px;height:26px}
+.pinLine{display:flex;align-items:flex-end;gap:9px}
+.pinLine label{flex:1}
+.pinLine input{height:52px;font-size:18px;letter-spacing:.12em}
+.pinLine button{width:auto;min-width:84px;background:var(--panel);color:var(--action)}
+#unlock .message{font-size:14px;text-align:center}
