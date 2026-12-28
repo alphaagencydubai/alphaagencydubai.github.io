@@ -1,0 +1,28 @@
+name: Sors menu browser checks
+on:
+  push:
+    branches: [check/sors-menu-20261228]
+permissions:
+  contents: read
+jobs:
+  browse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            sors-cafe
+            sors-check
+            tools/bespoke
+            concepts
+      - name: Existing project checks
+        run: |
+          python3 tools/bespoke/render.py && python3 tools/bespoke/audit.py
+      - name: Install browser tests
+        run: |
+          python3 -m pip install playwright==1.52.0 beautifulsoup4==4.13.4 Pillow==11.3.0
+          python3 -m playwright install --with-deps webkit > /dev/null
+      - name: Test Sors at the deployed subpath
+        run: python3 -u sors-check/test.py
