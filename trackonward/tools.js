@@ -8,8 +8,8 @@ function insights(){
  const minutes=data.sessions.filter(x=>x.date>=start&&x.date<=end).reduce((a,b)=>a+b.seconds,0)/60;
  const tip=best?L('Your strongest day was ','بهترین روزت ')+fmt(best,{weekday:'long',month:'short',day:'numeric'})+L(' at ',' با امتیاز ')+num(Math.max(...valid))+'.':L('Your trend appears after your first entry.','بعد از اولین ثبت، نمودار عملکردت اینجا می‌آد.');
  return `<div class="stack"><div class="rail">${[7,30,90].map(i=>Btn('range:'+i,num(i)+L(' days',' روز'),'pill '+(len===i&&end===today()?'selected':''))).join('')}${Btn('range:custom',L('Custom','دلخواه'),'pill')}</div>${tabs('metric',{all:L('Score','امتیاز'),0:tasks(),1:title('habit'),2:title('goal')},selectedReport)}
- <div class="panel stack"><div class="bar"><div><small>${L('Daily average','میانگین روزانه')}</small><span class="count">${mean}</span> <small style="display:inline">/ 100</small></div>${circle('weights','tune',L('Weights','وزن‌ها'))}</div>
- <svg class="chart" viewBox="0 0 310 136" role="img" aria-label="${mean}">${[8,68,128].map(i=>`<path d="M0 ${i}h310" stroke="var(--edge)" stroke-dasharray="3 4"/>`).join('')}${col.map((n,i)=>`<rect x="${w*(i+.16)}" y="${128-Math.max(2,n*1.2)}" width="${w*.68}" height="${Math.max(2,n*1.2)}" rx="${w*.33}" fill="${n===null?'var(--edge)':i===col.length-1?'var(--rose)':'var(--accent)'}"/>`).join('')}</svg>
+ <div class="panel stack"><div class="bar"><div><small>${L('Daily average','میانگین روزانه')}</small><span class="count">${mean}</span> <small style="display:inline">/ ${num(100)}</small></div>${circle('weights','tune',L('Weights','وزن‌ها'))}</div>
+ <svg class="chart" viewBox="0 0 310 136" role="img" aria-label="${mean}">${[8,68,128].map(i=>`<path d="M0 ${i}h310" stroke="var(--edge)" stroke-dasharray="3 4"/>`).join('')}${col.map((n,i)=>`<rect x="${w*(i+.16)}" y="${128-Math.max(2,n*1.2)}" width="${w*.68}" height="${Math.max(2,n*1.2)}" rx="${w*.33}" fill="${n===null?'var(--edge)':i===col.length-1?'var(--accent)':'var(--dim)'}"/>`).join('')}</svg>
  <div class="chartLabel"><span>${fmt(start)}</span><span>${fmt(end)}</span></div><p>${tip}</p><small>${L('Days without a plan are excluded.','روزهای بدون برنامه در میانگین لحاظ نمی‌شوند.')}</small></div>
  <div class="grid">${[[L('Tasks done','کار انجام‌شده'),ss.reduce((a,s)=>a+s.taskDone,0)],[L('Habit wins','ثبت موفق'),ss.reduce((a,s)=>a+s.hDone,0)],[L('Focus minutes','دقیقه تمرکز'),Math.floor(minutes)],[L('Goals reached','اهداف محقق‌شده'),items('goal').filter(x=>progress(x)>=100).length]].map(([l,v])=>`<div class="panel"><div class="count">${num(v)}</div><small>${l}</small></div>`).join('')}</div>
  ${items('habit').map(h=>{let a=days.filter(d=>dueHabit(h,d)),wins=a.filter(d=>met(h,d)).length;return `<div class="panel stack"><div class="bar"><b>${esc(h.title)}</b><small>${num(wins)} / ${num(a.length)}</small></div>${bar(ratio(wins,a.length))}</div>`}).join('')}</div>`
@@ -38,7 +38,7 @@ function finishTimer(automatic=false){
 }
 function settings(){
  dialog(title('settings'),`<div class="row">${p().photo?`<img class="avatar" src="${esc(p().photo)}">`:ic('goal')}<div><h2>${esc(p().name)}</h2><small>${num(items('task').filter(t=>t.done).length)} ${L('tasks done','کار انجام شده')} · ${num(items('goal').length)} ${title('goal')}</small></div></div>`+
- list(row('profile','tune',L('Profile & calendar','پروفایل و تقویم'))+row('lang','star',L('Language','زبان'),L('فارسی','English'))+row('theme','picture',L('Appearance','ظاهر'))+row('layout','menu',L('Home & navigation','صفحه اول و منو'))+row('weights','insights',L('Daily score','امتیاز روزانه')))+list(row('pin','pin',key?L('Manage PIN','مدیریت رمز'):L('Set a PIN','فعال کردن رمز'))+row('backup','file',L('Backup & export','پشتیبان و خروجی'))+row('bin','trash',L('Trash','سطل زباله'))+row('install','share',L('Install on iPhone','نصب روی آیفون')))+`<small>TrackOnward 1.0.0 · <span class="offline"></span></small><button class="primary" data-a="update" id="upgrade" ${pendingSW?'':'hidden'}>${L('Apply update','دریافت نسخهٔ جدید')}</button>`);statusUI()
+ list(row('profile','tune',L('Profile & calendar','پروفایل و تقویم'))+row('lang','star',L('Language','زبان'),L('فارسی','English'))+row('theme','picture',L('Appearance','ظاهر'))+row('layout','menu',L('Home & navigation','صفحه اول و منو'))+row('weights','insights',L('Daily score','امتیاز روزانه')))+list(row('pin','pin',key?L('Manage PIN','مدیریت رمز'):L('Set a PIN','فعال کردن رمز'))+row('backup','file',L('Backup & export','پشتیبان و خروجی'))+row('bin','trash',L('Trash','سطل زباله'))+row('install','share',L('Install on iPhone','نصب روی آیفون')))+`<small>TrackOnward 1.1.0 · <span class="offline"></span></small>${Btn('checkUpdate',L('Check for updates','بررسی نسخهٔ جدید'),'link','id="checkUpdate"')}<button class="primary" data-a="update" id="upgrade" ${pendingSW?'':'hidden'}>${L('Apply update','دریافت نسخهٔ جدید')}</button>`);statusUI()
 }
 function themesDialog(){dialog(L('Appearance','ظاهر'),palette()+Btn('settings',L('Done','تمام'),'primary'))}
 function profile(){dialog(L('Profile & calendar','پروفایل و تقویم'),field('name',L('Name','نام'),p().name,'text','required maxlength="36"')+field('photo',L('Picture','عکس'),'','file','accept="image/*"')+(p().photo?tick('clearPhoto',L('Remove picture','حذف عکس'),false):'')+select('tone',L('Tone','لحن'),tones(),p().tone)+calendarFields(),'profileForm')}
@@ -102,18 +102,18 @@ function templates(){
 }
 function onSave(){closeSheet();save();render()}
 async function lock(){
- closeSheet();await queue;if(failed)return;
+ flushLine();closeSheet();await queue;if(failed)return;
  lockRecord=await readDB();if(!lockRecord?.cipher)return;
  locked=true;data=defaults();key=null;salt=null;editorFiles=[];filter='';page='today';date='';
- root.className='setup';root.innerHTML=`<form class="intro" id="unlock"><div>${brand()}</div>${art()}<div class="stack">${field('pin',L('Enter PIN','رمز را وارد کن'),'','password','inputmode="numeric" required')}${submit(L('Unlock','باز کردن'))}</div></form>`
+ dock.hidden=true;root.className='setup';root.innerHTML=`<form class="intro" id="unlock"><div class="wordmark" dir="ltr">TrackOnward</div>${art()}<div class="stack">${field('pin',L('Enter PIN','رمز را وارد کن'),'','password','inputmode="numeric" required')}${submit(L('Unlock','باز کردن'))}</div></form>`
 }
 const act={
  go,close:closeSheet,menu,settings,quick,review,theme:themesDialog,profile,layout,backup,bin,templates,lock,
  install:()=>dialog(L('Install on iPhone','نصب روی آیفون'),ic('share')+'<p>'+L('Open this link in Safari. Choose Share → Add to Home Screen → Open as Web App → Add. Open the new icon once online and check for “Ready offline”.','در سافاری از Share گزینه Add to Home Screen و سپس Open as Web App و Add را بزن. آیکن جدید را بار اول آنلاین باز کن و وضعیت آفلاین را بررسی کن.')+'</p><p>'+L('Safari and Home Screen data can be separate. Transfer with a JSON backup.','داده‌های سافاری و هوم‌اسکرین ممکن است جدا باشند. با پشتیبان JSON منتقل کن.')+'</p>'),
  lang(){if(!data.started){if($('#intro [name=name]'))p().name=$('#intro [name=name]').value;p().fa=!fa();onboarding()}else{p().fa=!fa();onSave();settings()}},
  prev(){introStep=Math.max(0,introStep-1);onboarding()},
- pref(k,v){p()[k]=k==='accent'?+v:v;if(!data.started)onboarding();else{save();render();themesDialog()}},
- new:(k,arg)=>editor(k,'',arg),edit:id=>editor(find(id).kind,id),projecttask:id=>editor('task','','',{project:id}),
+ pref(k,v){p()[k]=k==='tint'?+v:v;if(!data.started)onboarding();else{save();render();themesDialog()}},
+ new:(k,arg)=>k==='task'?startLine(arg):editor(k,'',arg),edit:id=>editor(find(id).kind,id),
  convert(k,id){const x=find(id);editor(k,'','',{title:x.title,notes:x.notes,project:x.project,goal:x.goal,files:x.files})},
  habitdetail:id=>habitDetail(find(id)),
  toggle(id){
@@ -137,7 +137,7 @@ const act={
  recover(id){let x=find(id);let del=x.deleted;for(let t of data.items)if(t.id===id||(t.series&&t.series===x.series&&del===t.deleted))delete t.deleted;expand();save();render();bin()},
  move(id){let x=find(id);dialog(esc(x.title),datesField('date',L('Reschedule','تغییر روز'),x.date)+`<input type="hidden" name="id" value="${x.id}">`+Btn('first:'+x.id,L('Move to top','انتقال به بالا'),'secondary'),'moveForm')},
  first(id){let x=find(id);data.items.splice(data.items.indexOf(x),1);data.items.unshift(x);onSave()},
- date(d){date=d;if(page!=='planner'){page='planner';view='day'}render();window.scrollTo(0,0)},
+ date(d){date=d;if(page!=='planner'){page='planner';view='day'}render();root.scrollTop=0},
  dates(){dialog(L('Go to date','انتخاب تاریخ'),datesField('date',L('Date','تاریخ'),date,'required'),'datesForm')},
  month(d){date=d;view='month';render()},
  view(k){view=k;render()},
@@ -155,7 +155,17 @@ const act={
  pin(){dialog(L('PIN lock','قفل رمز'),(key?field('old',L('Current PIN','رمز فعلی'),'','password','inputmode="numeric" required'):'')+pinFields()+(key?tick('disable',L('Remove PIN','حذف قفل'),false):''),'pinForm')},
  export:exportData,backed(){data.backup=today();onSave()},
  restore(){dialog(L('Restore backup','بازیابی پشتیبان'),field('json',L('TrackOnward backup','نسخهٔ پشتیبان'),'','file','accept=".json,application/json" required')+'<p class="minor">'+L('Only use your own backup. Restoring replaces your current records. Save a copy first.','فقط فایل خودت را وارد کن. اطلاعات فعلی جایگزین می‌شوند. اول یک نسخه ذخیره کن.')+'</p>','restoreForm',L('Restore','بازیابی'))},
- async update(){if(pendingSW&&await save()){navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});pendingSW.postMessage('update')}}
+ async checkUpdate(){
+   if(!registration||!navigator.onLine)return notice(L('Connect to check for updates.','برای بررسی نسخه به اینترنت وصل شو.'));
+   const b=$('#checkUpdate');b.disabled=true;
+   try{
+    await registration.update();
+    if(registration.waiting){pendingSW=registration.waiting;$('#upgrade')?.removeAttribute('hidden')}
+    b.textContent=pendingSW?L('Update available','نسخهٔ جدید آماده است'):registration.installing?L('Downloading…','در حال دریافت…'):L('Up to date','آخرین نسخه')
+   }catch{notice(L('Could not check. Try again.','بررسی ممکن نشد، دوباره تلاش کن.'))}
+   finally{b.disabled=false}
+ },
+ async update(){if(pendingSW&&!lineField&&await save()){navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});pendingSW.postMessage('update')}}
 };
 function validate(d){
  const bad=()=>{throw Error(L('Invalid backup.','پشتیبان نامعتبر است.'))};
@@ -238,8 +248,129 @@ document.addEventListener('change',async e=>{
  catch(err){notice(err.message)}
  finally{if(f.isConnected){$('#files').innerHTML=attachments();e.target.value='';btn.disabled=false}}
 });
+// Typing never recreates the field. The encrypted or plain profile snapshot
+// includes in-progress text, even if iOS suspends the app without Return.
+let lineField=null,staged=null,lineTimer=0,composing=false;
+function newLine(el,value){
+ return {id:uid(),kind:'task',title:value,date:el.dataset.daykey,project:el.dataset.project||'',priority:'medium',repeat:'none',done:'',files:[],steps:[],days:[]}
+}
+function stagedProfile(){
+ return staged?{...data,items:[...data.items,staged]}:data
+}
+function followCaret(el){
+ if(!el||document.activeElement!==el||!el.isConnected)return;
+ const r=el.getBoundingClientRect(),main=root.getBoundingClientRect(),vb=window.visualViewport;
+ const low=Math.min(main.bottom,vb?vb.offsetTop+vb.height:main.bottom)-18;
+ const high=Math.max(main.top,vb?vb.offsetTop:0)+16;
+ if(r.bottom>low)root.scrollTop+=r.bottom-low;
+ else if(r.top<high)root.scrollTop+=r.top-high
+}
+function sizeLine(el){
+ el.style.height='1px';
+ el.style.height=Math.min(el.scrollHeight,168)+'px';
+ requestAnimationFrame(()=>followCaret(el))
+}
+function stageLine(el){
+ lineField=el;
+ const value=el.value.trim();
+ if(value&&staged)staged.title=value;
+ else staged=value?newLine(el,value):null;
+ clearTimeout(lineTimer);
+ lineTimer=setTimeout(()=>{lineTimer=0;if(!locked)save()},300);
+ sizeLine(el)
+}
+function refreshListing(el){
+ const d=el.dataset.daykey;
+ if(d)for(const cell of $$('[data-day]'))if(cell.dataset.day===d)cell.classList.add('mark');
+ const count=el.closest('.cluster')?.querySelector('.dayTally,#taskTally');
+ if(count){
+  const ts=items('task').filter(x=>x.date===d);
+  count.innerHTML=tally(ts.filter(x=>x.done).length,ts.length)
+ }
+ const ring=$('.score');
+ if(ring)ring.outerHTML=rings(score(today()))
+}
+function flushLine(el=lineField,keep=false){
+ if(!el||locked)return;
+ clearTimeout(lineTimer);
+ const changed=!!(staged||lineTimer);
+ lineTimer=0;
+ const lines=el.value.split(/\r\n?|\n|\u2028|\u2029/).map(s=>s.trim()).filter(Boolean);
+ const added=lines.map((s,i)=>!i&&staged?{...staged,title:s}:newLine(el,s));
+ staged=null;lineField=keep?el:null;
+ el.value='';el.style.height='';
+ if(added.length){
+  for(const t of added)data.items.push(t);
+  const project=!!el.dataset.project;
+  el.parentElement.insertAdjacentHTML('beforebegin',added.map(t=>slot(t,!project,project)).join(''));
+  refreshListing(el);
+ }
+ if(added.length||changed)save();
+ if(keep)requestAnimationFrame(()=>followCaret(el))
+}
+function startLine(arg){
+ const day=arg==='inbox'||(!arg&&page==='inbox')?'':arg||(page==='planner'?date:today());
+ closeSheet();
+ if(!day&&page!=='inbox')go('inbox');
+ if(day&&page==='planner'&&view==='year'){view='day';render()}
+ if(day&&!['planner','today'].includes(page))go('today');
+ const el=$$('.writer').find(e=>e.dataset.daykey===day&&!e.dataset.project);
+ if(el){el.focus({preventScroll:true});followCaret(el)}
+}
+const isLine=el=>el?.classList?.contains('writer');
+document.addEventListener('focusin',e=>{
+ if(!isLine(e.target))return;
+ lineField=e.target;requestAnimationFrame(()=>followCaret(e.target))
+});
+document.addEventListener('focusout',e=>{
+ if(isLine(e.target)&&lineField===e.target){composing=false;flushLine(e.target)}
+});
+document.addEventListener('compositionstart',e=>{if(isLine(e.target))composing=true});
+document.addEventListener('compositionend',e=>{if(isLine(e.target)){composing=false;stageLine(e.target)}});
+document.addEventListener('keydown',e=>{
+ if(!isLine(e.target)||composing||e.isComposing||e.keyCode===229)return;
+ if(e.key==='Enter'){
+  e.preventDefault();flushLine(e.target,true)
+ }else if(e.key==='Escape')e.target.blur()
+});
+document.addEventListener('beforeinput',e=>{
+ if(!isLine(e.target)||e.isComposing||composing)return;
+ if(e.cancelable&&['insertLineBreak','insertParagraph'].includes(e.inputType)){
+  e.preventDefault();flushLine(e.target,true)
+ }
+});
+document.addEventListener('input',e=>{
+ if(!isLine(e.target))return;
+ if(!composing&&!e.isComposing&&/[\r\n\u2028\u2029]/.test(e.target.value))flushLine(e.target,true);
+ else stageLine(e.target)
+});
+window.addEventListener('pagehide',()=>{if(lineField)flushLine()});
+// Keep the dock anchored to the layout viewport. Only the content pane
+// gains scrolling room when the keyboard covers the bottom of the screen.
+function keyboardInset(){
+ const vv=window.visualViewport;
+ if(!vv)return;
+ const inset=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+ const typing=document.activeElement?.matches?.('input,textarea,[contenteditable=true]');
+ document.documentElement.style.setProperty('--keyboard',(typing&&inset>90?inset:0)+'px');
+ if(lineField&&typing)followCaret(lineField)
+}
+window.visualViewport?.addEventListener('resize',keyboardInset);
+window.visualViewport?.addEventListener('scroll',keyboardInset);
+document.addEventListener('focusin',keyboardInset);
+document.addEventListener('focusout',()=>requestAnimationFrame(keyboardInset));
+for(const name of ['gesturestart','gesturechange','gestureend']){
+ document.addEventListener(name,e=>e.preventDefault(),{passive:false})
+}
+document.addEventListener('touchmove',e=>{
+ if(e.touches.length>1&&e.cancelable)e.preventDefault()
+},{passive:false});
+document.addEventListener('wheel',e=>{
+ if(e.ctrlKey&&e.cancelable)e.preventDefault()
+},{passive:false});
 let drag=null,suppress=0;
 document.addEventListener('click',e=>{
+ if(e.target.closest('.writeRow')&&!isLine(e.target)){e.target.closest('.writeRow').querySelector('.writer').focus();return}
  const el=e.target.closest('[data-a]');if(!el||Date.now()<suppress)return;
  const [cmd,...args]=el.dataset.a.split(':');
  if(!locked&&data.started&&activeDay!==today()){roll();save();render();if(cmd==='toggle')return}
@@ -265,14 +396,14 @@ function endDrag(e){
 }
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 let finger;
-document.addEventListener('touchstart',e=>{finger=e.target.closest('input,textarea,select,.rail,.grip,dialog')?null:e.touches[0]},{passive:true});
-document.addEventListener('touchend',e=>{if(!finger||locked||!data.started||sheet.open)return;let dx=e.changedTouches[0].clientX-finger.clientX,dy=e.changedTouches[0].clientY-finger.clientY;finger=null;if(Math.abs(dx)>95&&Math.abs(dy)<45){let i=p().nav.indexOf(page),v=p().nav[i+Math.sign(dx)*(fa()?1:-1)];if(i>=0&&v)go(v)}},{passive:true});
-window.addEventListener('scroll',()=>{let y=window.scrollY;if(Math.abs(y-lastScroll)>7||y<15){$('.navwrap')?.classList.toggle('fold',y>90&&y>lastScroll&&y+innerHeight<document.body.scrollHeight-10);lastScroll=y}},{passive:true});
+document.addEventListener('touchstart',e=>{finger=e.touches.length!==1||e.target.closest('input,textarea,select,.rail,.grip,dialog,#dock')?null:e.touches[0]},{passive:true});
+document.addEventListener('touchend',e=>{if(!finger||e.touches.length||locked||!data.started||sheet.open)return;let dx=e.changedTouches[0].clientX-finger.clientX,dy=e.changedTouches[0].clientY-finger.clientY;finger=null;if(Math.abs(dx)>95&&Math.abs(dy)<45){let i=p().nav.indexOf(page),v=p().nav[i+Math.sign(dx)*(fa()?1:-1)];if(i>=0&&v)go(v)}},{passive:true});
 function begin(){roll();page='today';date=today();render();if(overdue().length&&!sheet.open)review()}
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){hiddenAt=Date.now();return}
+ if(document.hidden){if(!locked&&lineField)flushLine();hiddenAt=Date.now();return}
  if(locked||!data.started)return;
+ if(!sheet.open&&navigator.onLine&&registration)registration.update().catch(()=>{});
  if(key&&hiddenAt&&Date.now()-hiddenAt>60000&&!sheet.open){lock();return}
  if(activeDay!==today()&&!sheet.open){begin();save()}
  updateTimer()
@@ -283,7 +414,7 @@ async function boot(){
  if(rec?.cipher)await lock();
  else if(rec?.json){data=JSON.parse(rec.json);begin()}
  else onboarding();
- setInterval(()=>{if(!locked&&data.started&&!sheet.open&&activeDay!==today()){begin();save()}updateTimer()},500)
+ setInterval(()=>{if(!locked&&data.started&&!sheet.open&&!lineField&&activeDay!==today()){begin();save()}updateTimer()},500)
  }catch(err){root.innerHTML='<div class="stack">'+brand()+'<p>Local storage unavailable. Reopen in Safari with device storage available.</p><p dir="rtl">حافظهٔ محلی در دسترس نیست. فضای دستگاه را بررسی و در سافاری باز کن.</p></div>';console.error(err.name)}
 }
 boot();

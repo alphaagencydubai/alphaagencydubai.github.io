@@ -1,5 +1,5 @@
-const release='1.0.0', prefix='trackonward:app:', name=prefix+release;
-const urls=['./','./ui.css?v='+release,'./core.js?v='+release,'./app.js?v='+release,'./tools.js?v='+release,'./touch.png','./icon.png','./small.png','./app.webmanifest'];
+const release='1.1.0', prefix='trackonward:app:', name=prefix+release;
+const urls=['./','./ui.css?v='+release,'./core.js?v='+release,'./app.js?v='+release,'./tools.js?v='+release,'./touch.png?v='+release,'./icon.png?v='+release,'./small.png?v='+release,'./app.webmanifest?v='+release];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(name);
  await Promise.all(urls.map(async path=>{

@@ -37,45 +37,49 @@ const tabs=(prefix,opts,sel)=>`<div class="tabs">${Object.entries(opts).map(([k,
 const cluster=(h,body,aside='')=>`<section class="cluster"><div class="bar"><h2>${h}</h2>${aside}</div>${body}</section>`;
 const empty=(k,detail='')=>Btn('new:'+k,`<span class="bubble">${ic('add')}</span><span>${plus(k)}<small>${detail}</small></span>`,'empty row');
 const list=content=>`<div class="list">${content}</div>`;
-let page='today',view='day',date='',filter='',lastScroll=0,opening=0,setupState={},introStep=0,selectedReport='all',reportFrom,reportTo,goalView='list',pageMode='',runTimer,lockRecord,editorFiles=[],searchReturn=false;
-const themes=()=>({ink:['#0a0a0c',L('Obsidian','مشکی')],chalk:['#f5f4ed',L('Porcelain','سفید')],midnight:['#15264c',L('Midnight','نیمه‌شب')],stone:['#45454b',L('Graphite','گرافیت')],rose:['#ffd4dd',L('Rose','صورتی')],matcha:['#406345',L('Matcha','ماچا')]});
-const colors=['#8ff9c6','#ffc2d1','#bfb3ff','#98ceff','#f6df82','#f6f7fa'],deep=['#087047','#a63856','#6852bc','#2464b1','#925500','#222326'];
+let page='today',view='day',date='',filter='',introStep=0,selectedReport='all',reportFrom,reportTo,goalView='list',lockRecord,editorFiles=[];
+const dock=$('#dock');
+const themes=()=>({chalk:['#fff',L('Paper','سفید')],rose:['#faf8f5',L('Linen','کتانی')],matcha:['#edeef0',L('Silver','نقره‌ای')],stone:['#373738',L('Slate','سنگی')],midnight:['#202021',L('Graphite','گرافیت')],ink:['#0b0b0c',L('Ink','مشکی')]});
+const colors=['#f37021','#db520b','#f9904b','#56565a','#86868b','#202022'];
+// Previous theme keys remain in place for backup compatibility.
+const surface=()=>Object.hasOwn(themes(),p().surface)?p().surface:'chalk';
+const tint=()=>Number.isInteger(p().tint)&&colors[p().tint]?p().tint:0;
 function skin(){
- const el=document.documentElement;el.dir=fa()?'rtl':'ltr';el.lang=L('en','fa');el.dataset.theme=p().theme;
- el.style.setProperty('--accent',(['chalk','rose'].includes(p().theme)?deep:colors)[p().accent]);$('meta[name=theme-color]').content=getComputedStyle(el).getPropertyValue('--bg').trim()
+ const el=document.documentElement, theme=surface(),light=['chalk','matcha','rose'].includes(theme);
+ el.dir=fa()?'rtl':'ltr';el.lang=L('en','fa');el.dataset.theme=theme;
+ el.style.setProperty('--accent',(light?colors:['#f37021','#f86415','#ffa66e','#b8b8bb','#d1d1d6','#fff'])[tint()]);
+ el.style.setProperty('--action',light?['#b34506','#b74007','#b74c0e','#4c4c50','#606065','#202022'][tint()]:['#ff8b44','#ff7f44','#ffad74','#d5d5d6','#ddd','#fff'][tint()]);
+ el.style.setProperty('--ink',tint()>=3&&light?'white':'#221810');
+ $('meta[name=theme-color]').content=getComputedStyle(el).getPropertyValue('--bg').trim()
 }
-const symbol=`<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"><path stroke="currentColor" d="M92 54a38 38 0 1 1-38-38"/><path stroke="var(--accent)" d="M75 54a21 21 0 1 1-21-21M51 57l39-39M72 18h18v18"/></g>`;
+const symbol=`<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"><path pathLength="100" stroke="currentColor" d="M92 54a38 38 0 1 1-38-38"/><path pathLength="100" stroke="#f37021" d="M75 54a21 21 0 1 1-21-21"/><path pathLength="100" stroke="#f37021" d="M51 57l39-39M72 18h18v18"/></g>`;
 const brand=()=>`<div class="brand"><svg viewBox="5 5 98 98">${symbol}</svg>TrackOnward</div>`;
-function art(){
- const dots=seq(92).map(i=>`<circle cx="180" cy="27" r="${i%23===0?2.7:1.04}" transform="rotate(${i*360/92} 180 175)" fill="${i%23===0?'var(--accent)':'currentColor'}" opacity="${i%23===0?1:.32}"/>`).join('');
- return `<div class="art"><svg viewBox="0 0 360 350" aria-hidden="true"><defs><radialGradient id="halo"><stop stop-color="var(--accent)" stop-opacity=".16"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient><linearGradient id="tail"><stop stop-color="var(--accent)" stop-opacity=".06"/><stop offset=".95" stop-color="var(--accent)"/></linearGradient></defs>
- <circle cx="180" cy="175" r="175" fill="url(#halo)"/><g class="orbit">${dots}</g><g transform="rotate(-32 180 175)" fill="none" stroke="currentColor" stroke-width=".8" opacity=".3">${seq(15).map(i=>`<ellipse cx="180" cy="175" rx="${125+i*4}" ry="${128-i*4.3}"/>`).join('')}</g>
- <g fill="none" stroke-width="12" stroke-linecap="round" transform="rotate(-75 180 175)"><circle cx="180" cy="175" r="115" stroke="var(--up)"/><circle class="trace" cx="180" cy="175" r="115" stroke="url(#tail)" pathLength="100" stroke-dasharray="80 100"/><circle class="trace" cx="180" cy="175" r="93" stroke="var(--rose)" pathLength="100" stroke-dasharray="54 100"/></g><g class="stamp"><circle cx="180" cy="175" r="75" fill="var(--bg)"/><g transform="translate(116 111) scale(1.185)">${symbol}</g></g><circle cx="300" cy="89" r="9" fill="var(--text)" stroke="var(--bg)" stroke-width="4"/></svg></div>`
-}
+function art(){return '<div class="art" aria-hidden="true"><svg viewBox="5 5 98 98">'+symbol+'</svg></div>'}
 const tones=()=>({warm:L('Warm','صمیمی'),direct:L('Direct','مستقیم'),quiet:L('Quiet','آرام'),firm:L('Strict','سخت‌گیر')});
 function opts(pref,choices){return Object.entries(choices).map(([k,v])=>Btn('pref:'+pref+':'+k,esc(v)+(p()[pref]==k?ic('ok'):''),'option '+(p()[pref]==k?'selected':''))).join('')}
-function palette(){return `<div class="grid">${Object.entries(themes()).map(([k,[c,t]])=>Btn('pref:theme:'+k,`<span class="sample" style="background:${c}"></span>${t}${p().theme===k?ic('ok'):''}`,'option')).join('')}</div><div class="swatches">${colors.map((c,i)=>Btn('pref:accent:'+i,'','swatch '+(p().accent==i?'active':''),`aria-label="${L('Accent','رنگ')} ${i+1}" style="background:${c}"`)).join('')}</div>`}
+function palette(){return `<div class="grid">${Object.entries(themes()).map(([k,[c,t]])=>Btn('pref:surface:'+k,`<span class="sample" style="background:${c}"></span>${t}${surface()===k?ic('ok'):''}`,'option')).join('')}</div><div class="swatches">${colors.map((c,i)=>Btn('pref:tint:'+i,'','swatch '+(tint()===i?'active':''),`aria-label="${L('Accent','رنگ')} ${i+1}" style="background:${c}"`)).join('')}</div>`}
 function weekdays(){return Object.fromEntries(seq(7).map(i=>[i,fmt(shift('2026-01-04',i),{weekday:'long'})]))}
 function calendarFields(){return select('calendar',L('Calendar','تقویم'),{both:L('Both calendars','شمسی و میلادی'),gregory:L('Gregorian','میلادی'),persian:L('Persian','شمسی')},p().calendar)+select('week',L('First day of the week','شروع هفته'),weekdays(),p().week)+select('cut',L('Start a new tracking day at','روز بعد از این ساعت شروع شود'),Object.fromEntries(seq(12).map(i=>[i,pad(i)+':00'])),p().cut)}
 function pinFields(){return field('code',L('New PIN · 6 to 12 digits','رمز جدید · ۶ تا ۱۲ رقم'),'','password','inputmode="numeric" pattern="[0-9]{6,12}" autocomplete="new-password"')+field('again',L('Confirm PIN','تکرار رمز'),'','password','inputmode="numeric" autocomplete="new-password"')+`<p class="minor">${L('Optional. A forgotten PIN cannot be recovered. Backups are separate, readable files.','اختیاری است. رمز فراموش‌شده بازیابی نمی‌شود. فایل پشتیبان بدون رمز است.')}</p>`}
 function onboarding(){
- skin();root.className='setup';
+ skin();dock.hidden=true;root.className='setup';
  const s=introStep,f=p().name;
- let heading=[L('Your day,','هر روز،')+'<br>'+L('your pace.','با ریتم خودت.'),L('What should we<br>call you?','چی صدات کنیم؟'),L('Find your rhythm.','ریتم روزت رو بساز'),L('Set the tone.','لحن رو انتخاب کن'),L('Make it yours.','رنگ دلخواهت رو پیدا کن'),L('Keep it private.','حریم شخصی تو'),L('All set, ','همه‌چیز آماده‌ست، ')+esc(f)][s];
- let contents=[L('Plan your tasks, build habits and see how far you’ve come.','کارها رو برنامه‌ریزی کن، عادت بساز و ببین چقدر جلو رفتی.'),L('This profile stays on your device.','پروفایلت روی همین دستگاه می‌مونه.'),L('Stay up late? Set the day to change after midnight.','شب‌زنده‌داری؟ شروع روز رو به بعد از نیمه‌شب ببر.'),L('Choose how your daily feedback sounds.','لحن گزارش‌های روزانه رو انتخاب کن.'),L('Choose a theme and an accent.','تم و رنگ مورد علاقه‌ات رو انتخاب کن.'),L('Add a local PIN or leave both fields blank.','رمز محلی بذار یا هر دو کادر رو خالی بگذار.'),L('Start with one task or habit. You can change these settings anytime.','با یک کار یا عادت شروع کن. تنظیمات همیشه قابل تغییره.')][s];
+ let heading=[L('A place for today.','برای امروز'),L('What should we<br>call you?','چی صدات کنیم؟'),L('Find your rhythm.','ریتم روزت رو بساز'),L('Set the tone.','لحن رو انتخاب کن'),L('Make it yours.','رنگ دلخواهت رو پیدا کن'),L('Keep it private.','حریم شخصی تو'),L('All set, ','همه‌چیز آماده‌ست، ')+esc(f)][s];
+ let contents=[L('Write a task on each line. Tap it to add details.','هر کار رو توی یک خط بنویس. برای جزئیات، روی همون کار بزن.'),L('This profile stays on your device.','پروفایلت روی همین دستگاه می‌مونه.'),L('Stay up late? Set the day to change after midnight.','شب‌زنده‌داری؟ شروع روز رو به بعد از نیمه‌شب ببر.'),L('Choose how your daily feedback sounds.','لحن گزارش‌های روزانه رو انتخاب کن.'),L('Choose a theme and an accent.','تم و رنگ مورد علاقه‌ات رو انتخاب کن.'),L('Add a local PIN or leave both fields blank.','رمز محلی بذار یا هر دو کادر رو خالی بگذار.'),L('Start with one task or habit. You can change these settings anytime.','با یک کار یا عادت شروع کن. تنظیمات همیشه قابل تغییره.')][s];
  let part=[art(),field('name','',f,'text',`class="name" autocomplete="given-name" placeholder="${L('Your name','نام شما')}" required maxlength="36"`),calendarFields(),`<div class="grid">${opts('tone',tones())}</div><div class="panel">${greeting()}</div>`,palette(),pinFields(),art()][s];
  let handheld=/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
- root.innerHTML=`<form id="intro" class="intro frame"><div class="bar">${s?circle('prev',fa()?'right':'left',L('Back','برگشت')):brand()}${s?`<div class="pips">${seq(6).map(i=>`<i class="${s===i+1?'active':''}"></i>`).join('')}</div>`:''}${Btn('lang',L('فارسی','English'),'pill')}</div>${s===0?part:''}
+ root.innerHTML=`<form id="intro" class="intro ${s?'frame':'welcome'}"><div class="bar">${s?circle('prev',fa()?'right':'left',L('Back','برگشت')):'<b class="wordmark" dir="ltr">TrackOnward</b>'}${s?`<div class="pips">${seq(6).map(i=>`<i class="${s===i+1?'active':''}"></i>`).join('')}</div>`:''}${Btn('lang',L('فارسی','English'),'pill')}</div>${s===0?part:''}
  <div class="stack"><h1 class="${s?'':'heroText'}">${heading}</h1><p>${contents}</p>${s&&s!==6?part:''}</div>${s===6?part:''}
  <div class="stack">${!s&&handheld?`<div class="panel minor">${ic('share')} ${L('Install first in Safari using Share → Add to Home Screen. Open the icon before entering data.','اول در سافاری از Share گزینهٔ Add to Home Screen رو بزن. قبل از وارد کردن اطلاعات از آیکن باز کن.')}</div>`:''}${submit((!s?L('Get started','شروع کنیم'):s===6?L('Open my day','ورود به امروز'):L('Continue','ادامه'))+ic(fa()?'back':'arrow'))}
  <div class="setupNote">${s===0?Btn('restore',L('Restore a backup','بازیابی نسخهٔ پشتیبان'))+'　·　':''}<span class="offline"></span></div></div></form>`;
- statusUI();window.scrollTo(0,0)
+ statusUI();root.scrollTop=0
 }
 function greeting(){
  let h=new Date().getHours(),who='<bdi>'+esc(p().name)+'</bdi>';
  return ({warm:h<12?L('Good morning, ','صبح بخیر، '):h<18?L('Good afternoon, ','عصر بخیر، '):L('Good evening, ','شب بخیر، '),quiet:L('Welcome, ','خوش اومدی، '),direct:L('Your plan, ','برنامهٔ امروز، '),firm:L('Time to focus, ','وقت تمرکزه، ')})[p().tone]+who
 }
 function dialog(title,content,form='',saveLabel=''){
+ flushLine();
  sheet.innerHTML=`<div class="sheetHead bar"><h2 id="modalTitle">${title}</h2>${circle('close','x',L('Close','بستن'))}</div><div class="sheetBody">${form?`<form id="${form}" class="stack">${content}${submit(saveLabel)}</form>`:`<div class="stack">${content}</div>`}</div>`;
  sheet.setAttribute('aria-labelledby','modalTitle');if(!sheet.open)sheet.showModal();sheet.scrollTop=0;updateTimer()
 }
@@ -83,16 +87,25 @@ function closeSheet(){if(sheet.open)sheet.close();sheet.innerHTML=''}
 function notice(msg){let el=sheet.open?sheet:root;let e=el.querySelector('.message');if(!e){e=document.createElement('p');e.className='message danger';e.setAttribute('role','alert');(el.querySelector('form')||el).append(e)}e.textContent=msg;e.scrollIntoView({block:'nearest'})}
 function quick(){dialog(L('Quick add','ثبت سریع'),'<div class="grid">'+['task','habit','goal','project','note','inbox'].map(k=>Btn(k==='inbox'?'new:task:inbox':'new:'+k,ic(k)+singular(k),'quick')).join('')+'</div>'+row('new:habit:challenge','star',L('Start a challenge','شروع چالش')))}
 function menu(){dialog(brand(),list(['today','planner','habit','goal','insights','project','note','inbox','focus','search'].map(k=>row('go:'+k,k,title(k))).join(''))+list(row('settings','tune',title('settings'))+row('backup','file',L('Data & backups','داده و پشتیبان'))+(key?row('lock','pin',L('Lock now','قفل کردن')):'')))}
-function nav(){return `<div class="navwrap"><div class="nav"><nav class="island">${p().nav.map(k=>Btn('go:'+k,ic(k)+title(k),'navtab '+(page===k?'active':''))).join('')}</nav>${circle('quick','add',L('Quick add','ثبت سریع'),'add solid')}</div></div>`}
+// Only the list scrolls. Keep the same navigation nodes while changing tabs.
+function syncDock(){
+ const signature=JSON.stringify([fa(),p().nav]);
+ if(dock.dataset.layout!==signature){
+  dock.dataset.layout=signature;
+  dock.innerHTML=`<div class="nav"><nav aria-label="${L('Navigation','پیمایش')}">${p().nav.map(k=>Btn('go:'+k,ic(k)+`<span>${title(k)}</span>`,'navtab',`data-tab="${k}"`)).join('')}</nav>${circle('quick','add',L('Quick add','ثبت سریع'),'add solid')}</div>`
+ }
+ for(const el of $$('#dock [data-tab]')){
+  if(el.dataset.tab===page)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')
+ }
+ dock.hidden=false
+}
 function header(){
  let pic=p().photo?`<img src="${esc(p().photo)}" alt="">`:esc(p().name.slice(0,1).toUpperCase());
  return `<div class="bar"><div class="row">${Btn('settings',pic,'circle bubble',`aria-label="${title('settings')}"`)}<div class="grow"><small class="cut">${greeting()}</small><b class="minor cut">${labelDate(today())}</b></div></div><div class="row" style="flex:none">${circle('go:search','search',title('search'))}${circle('menu','menu',L('Menu','منو'))}</div></div><button id="warning" hidden data-a="backup"></button>`
 }
 function rings(s){
- let arr=[...s.rates],r=[67,54,41],labels=[tasks(),title('habit'),title('goal')];
- let body=arr.map((v,i)=>`<circle cx="76" cy="76" r="${r[i]}" stroke="var(--edge)"/><circle cx="76" cy="76" r="${r[i]}" stroke="var(--${['accent','rose','ice'][i]})" stroke-linecap="round" pathLength="100" stroke-dasharray="${v||0} 100" opacity="${v?1:0}"/>`).join('');
- let legend=arr.map((v,i)=>`<div class="bar"><span class="row"><i class="spot" style="background:var(--${['accent','rose','ice'][i]})"></i>${labels[i]}</span><b dir="ltr">${i===0?num(s.taskDone)+' / '+num(s.ts):i===1?num(s.hDone)+' / '+num(s.hs):v==null?'—':num(v)+'%'}</b></div>`).join('');
- return Btn('go:insights',`<div class="ringbox"><svg class="rings" viewBox="0 0 152 152"><g stroke-width="10" transform="rotate(-90 76 76)" fill="none">${body}</g></svg><div class="center"><div class="count">${s.value==null?'—':num(s.value)}</div><small class="fine">/ 100</small></div></div><div class="legend"><h3>${L('Daily score','امتیاز روز')}</h3>${legend}</div>`,'summary')
+ const v=s.value, label=L('Daily score','امتیاز روز'), text=v==null?'—':num(v);
+ return Btn('go:insights',`<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-90 32 32)" fill="none" stroke-width="4.5"><circle cx="32" cy="32" r="28" stroke="var(--up)"/><circle cx="32" cy="32" r="28" stroke="var(--accent)" stroke-linecap="round" pathLength="100" stroke-dasharray="${v||0} 100" opacity="${v?1:0}"/></g></svg><span>${text}</span>`,'score',`aria-label="${label} ${text} ${L('out of','از')} ${num(100)}"`)
 }
 function strip(d){
  return `<div class="week">${seq(7).map(i=>{let v=shift(weekOf(d),i);return Btn('date:'+v,`<small>${fmt(v,{weekday:'narrow'})}</small>${num(partDate(v)[1])}<i></i>`,'day '+(v===d?'selected ':v===today()?'accent ':'')+(items('task').some(x=>x.date===v)?'mark':''),`data-day="${v}" aria-label="${labelDate(v)}"`)}).join('')}</div>`
@@ -107,16 +120,21 @@ function slot(x,drag=false,showDate=false){
  ${Btn((h?'habitdetail:':'edit:')+x.id,`<span class="itemname" dir="auto">${esc(x.title)}</span>${meta?'<small>'+meta+'</small>':''}`,'main')}
  ${h?Btn('log:'+x.id,num(v)+' / '+num(x.target),'mini'):drag?Btn('move:'+x.id,ic('grip'),'grip',`aria-label="${L('Move','جابجایی')}"`):''}</div>`
 }
-const taskList=(a,drag=true,showDate=false)=>a.length?list(a.map(x=>slot(x,drag,showDate)).join('')):empty('task',L('A title is enough to start.','برای شروع فقط عنوان بنویس.'));
+function writer(day,project=''){
+ let hint=L('New task','کار جدید');
+ return `<div class="writeRow"><span aria-hidden="true">${ic('add')}</span><textarea class="writer" rows="1" dir="auto" enterkeyhint="enter" data-daykey="${esc(day)}" data-project="${esc(project)}" aria-label="${hint}" placeholder="${hint}"></textarea></div>`
+}
+const taskList=(a,d)=>`<div class="notebook">${a.map(x=>slot(x,true)).join('')}${writer(d)}</div>`;
+const tally=(done,total)=>total?`<span class="tally" dir="ltr">${num(done)} / ${num(total)}</span>`:'';
 function home(){
- let d=today(),s=score(d),ts=items('task').filter(x=>x.date===d),hs=items('habit').filter(x=>dueHabit(x,d)),over=overdue(),show=k=>!p().hide.includes(k);
+ const d=today(),s=score(d),ts=items('task').filter(x=>x.date===d),hs=items('habit').filter(x=>dueHabit(x,d)),over=overdue(),show=k=>!p().hide.includes(k);
  let note=gap(data.backup||data.started,d)>=10?Btn('backup',ic('file')+L('Time for a local backup','وقت تهیهٔ پشتیبان است'),'secondary gap'):'';
- return `<div class="head bar"><h1>${title('today')}</h1>${Btn('go:focus',ic('focus')+(data.timer?'<span class="ticker"></span>':title('focus')),'pill')}</div>${show('week')?strip(d):''}${show('score')?rings(s):''}
- ${show('tools')?`<div class="todayTools">${['inbox','project','note'].map(k=>Btn('go:'+k,ic(k)+title(k))).join('')}</div>`:''}${note}
+ return `<div class="head bar"><h1>${title('today')}</h1><div class="row">${Btn('go:focus',ic('focus')+(data.timer?'<span class="ticker"></span>':title('focus')),'pill')}${show('score')?rings(s):''}</div></div>${show('week')?strip(d):''}
  ${over.length?Btn('review',num(over.length)+L(' overdue · Review',' کار عقب‌افتاده · بررسی'),'link gap'):''}
- ${cluster(tasks(),taskList(ts),Btn('new:task',ic('add'),'link','aria-label="'+plus('task')+'"'))}
- ${show('habits')?cluster(title('habit'),hs.length?list(hs.map(h=>slot(h)).join('')):empty('habit',L('Choose a routine of your own.','عادت دلخواهت رو بساز.')),Btn('new:habit',ic('add'),'link','aria-label="'+plus('habit')+'"')):''}
- ${show('goals')&&items('goal').length?cluster(title('goal'),items('goal').slice(0,2).map(goalCard).join('')):''}`
+ ${cluster(tasks(),taskList(ts,d),`<div id="taskTally">${tally(s.taskDone,s.ts)}</div>`)}
+ ${show('habits')?cluster(title('habit'),hs.length?`<div class="notebook">${hs.map(h=>slot(h)).join('')}</div>`:Btn('new:habit',ic('add')+plus('habit'),'subAdd'),`<div class="row">${tally(s.hDone,s.hs)}${hs.length?circle('new:habit','add',plus('habit'),'transparent'):''}</div>`):''}
+ ${show('goals')&&items('goal').length?cluster(title('goal'),items('goal').slice(0,2).map(goalCard).join('')):''}
+ ${show('tools')?`<div class="todayTools">${['inbox','project','note'].map(k=>Btn('go:'+k,ic(k)+title(k))).join('')}</div>`:''}${note}`
 }
 function overdue(){return items('task').filter(t=>t.date&&t.date<today()&&!t.done)}
 function review(){
@@ -145,7 +163,7 @@ function planner(){
  let dates=view==='week'?seq(7).map(i=>shift(weekOf(d),i)):[d];
  return body+dates.map(day=>{
   const ts=items('task').filter(x=>x.date===day);
-  return cluster(fmt(day,{weekday:'short',day:'numeric',month:'short'}),ts.length?taskList(ts):Btn('new:task:'+day,ic('add')+plus('task'),'empty row'),circle('new:task:'+day,'add',plus('task')))
+  return cluster(fmt(day,{weekday:'short',day:'numeric',month:'short'}),taskList(ts,day),'<div class="dayTally">'+tally(ts.filter(x=>x.done).length,ts.length)+'</div>')
  }).join('')
 }
 function habitPage(){
@@ -157,12 +175,12 @@ function habitPage(){
 }
 function heat(h,n=28){return seq(n).map(i=>{
  let d=shift(today(),1+i-n),active=dueHabit(h,d);
- return `<i title="${fmt(d)}" style="background:${!active?'var(--edge)':met(h,d)?'var(--accent)':d===today()?'var(--up)':'color-mix(in srgb,var(--rose) 48%,transparent)'};${i===n-1?'outline:1px solid var(--dim)':''}"></i>`
+ return `<i title="${fmt(d)}" style="background:${!active?'var(--edge)':met(h,d)?'var(--accent)':d===today()?'var(--up)':'color-mix(in srgb,var(--dim) 56%,transparent)'};${i===n-1?'outline:1px solid var(--dim)':''}"></i>`
 }).join('')}
 function habitDetail(h){
  let s=habitStats(h);
  dialog(esc(h.title),`<div class="grid">${[[L('Days achieved','روز موفق'),s.won],[L('Missed days','روز از دست رفته'),s.miss],[L('Current streak','پیاپی فعلی'),s.run],[L('Best streak','بهترین رکورد'),s.best]].map(([l,v])=>`<div class="quick"><small>${l}</small><b class="count">${num(v)}</b></div>`).join('')}</div>
- <div class="bar"><small>${L('Last 12 weeks','۱۲ هفته اخیر')}</small><b>${num(s.rate)}%</b></div><div class="heat">${heat(h,84)}</div><p class="minor">${L('Pink marks missed days. Each win stays in your total. Only today is editable.','صورتی یعنی روز از دست رفته. روزهای موفق محفوظ می‌مانند. فقط امروز قابل ویرایش است.')}</p>${dueHabit(h,today())?Btn('log:'+h.id,L('Log today','ثبت امروز'),'primary'):''}${Btn('edit:'+h.id,L('Edit habit','ویرایش عادت'),'secondary')}
+ <div class="bar"><small>${L('Last 12 weeks','۱۲ هفته اخیر')}</small><b>${num(s.rate)}%</b></div><div class="heat">${heat(h,84)}</div><p class="minor">${L('Gray marks missed days. Each win stays in your total. Only today is editable.','خاکستری یعنی روز از دست رفته. روزهای موفق محفوظ می‌مانند. فقط امروز قابل ویرایش است.')}</p>${dueHabit(h,today())?Btn('log:'+h.id,L('Log today','ثبت امروز'),'primary'):''}${Btn('edit:'+h.id,L('Edit habit','ویرایش عادت'),'secondary')}
 `)
 }
 function goalCard(g){
@@ -174,25 +192,19 @@ function goals(){
  let gs=items('goal');
  return tabs('goalview',{list:L('Progress','پیشرفت'),vision:L('Vision board','تابلوی آرزوها')},goalView)+(goalView==='list'?gs.map(goalCard).join(''):'<div class="cards gap">'+gs.map(g=>Btn('edit:'+g.id,(g.files.find(a=>a.url.startsWith('data:image/'))?`<img src="${esc(g.files.find(a=>a.url.startsWith('data:image/')).url)}" alt="">`:ic('goal'))+'<b>'+esc(g.title)+'</b>','poster')).join('')+'</div>')+(!gs.length?empty('goal'):goalView==='vision'?'<p class="minor">'+L('Add a photo to a goal to set its cover.','برای هر هدف یک عکس جلد انتخاب کن.')+'</p>':'')
 }
-function projectPage(){let gs=items('project');return gs.length?gs.map(g=>goalCard(g)+list(live().filter(x=>x.project===g.id).map(x=>slot(x,false,true)).join('')+row('projecttask:'+g.id,'add',plus('task')))).join(''):empty('project')}
+function projectPage(){let gs=items('project');return gs.length?gs.map(g=>goalCard(g)+list(live().filter(x=>x.project===g.id).map(x=>slot(x,false,true)).join('')+writer(today(),g.id))).join(''):empty('project')}
 function results(s){return list(live().filter(x=>[x.title,x.notes,x.tags,x.category,...(x.steps||[]).map(v=>v.title)].join(' ').toLowerCase().includes(s.toLowerCase())).map(x=>row('edit:'+x.id,x.kind,esc(x.title),singular(x.kind))).join('')||'<p class="line minor">'+L('No results','نتیجه‌ای نیست')+'</p>')}
 function render(animate=false){
  if(locked)return;
  if(!data.started)return onboarding();
- skin();root.className='';
+ flushLine();skin();root.className='';
  if(!date)date=today();
- const bodies={today:home,planner,habit:habitPage,goal:goals,project:projectPage,insights:insights,focus:focusScreen,inbox:()=>taskList(items('task').filter(x=>!x.date)),note:()=>items('note').length?list(items('note').map(x=>slot(x)).join('')):empty('note'),search:()=>field('query','',filter,'search',`placeholder="${L('Tasks, notes, tags…','کارها، یادداشت‌ها، برچسب‌ها…')}"`)+'<div class="gap" id="results">'+results(filter)+'</div>'};
+ const bodies={today:home,planner,habit:habitPage,goal:goals,project:projectPage,insights:insights,focus:focusScreen,inbox:()=>taskList(items('task').filter(x=>!x.date),''),note:()=>items('note').length?list(items('note').map(x=>slot(x)).join('')):empty('note'),search:()=>field('query','',filter,'search',`placeholder="${L('Tasks, notes, tags…','کارها، یادداشت‌ها، برچسب‌ها…')}"`)+'<div class="gap" id="results">'+results(filter)+'</div>'};
  let k=page==='planner'||page==='inbox'?'task':page;
- root.innerHTML=header()+`<div class="${animate?'frame':''}">${page==='today'?'':`<div class="bar head"><h1>${title(page)}</h1>${['task','habit','goal','note','project'].includes(k)?circle('new:'+k,'add',plus(k),'solid'):''}</div>`}${bodies[page]()}</div>`+nav();
+ root.innerHTML=header()+`<div class="${animate?'frame':''}">${page==='today'?'':`<div class="bar head"><h1>${title(page)}</h1>${['task','habit','goal','note','project'].includes(k)?circle('new:'+k,'add',plus(k),'solid'):''}</div>`}${bodies[page]()}</div>`;syncDock();
  statusUI();updateTimer()
 }
-function go(k){closeSheet();page=k;if(k==='planner')date=today();if(k==='search')filter='';render(true);window.scrollTo(0,0);if(k==='search')$('[name=query]').focus()}
-function overdue(){return items('task').filter(t=>t.date&&t.date<today()&&!t.done)}
-function review(){
- const a=overdue();
- if(!a.length)return closeSheet();
- dialog(L('Unfinished tasks','کارهای ناتمام'),`<p class="minor">${L('Choose what moves to today. Other tasks keep their dates.','کارهای مورد نظرت رو به امروز منتقل کن. تاریخ بقیه تغییر نمی‌کند.')}</p>`+a.map(t=>`<div class="bar">${tick('move',esc(t.title),false,t.id)}${Btn('edit:'+t.id,fmt(t.date),'mini')}</div>`).join('')+Btn('close',L('Leave as is','فعلاً تغییری نده'),'link'),'reviewForm',L('Move selected to today','انتقال انتخاب‌شده‌ها به امروز'))
-}
+function go(k){flushLine();closeSheet();page=k;if(k==='planner')date=today();if(k==='search')filter='';render(true);root.scrollTop=0;if(k==='search')$('[name=query]').focus()}
 function weekFields(x){return `<div class="wrap">${Object.entries(weekdays()).map(([k,v])=>tick('days',v,x.days?.includes(+k),k)).join('')}</div>`}
 function more(t,c,open=false){return `<details ${open?'open':''}><summary>${t}</summary><div class="stack">${c}</div></details>`}
 const blank=()=>L('None','بدون انتخاب');
@@ -208,7 +220,7 @@ function editor(k,id='',arg='',prefill={}){
  const x=id?find(id):{kind:k,date:arg==='inbox'||page==='inbox'?'':k==='task'&&arg?arg:((page==='planner'&&date)||today()),start:today(),...prefill};
  editorFiles=[...(x.files||[])];
  const t=k==='task',h=k==='habit',g=k==='goal',j=k==='project',n=k==='note';
- let fields=`<input type="hidden" name="id" value="${esc(id)}"><input type="hidden" name="kind" value="${k}">`+field('title',L('Title','عنوان'),x.title,'text','required maxlength="200" autocomplete="off"');
+ let fields=`<input type="hidden" name="id" value="${esc(id)}"><input type="hidden" name="kind" value="${k}">`+field('title',L('Title','عنوان'),x.title,'text','required autocomplete="off"');
  if(t){
  fields+=`<div class="grid">${field('date',L('Date · clear for Inbox','تاریخ · خالی برای ورودی'),x.date,'date')}${select('priority',L('Priority','اولویت'),priorities(),x.priority||'medium')}</div><small data-for="date">${labelDate(x.date)}</small>
  <div class="grid">${field('time',L('Start','شروع'),x.time,'time')}${field('finish',L('End','پایان'),x.finish,'time')}</div>`;

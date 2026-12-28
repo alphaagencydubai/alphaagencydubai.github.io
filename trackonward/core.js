@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], r
 const esc=x=>String(x??'').replace(/[<>"'&]/g,c=>'&#'+c.charCodeAt(0)+';'), uid=()=>crypto.randomUUID(), pad=x=>String(x).padStart(2,'0');
 const seq=n=>Array.from({length:Math.max(0,n)},(_,i)=>i), clamp=(n,max=100)=>Math.max(0,Math.min(max,n)), ratio=(a,b)=>b?clamp(Math.round(a*100/b)):0;
 const dateKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()), at=d=>new Date(d+'T12:00:00'), shift=(d,n)=>{let x=at(d);x.setDate(x.getDate()+n);return dateKey(x)},gap=(a,b)=>Math.round((at(b)-at(a))/86400000);
-const defaults=()=>({version:1,profile:{name:'',fa:false,week:6,cut:0,calendar:'both',theme:'ink',accent:0,tone:'warm',nav:['today','planner','habit','goal','insights'],hide:[],weights:[45,40,15]},items:[],started:'',backup:'',history:{},sessions:[],templates:[],timer:null});
+const defaults=()=>({version:1,profile:{name:'',fa:false,week:6,cut:0,calendar:'both',theme:'chalk',accent:0,tone:'warm',nav:['today','planner','habit','goal','insights'],hide:[],weights:[45,40,15]},items:[],started:'',backup:'',history:{},sessions:[],templates:[],timer:null});
 let data=defaults(), key=null, salt=null, db, revision=0, queue=Promise.resolve(), ready=false, pendingSW=null, locked=false, activeDay, fatal=false;
 const p=()=>data.profile,fa=()=>p().fa,L=(a,b)=>fa()?b:a,locale=()=>L('en-US','fa-IR'),num=n=>Number(n).toLocaleString(locale(),{maximumFractionDigits:2});
 function today(){let d=new Date();if(d.getHours()<+p().cut)d.setDate(d.getDate()-1);return dateKey(d)}
@@ -113,7 +113,7 @@ async function decryptRecord(record,pin){
 let saving=0, failed=false;
 function save(){
  if(locked||fatal||!db)return Promise.resolve(false);
- snapshot();const json=JSON.stringify(data),k=key,s=salt;saving++;
+ snapshot();const json=JSON.stringify(stagedProfile()),k=key,s=salt;saving++;
  queue=queue.then(async()=>{
   if(fatal)throw Error();
   if(k){let iv=crypto.getRandomValues(new Uint8Array(12));let cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,bytes(json));await writeDB({cipher,iv,salt:s})}
@@ -127,14 +127,16 @@ function statusUI(){
  if(a){a.hidden=!failed;a.textContent=fatal?L('Another tab changed your data. Save a backup and reopen.','اطلاعات در صفحه دیگری عوض شد. بکاپ بگیرید و دوباره باز کنید.'):L('Save failed. Back up your work before leaving.','ذخیره نشد. قبل از خروج بکاپ بگیرید.')}
  for(let el of $$('.offline'))el.textContent=ready?L('Ready offline','آمادهٔ استفاده آفلاین'):L('Offline files not ready','فایل‌های آفلاین آماده نیستند')
 }
+let registration;
 async function bootSW(){
  if(!('serviceWorker'in navigator))return;
  try{
-  const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+  const reg=registration=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
   function checkUpdate(){if(reg.waiting&&navigator.serviceWorker.controller){pendingSW=reg.waiting;$('#upgrade')?.removeAttribute('hidden')}}
   checkUpdate();reg.onupdatefound=()=>{const installing=reg.installing;if(installing)installing.onstatechange=checkUpdate};
   await navigator.serviceWorker.ready;
   const cache=await caches.open('trackonward:app:'+document.documentElement.dataset.release);
-  ready=!!(await cache.match('./'));statusUI()
+  const assets=['./',...Array.from(document.querySelectorAll('link[href], script[src]'),el=>el.href||el.src),'./small.png?v='+document.documentElement.dataset.release];
+  ready=(await Promise.all(assets.map(url=>cache.match(url)))).every(Boolean);statusUI()
  }catch{statusUI()}
 }
