@@ -38,7 +38,7 @@ function finishTimer(automatic=false){
 }
 function settings(){
  dialog(title('settings'),`<div class="row">${p().photo?`<img class="avatar" src="${esc(p().photo)}">`:ic('goal')}<div><h2>${esc(p().name)}</h2><small>${num(items('task').filter(t=>t.done).length)} ${L('tasks done','کار انجام شده')} · ${num(items('goal').length)} ${title('goal')}</small></div></div>`+
- list(row('profile','tune',L('Profile & calendar','پروفایل و تقویم'))+row('lang','star',L('Language','زبان'),L('فارسی','English'))+row('theme','picture',L('Appearance','ظاهر'))+row('layout','menu',L('Home & navigation','صفحه اول و منو'))+row('weights','insights',L('Daily score','امتیاز روزانه')))+list(row('face','face','Face ID',onOff())+row('pin','pin',key?L('Manage PIN','مدیریت رمز'):L('Set a PIN','فعال کردن رمز'))+row('backup','file',L('Backup & export','پشتیبان و خروجی'))+row('bin','trash',L('Trash','سطل زباله'))+row('install','share',L('Install on iPhone','نصب روی آیفون')))+`<small>TrackOnward 1.2.0 · <span class="offline"></span></small>${Btn('checkUpdate',L('Check for updates','بررسی نسخهٔ جدید'),'link','id="checkUpdate"')}<button class="primary" data-a="update" id="upgrade" ${pendingSW?'':'hidden'}>${L('Apply update','دریافت نسخهٔ جدید')}</button>`);statusUI()
+ list(row('profile','tune',L('Profile & calendar','پروفایل و تقویم'))+row('lang','star',L('Language','زبان'),L('فارسی','English'))+row('theme','picture',L('Appearance','ظاهر'))+row('layout','menu',L('Home & navigation','صفحه اول و منو'))+row('weights','insights',L('Daily score','امتیاز روزانه')))+list(row('face','face','Face ID',onOff())+row('pin','pin',key?L('Manage PIN','مدیریت رمز'):L('Set a PIN','فعال کردن رمز'))+row('backup','file',L('Backup & export','پشتیبان و خروجی'))+row('bin','trash',L('Trash','سطل زباله'))+row('install','share',L('Install on iPhone','نصب روی آیفون')))+`<small>TrackOnward 1.2.1 · <span class="offline"></span></small>${Btn('checkUpdate',L('Check for updates','بررسی نسخهٔ جدید'),'link','id="checkUpdate"')}<button class="primary" data-a="update" id="upgrade" ${pendingSW?'':'hidden'}>${L('Apply update','دریافت نسخهٔ جدید')}</button>`);statusUI()
 }
 // The optional web font lives separately from personal records, even with a PIN.
 let yekanFace;
@@ -164,9 +164,9 @@ async function registerFace(){
  if(ext?.enabled===false)throw Error('no-prf');
  return {id:new Uint8Array(created.rawId),input,initial:ext?.results?.first}
 }
-async function deviceSecret(binding){
+async function deviceSecret(binding,signal){
  const challenge=randomBytes(32);
- const assertion=await navigator.credentials.get({publicKey:{
+ const assertion=await navigator.credentials.get({signal,publicKey:{
   challenge,rpId:rp(),userVerification:'required',timeout:90000,
   allowCredentials:[{type:'public-key',id:binding.id,transports:['internal']}],
   extensions:{prf:{eval:{first:binding.input}}}
@@ -194,9 +194,9 @@ async function pairDevice(reg,temp,record){
  await decryptWithKey(record,await unseal(entry,verified));
  return entry
 }
-async function openWithFace(record){
+async function openWithFace(record,signal){
  const binding=record.face;
- return decryptWithKey(record,await unseal(binding,await deviceSecret(binding)))
+ return decryptWithKey(record,await unseal(binding,await deviceSecret(binding,signal)))
 }
 let pairing=null,authBusy=false,pendingEdit=null;
 function resetPairing(){
@@ -220,7 +220,7 @@ const faceMark=()=>`<div class="faceMark">${ic('face')}</div>`;
 const onOff=()=>faceBinding?L('On','روشن'):L('Off','خاموش');
 function faceSettings(){
  resetPairing();
- if(faceBinding)return dialog('Face ID',faceMark()+`<p>${L('Unlock with your passkey or PIN. TrackOnward locks when you leave the app.','با کلید عبور یا رمز وارد شو. وقتی از اپ خارج بشی، برنامه قفل می‌شه.')}</p>`+Btn('lock',L('Lock now','همین حالا قفل کن'),'primary')+Btn('faceOff',L('Turn off Face ID','خاموش کردن Face ID'),'secondary')+`<small>${L('Turning this off keeps PIN protection. It doesn’t remove your passkey from Passwords.','با خاموش کردن این گزینه رمز باقی می‌مونه. کلید عبور از Passwords پاک نمی‌شه.')}</small>`);
+ if(faceBinding)return dialog('Face ID',faceMark()+`<p>${L('TrackOnward requests Face ID automatically when you open or return to the app. Your PIN is always available.','هنگام باز کردن اپ و برگشت به آن، درخواست Face ID خودکار نمایش داده می‌شود. ورود با رمز هم امکان‌پذیر است.')}</p>`+Btn('lock',L('Lock now','همین حالا قفل کن'),'primary')+Btn('faceOff',L('Turn off Face ID','خاموش کردن Face ID'),'secondary')+`<small>${L('Turning this off keeps PIN protection. It doesn’t remove your passkey from Passwords.','با خاموش کردن این گزینه رمز باقی می‌مونه. کلید عبور از Passwords پاک نمی‌شه.')}</small>`);
  if(!faceAvailable())return dialog('Face ID',faceMark()+`<p>${L('Passkeys are unavailable here. Use your PIN on this device.','در این محیط کلید عبور در دسترس نیست. از رمز استفاده کن.')}</p>`+Btn('pin',L('PIN settings','تنظیمات رمز'),'secondary'));
  const pin=key?field('current',L('Confirm your app PIN','رمز فعلی اپ'),'','password','inputmode="numeric" autocomplete="off" required'):pinFields().replaceAll('type="password"','type="password" required');
  dialog('Face ID',faceMark()+`<p>${L('Use Face ID with a passkey to open TrackOnward. Your device may offer another verification method.','با کلید عبور و Face ID وارد اپ شو. ممکنه دستگاه روش تأیید دیگری پیشنهاد بده.')}</p><small>${key?L('Your existing PIN stays available as a backup.','رمز فعلی برای ورود جایگزین باقی می‌مونه.'):L('First, choose a backup PIN for this app. It stays on if you cancel passkey setup.','اول رمز پشتیبان این اپ رو انتخاب کن. حتی اگر ساخت کلید عبور رو لغو کنی، رمز فعال می‌مونه.')}</small>`+pin,'faceForm',key?L('Continue','ادامه'):L('Set PIN & continue','ثبت رمز و ادامه'))
@@ -265,11 +265,46 @@ async function disableFace(){
  if(!await save()){faceBinding=old;return notice(L('Could not save. Try again.','ذخیره نشد. دوباره تلاش کن.'))}
  settings()
 }
+let faceRequest=null,autoPending=false;
 function showLock(){
  const bio=lockRecord.face&&faceAvailable();
  const touch=bio?`<button class="primary bioButton" type="button" data-a="faceUnlock">${ic('face')}${L('Unlock with Face ID','ورود با Face ID')}</button>`:'';
  root.scrollTop=0;dock.hidden=true;root.className='setup';
  root.innerHTML=`<form class="lockView" id="unlock">${art()}<div class="stack"><h1 dir="ltr">TrackOnward</h1>${touch}<div class="pinLine">${field('pin',L('App PIN','رمز اپ'),'','password','inputmode="numeric" autocomplete="off" required maxlength="12"')}${submit(L('Unlock','ورود'))}</div></div></form>`
+}
+// Arm only on launch and a real return. Focusing a dismissed system sheet
+// must never start a second prompt, and "Lock now" stays locked.
+function armFaceUnlock(){
+ autoPending=!!(locked&&lockRecord?.face&&faceAvailable()&&!authBusy);
+ return tryAutoUnlock()
+}
+function tryAutoUnlock(){
+ if(!autoPending||!locked||authBusy||document.hidden||document.hasFocus?.()===false)return;
+ autoPending=false;
+ return requestFaceUnlock(true)
+}
+window.addEventListener('focus',tryAutoUnlock);
+window.addEventListener('pageshow',tryAutoUnlock);
+function requestFaceUnlock(automatic=false){
+ if(!locked||authBusy||!lockRecord?.face||!faceAvailable())return;
+ autoPending=false;
+ return authWork(async()=>{
+  const request=faceRequest=new AbortController();
+  root.innerHTML='<div class="lockView">'+art()+'<div class="stack"><h1 dir="ltr">TrackOnward</h1>'+
+   Btn('usePIN',L('Use PIN','ورود با رمز'),'link')+'</div></div>';
+  let error;
+  try{
+   await unlockFace(request.signal)
+  }catch(e){
+   if(!request.signal.aborted&&!(automatic&&['NotAllowedError','AbortError'].includes(e.name)))error=e
+  }finally{
+   faceRequest=null;
+   if(locked){
+    showLock();
+    if(error)notice(faceFailure(error))
+   }
+  }
+ })
 }
 async function lock(resume=false){
  if(locked||!db)return;
@@ -291,6 +326,8 @@ async function lock(resume=false){
  skin();showLock()
 }
 function acceptUnlock({k,value}){
+ if(!locked||document.hidden)return;
+ autoPending=false;
  const rec=lockRecord;
  key=k;salt=rec.salt;revision=rec.rev;faceBinding=rec.face||null;data=value;locked=false;lockRecord=null;
  const draft=pendingEdit;pendingEdit=null;
@@ -299,13 +336,14 @@ function acceptUnlock({k,value}){
   sheet.replaceChildren(...draft.nodes);sheet.showModal();sheet.scrollTop=draft.top
  }else begin()
 }
-async function unlockFace(){
+async function unlockFace(signal){
  if(!locked||!lockRecord?.face)return;
- const opened=await openWithFace(lockRecord);
- if(locked)acceptUnlock(opened)
+ const record=lockRecord;
+ const opened=await openWithFace(record,signal);
+ if(!signal?.aborted&&record===lockRecord)acceptUnlock(opened)
 }
 const act={
- face:faceSettings,faceCreate:()=>authWork(faceCreate),faceVerify:()=>authWork(faceVerify),faceUnlock:()=>authWork(unlockFace),faceOff:()=>authWork(disableFace),
+ face:faceSettings,faceCreate:()=>authWork(faceCreate),faceVerify:()=>authWork(faceVerify),faceUnlock:()=>requestFaceUnlock(),faceOff:()=>authWork(disableFace),
  go,close:closeSheet,menu,settings,quick,review,theme:themesDialog,profile,layout,backup,bin,templates,lock,
  install:()=>dialog(L('Install on iPhone','نصب روی آیفون'),ic('share')+'<p>'+L('Open this link in Safari. Choose Share → Add to Home Screen → Open as Web App → Add. Open the new icon once online and check for “Ready offline”.','در سافاری از Share گزینه Add to Home Screen و سپس Open as Web App و Add را بزن. آیکن جدید را بار اول آنلاین باز کن و وضعیت آفلاین را بررسی کن.')+'</p><p>'+L('Safari and Home Screen data can be separate. Transfer with a JSON backup.','داده‌های سافاری و هوم‌اسکرین ممکن است جدا باشند. با پشتیبان JSON منتقل کن.')+'</p>'),
  lang(){if(!data.started){if($('#intro [name=name]'))p().name=$('#intro [name=name]').value;p().fa=!fa();onboarding()}else{p().fa=!fa();onSave();settings()}},
@@ -396,6 +434,7 @@ async function submitForm(f){
   setProfile(o);introStep++;return onboarding();
  case 'faceForm':return authWork(()=>prepareFace(o));
  case 'unlock':{
+   autoPending=false;
    return authWork(async()=>{let opened;try{opened=await decryptRecord(lockRecord,o.pin)}catch{return notice(L('Incorrect PIN','رمز اشتباه است'))}acceptUnlock(opened)})
  }
  case 'editForm':return storeItem(f,o,fd);
@@ -519,6 +558,7 @@ function startLine(arg){
 }
 const isLine=el=>el?.classList?.contains('writer');
 document.addEventListener('focusin',e=>{
+ if(locked&&e.target.name==='pin')autoPending=false;
  if(!isLine(e.target))return;
  lineField=e.target;requestAnimationFrame(()=>followCaret(e.target))
 });
@@ -572,7 +612,9 @@ document.addEventListener('wheel',e=>{
 let drag=null,suppress=0;
 document.addEventListener('click',e=>{
  if(e.target.closest('.writeRow')&&!isLine(e.target)){e.target.closest('.writeRow').querySelector('.writer').focus();return}
- const el=e.target.closest('[data-a]');if(!el||authBusy||Date.now()<suppress)return;
+ const el=e.target.closest('[data-a]');
+ if(locked&&el?.dataset.a==='usePIN'){faceRequest?.abort();return}
+ if(!el||authBusy||Date.now()<suppress)return;
  const [cmd,...args]=el.dataset.a.split(':');
  if(!locked&&data.started&&activeDay!==today()){roll();save();render();if(cmd==='toggle')return}
  if(Object.hasOwn(act,cmd))act[cmd](...args)
@@ -600,9 +642,10 @@ let finger;
 document.addEventListener('touchstart',e=>{finger=e.touches.length!==1||e.target.closest('input,textarea,select,.rail,.grip,dialog,#dock')?null:e.touches[0]},{passive:true});
 document.addEventListener('touchend',e=>{if(!finger||e.touches.length||locked||!data.started||sheet.open)return;let dx=e.changedTouches[0].clientX-finger.clientX,dy=e.changedTouches[0].clientY-finger.clientY;finger=null;if(Math.abs(dx)>95&&Math.abs(dy)<45){let i=p().nav.indexOf(page),v=p().nav[i+Math.sign(dx)*(fa()?1:-1)];if(i>=0&&v)go(v)}},{passive:true});
 function begin(){roll();page='today';date=today();render();if(overdue().length&&!sheet.open)review()}
-let hiddenAt=0;
+let hiddenAt=0,returnToLock=false;
 document.addEventListener('visibilitychange',async()=>{
  if(document.hidden){
+  returnToLock=locked&&!authBusy;
   if(!locked&&lineField)flushLine();
   if(!locked&&data.started&&key&&!authBusy){
    hiddenAt=Date.now();document.body.classList.add('covered')
@@ -610,10 +653,12 @@ document.addEventListener('visibilitychange',async()=>{
   return
  }
  const elapsed=hiddenAt?Date.now()-hiddenAt:0,shouldLock=!!hiddenAt&&key&&(!!faceBinding||elapsed>=60000);
- hiddenAt=0;
+ const resumeFace=returnToLock||shouldLock;
+ hiddenAt=0;returnToLock=false;
  if(shouldLock&&!locked&&!authBusy)await lock(true);
  if(!document.hidden)document.body.classList.remove('covered');
- if(locked||authBusy||!data.started)return;
+ if(locked)return resumeFace?armFaceUnlock():tryAutoUnlock();
+ if(authBusy||!data.started)return;
  if(!sheet.open&&navigator.onLine&&registration)registration.update().catch(()=>{});
  if(activeDay!==today()&&!sheet.open){begin();save()}
  updateTimer()
@@ -621,7 +666,7 @@ document.addEventListener('visibilitychange',async()=>{
 async function boot(){
  bootSW();try{
  await openDB();readFont();const rec=await readDB();revision=rec?.rev||0;
- if(rec?.cipher)await lock();
+ if(rec?.cipher){await lock();armFaceUnlock()}
  else if(rec?.json){data=JSON.parse(rec.json);begin()}
  else onboarding();
  setInterval(()=>{if(document.hidden||authBusy||hiddenAt)return;if(!locked&&data.started&&!sheet.open&&!lineField&&activeDay!==today()){begin();save()}updateTimer()},500)
