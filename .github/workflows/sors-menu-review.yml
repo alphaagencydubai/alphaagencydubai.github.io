@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
           sparse-checkout: |
@@ -19,6 +19,9 @@ jobs:
             concepts
       - name: Existing project checks
         run: |
+          git fetch --filter=blob:none --depth=1 origin 21fa92ff033d8ab745f2e9d857c39558c0ee84e9
+          node sors-check/rebuild.cjs
+          git diff --exit-code --stat -- sors-cafe
           python3 tools/bespoke/render.py && python3 tools/bespoke/audit.py
       - name: Install browser tests
         run: |

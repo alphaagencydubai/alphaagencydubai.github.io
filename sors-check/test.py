@@ -10,7 +10,7 @@ server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base='http://127.0.0.1:%d/sors-cafe/' % server.server_port
 def photo(page, tag):
-    image=Image.open(io.BytesIO(page.screenshot(animations="disabled"))).convert("RGB")
+    image=Image.open(io.BytesIO(page.screenshot(animations="allow"))).convert("RGB")
     image.thumbnail((680,850))
     buf=io.BytesIO()
     image.save(buf,'JPEG',quality=77,optimize=True)
@@ -95,6 +95,13 @@ with sync_playwright() as pw:
             page.on('pageerror',lambda e:errors.append(str(e)))
             page.on('response',lambda r:errors.append((r.status,r.url)) if r.status>=400 else None)
             page.on('console',lambda m: errors.append(m.text) if m.type=='error' else None)
+            def until(condition):
+                import time
+                end=time.monotonic()+7.5
+                while time.monotonic()<end:
+                    if page.evaluate(condition): return
+                    time.sleep(.04)
+                raise AssertionError((condition,page.url,errors))
             def fit():
                 page.evaluate('document.fonts.ready')
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), (page.url,w)
@@ -107,7 +114,7 @@ with sync_playwright() as pw:
                 page.locator('#intro.playing').wait_for()
                 assert page.evaluate("getComputedStyle(document.querySelector('.hero')).backgroundImage===getComputedStyle(document.querySelector('#intro .pool')).backgroundImage")
                 assert page.locator('#intro .alpha').count()==1
-                page.wait_for_function("document.querySelector('#intro')?.getAnimations().some(a=>a.currentTime>2300)")
+                until("document.querySelector('#intro')?.getAnimations().some(a=>a.currentTime>2300)")
                 if engine=='chromium' and not live: photo(page,'opening')
                 page.locator('#intro').wait_for(state='hidden')
                 page.reload(wait_until='domcontentloaded')
@@ -136,21 +143,21 @@ with sync_playwright() as pw:
                 page.locator('.meal-links [href$="#breakfast"]').click()
                 page.wait_for_url('**/menu/#breakfast')
                 page.emulate_media(reduced_motion='reduce')
-                page.wait_for_function("document.querySelectorAll('.card:not([hidden])').length===11")
+                until("document.querySelectorAll('.card:not([hidden])').length===11")
                 fit()
                 if engine=='chromium' and not live and w==390:photo(page,'breakfast')
                 page.evaluate("window.scrollTo(0,document.body.scrollHeight)")
                 page.locator('.dock [href$="#food"]').click()
-                page.wait_for_function("document.querySelectorAll('.card:not([hidden])').length===27 && scrollY<4")
+                until("document.querySelectorAll('.card:not([hidden])').length===27 && scrollY<4")
                 assert page.locator('.dock [aria-current=page]').get_attribute('href').endswith('#food')
                 page.locator('.dock [href$="#drinks"]').click()
-                page.wait_for_function("document.querySelectorAll('.card:not([hidden])').length===68")
+                until("document.querySelectorAll('.card:not([hidden])').length===68")
                 page.locator('.dock [href$="menu/"]').click()
-                page.wait_for_function("document.querySelectorAll('.card:not([hidden])').length===106")
+                until("document.querySelectorAll('.card:not([hidden])').length===106")
                 page.locator('.dock button').click()
             else:
                 page.locator('.tagline .search').click()
-            page.wait_for_function("document.querySelectorAll('#results a').length===106")
+            until("document.querySelectorAll('#results a').length===106")
             fit()
             for g,count in [('breakfast',11),('food',27),('drinks',68),('all',106)]:
                 page.locator('[data-kind='+g+']').click()
