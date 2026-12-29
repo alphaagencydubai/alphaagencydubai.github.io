@@ -1,0 +1,16 @@
+#estimate{border:0;border-top:3px solid var(--red);scroll-margin-top:24px}
+#estimate h2{margin-top:0;font-size:1.55rem}
+#estimate .bar{display:grid;grid-template-columns:1fr auto;gap:.45rem 1rem;margin:1.3rem 0 .75rem}
+#estimate bdi{font-variant-numeric:tabular-nums;color:var(--red);font-weight:bold;font-size:1.15rem}
+#estimate input[type=range]{grid-column:1/-1;margin:0;min-height:36px}
+#estimate .numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 1.15rem;margin-bottom:1.45rem}
+#estimate .numbers label{font-size:.95rem}
+#estimate input[type=text]{cursor:text;font:inherit;font-size:1.05rem;padding:.5rem .75rem;border-radius:4px;border:1px solid #938b80;background:#fcfbf7;color:inherit;margin-top:.25rem;display:block;min-width:0}
+#estimate input[aria-invalid=true]{border:2px solid var(--red)}
+#estimate button{color:inherit;background:transparent;border:1px solid #716a61;border-radius:4px;padding:.45rem .8rem;font:inherit;min-height:44px;cursor:pointer}
+#estimate input:focus-visible,#estimate button:focus-visible{outline:2px solid #782b25;outline-offset:3px}
+#estimate output{border-top:1px solid #b6aea2;padding:1rem 0;font-variant-numeric:tabular-nums}
+#estimate small{display:block}section h2{margin-top:2.5rem;line-height:1.24}
+aside a{margin-block:5px}
+@media(max-width:500px){#estimate .numbers{grid-template-columns:1fr}}
+@media print{#estimate button{display:none}#estimate input[type=text]{display:block}}
