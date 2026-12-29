@@ -61,17 +61,16 @@ function opts(pref,choices){return Object.entries(choices).map(([k,v])=>Btn('pre
 function palette(){return `<div class="grid">${Object.entries(themes()).map(([k,[c,t]])=>Btn('pref:surface:'+k,`<span class="sample" style="background:${c}"></span>${t}${surface()===k?ic('ok'):''}`,'option')).join('')}</div><div class="swatches">${colors.map((c,i)=>Btn('pref:tint:'+i,'','swatch '+(tint()===i?'active':''),`aria-label="${L('Accent','رنگ')} ${i+1}" style="background:${c}"`)).join('')}</div>`}
 function weekdays(){return Object.fromEntries(seq(7).map(i=>[i,fmt(shift('2026-01-04',i),{weekday:'long'})]))}
 function calendarFields(){return select('calendar',L('Calendar','تقویم'),{both:L('Both calendars','شمسی و میلادی'),gregory:L('Gregorian','میلادی'),persian:L('Persian','شمسی')},p().calendar)+select('week',L('First day of the week','شروع هفته'),weekdays(),p().week)+select('cut',L('Start a new tracking day at','روز بعد از این ساعت شروع شود'),Object.fromEntries(seq(12).map(i=>[i,pad(i)+':00'])),p().cut)}
-function pinFields(){return field('code',L('New PIN · 6 to 12 digits','رمز جدید · ۶ تا ۱۲ رقم'),'','password','inputmode="numeric" pattern="[0-9]{6,12}" autocomplete="new-password"')+field('again',L('Confirm PIN','تکرار رمز'),'','password','inputmode="numeric" autocomplete="new-password"')+`<p class="minor">${L('A forgotten PIN cannot be recovered. Backups are separate, readable files.','رمز فراموش‌شده بازیابی نمی‌شود. فایل پشتیبان بدون رمز است.')}</p>`}
 function onboarding(){
  skin();dock.hidden=true;root.className='setup';
  const s=introStep,f=p().name;
- let heading=[L('A place for today.','برای امروز'),L('What should we<br>call you?','چی صدات کنیم؟'),L('Find your rhythm.','ریتم روزت رو بساز'),L('Set the tone.','لحن رو انتخاب کن'),L('Make it yours.','رنگ دلخواهت رو پیدا کن'),L('Keep it private.','حریم شخصی تو'),L('All set, ','همه‌چیز آماده‌ست، ')+esc(f)][s];
- let contents=[L('Write a task on each line. Tap it to add details.','هر کار رو توی یک خط بنویس. برای جزئیات، روی همون کار بزن.'),L('This profile stays on your device.','پروفایلت روی همین دستگاه می‌مونه.'),L('Stay up late? Set the day to change after midnight.','شب‌زنده‌داری؟ شروع روز رو به بعد از نیمه‌شب ببر.'),L('Choose how your daily feedback sounds.','لحن گزارش‌های روزانه رو انتخاب کن.'),L('Choose a theme and an accent.','تم و رنگ مورد علاقه‌ات رو انتخاب کن.'),L('Add a local PIN or leave both fields blank.','رمز محلی بذار یا هر دو کادر رو خالی بگذار.'),L('Start with one task or habit. You can change these settings anytime.','با یک کار یا عادت شروع کن. تنظیمات همیشه قابل تغییره.')][s];
- let part=[art(),field('name','',f,'text',`class="name" autocomplete="given-name" placeholder="${L('Your name','نام شما')}" required maxlength="36"`),calendarFields(),`<div class="grid">${opts('tone',tones())}</div><div class="panel">${greeting()}</div>`,palette(),pinFields(),art()][s];
+ let heading=[L('A place for today.','برای امروز'),L('What should we<br>call you?','چی صدات کنیم؟'),L('Find your rhythm.','ریتم روزت رو بساز'),L('Set the tone.','لحن رو انتخاب کن'),L('Make it yours.','رنگ دلخواهت رو پیدا کن'),L('All set, ','همه‌چیز آماده‌ست، ')+esc(f)][s];
+ let contents=[L('Write a task on each line. Tap it to add details.','هر کار رو توی یک خط بنویس. برای جزئیات، روی همون کار بزن.'),L('This profile stays on your device.','پروفایلت روی همین دستگاه می‌مونه.'),L('Stay up late? Set the day to change after midnight.','شب‌زنده‌داری؟ شروع روز رو به بعد از نیمه‌شب ببر.'),L('Choose how your daily feedback sounds.','لحن گزارش‌های روزانه رو انتخاب کن.'),L('Choose a theme and an accent.','تم و رنگ مورد علاقه‌ات رو انتخاب کن.'),L('Start with one task or habit. You can change these settings anytime.','با یک کار یا عادت شروع کن. تنظیمات همیشه قابل تغییره.')][s];
+ let part=[art(),field('name','',f,'text',`class="name" autocomplete="given-name" placeholder="${L('Your name','نام شما')}" required maxlength="36"`),calendarFields(),`<div class="grid">${opts('tone',tones())}</div><div class="panel">${greeting()}</div>`,palette(),art()][s];
  let handheld=/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
- root.innerHTML=`<form id="intro" class="intro ${s?'frame':'welcome'}"><div class="bar">${s?circle('prev',fa()?'right':'left',L('Back','برگشت')):'<b class="wordmark" dir="ltr">TrackOnward</b>'}${s?`<div class="pips">${seq(6).map(i=>`<i class="${s===i+1?'active':''}"></i>`).join('')}</div>`:''}${Btn('lang',L('فارسی','English'),'pill')}</div>${s===0?part:''}
- <div class="stack"><h1 class="${s?'':'heroText'}">${heading}</h1><p>${contents}</p>${s&&s!==6?part:''}</div>${s===6?part:''}
- <div class="stack">${!s&&handheld?`<div class="panel minor">${ic('share')} ${L('Install first in Safari using Share → Add to Home Screen. Open the icon before entering data.','اول در سافاری از Share گزینهٔ Add to Home Screen رو بزن. قبل از وارد کردن اطلاعات از آیکن باز کن.')}</div>`:''}${submit((!s?L('Get started','شروع کنیم'):s===6?L('Open my day','ورود به امروز'):L('Continue','ادامه'))+ic(fa()?'back':'arrow'))}
+ root.innerHTML=`<form id="intro" class="intro ${s?'frame':'welcome'}"><div class="bar">${s?circle('prev',fa()?'right':'left',L('Back','برگشت')):'<b class="wordmark" dir="ltr">TrackOnward</b>'}${s?`<div class="pips">${seq(5).map(i=>`<i class="${s===i+1?'active':''}"></i>`).join('')}</div>`:''}${Btn('lang',L('فارسی','English'),'pill')}</div>${s===0?part:''}
+ <div class="stack"><h1 class="${s?'':'heroText'}">${heading}</h1><p>${contents}</p>${s&&s!==5?part:''}</div>${s===5?part:''}
+ <div class="stack">${!s&&handheld?`<div class="panel minor">${ic('share')} ${L('Install first in Safari using Share → Add to Home Screen. Open the icon before entering data.','اول در سافاری از Share گزینهٔ Add to Home Screen رو بزن. قبل از وارد کردن اطلاعات از آیکن باز کن.')}</div>`:''}${submit((!s?L('Get started','شروع کنیم'):s===5?L('Open my day','ورود به امروز'):L('Continue','ادامه'))+ic(fa()?'back':'arrow'))}
  <div class="setupNote">${s===0?Btn('restore',L('Restore a backup','بازیابی نسخهٔ پشتیبان'))+'　·　':''}<span class="offline"></span></div></div></form>`;
  statusUI();root.scrollTop=0
 }
@@ -81,13 +80,16 @@ function greeting(){
 }
 function dialog(title,content,form='',saveLabel=''){
  flushLine();
- sheet.innerHTML=`<div class="sheetHead bar"><h2 id="modalTitle">${title}</h2>${circle('close','x',L('Close','بستن'))}</div><div class="sheetBody">${form?`<form id="${form}" class="stack">${content}${submit(saveLabel)}</form>`:`<div class="stack">${content}</div>`}</div>`;
- sheet.setAttribute('aria-labelledby','modalTitle');if(!sheet.open)sheet.showModal();sheet.scrollTop=0;updateTimer()
+ const editing=form==='editForm'||form==='folderForm'||form==='lengthForm';
+ const close=circle('close','x',L('Close','بستن'));
+ const saveButton=editing?`<button type="submit" class="sheetSave" form="${form}">${saveLabel||doneText()}</button>`:'';
+ sheet.innerHTML=`<div class="sheetHead bar">${editing?close:''}<h2 id="modalTitle">${title}</h2>${editing?saveButton:close}</div><div class="sheetBody">${form?`<form id="${form}" class="stack">${content}${editing?'':submit(saveLabel)}</form>`:`<div class="stack">${content}</div>`}</div>`;
+ sheet.setAttribute('aria-labelledby','modalTitle');if(!sheet.open)sheet.showModal();sheet.scrollTop=0;requestAnimationFrame(keyboardInset);updateTimer()
 }
-function closeSheet(){resetPairing();if(sheet.open)sheet.close();sheet.innerHTML=''}
+function closeSheet(){if(sheet.open)sheet.close();sheet.innerHTML='';requestAnimationFrame(keyboardInset)}
 function notice(msg){let el=sheet.open?sheet:root;let e=el.querySelector('.message');if(!e){e=document.createElement('p');e.className='message danger';e.setAttribute('role','alert');(el.querySelector('form')||el).append(e)}e.textContent=msg;e.scrollIntoView({block:'nearest'})}
 function quick(){dialog(L('Quick add','ثبت سریع'),'<div class="grid">'+['task','habit','goal','project','note','inbox'].map(k=>Btn(k==='inbox'?'new:task:inbox':'new:'+k,ic(k)+singular(k),'quick')).join('')+'</div>'+row('new:habit:challenge','star',L('Start a challenge','شروع چالش')))}
-function menu(){dialog(brand(),list(['today','planner','habit','goal','insights','project','note','inbox','focus','search'].map(k=>row('go:'+k,k,title(k))).join(''))+list(row('settings','tune',title('settings'))+row('backup','file',L('Data & backups','داده و پشتیبان'))+(key?row('lock','pin',L('Lock now','قفل کردن')):'')))}
+function menu(){dialog(brand(),list(['today','planner','habit','goal','insights','project','note','inbox','focus','search'].map(k=>row('go:'+k,k,title(k))).join(''))+list(row('settings','tune',title('settings'))+row('backup','file',L('Data & backups','داده و پشتیبان'))))}
 // Keep a single glass surface mounted across page changes. Only the selection slides.
 const tabPaths={
  today:'M12 2v2.1M12 19.9V22M2 12h2.1M19.9 12H22M4.93 4.93l1.5 1.5m11.14 11.14 1.5 1.5M4.93 19.07l1.5-1.5M17.57 6.43l1.5-1.5M16.7 12a4.7 4.7 0 1 1-9.4 0 4.7 4.7 0 1 1 9.4 0Z',
@@ -131,8 +133,8 @@ const priorities=()=>({low:L('Low','کم'),medium:L('Medium','متوسط'),high:
 const periods=()=>({any:L('Any time','هر زمان'),am:L('Morning','صبح'),pm:L('Afternoon','بعدازظهر'),night:L('Evening','شب')});
 function slot(x,drag=false,showDate=false){
  let h=x.kind==='habit',t=x.kind==='task',d=today(),v=h?habitValue(x,d):0,ok=h?met(x,d):!!x.done;
- let meta=[showDate&&x.date?fmt(x.date):'',x.time?x.time+(x.finish?' – '+x.finish:''):h?periods()[x.period]:'',t&&x.priority==='high'?priorities().high:'',t&&x.repeat!=='none'&&x.repeat?'↻':'',x.project&&!find(x.project)?.deleted?find(x.project)?.title:'',t&&x.steps.length?x.steps.filter(a=>a.ok).length+'/'+x.steps.length:''].filter(Boolean).map(esc).join(' · ');
- return `<div class="slot ${ok?'done':''}" data-id="${x.id}">${h||t?Btn('toggle:'+x.id,ok?ic('ok'):'','check '+(ok?'on':x.priority==='high'?'high':''),`aria-label="${esc(x.title)}" aria-pressed="${ok}"`):ic(x.kind)}
+ let meta=[showDate&&x.date?fmt(x.date):'',x.time?x.time+(x.finish?' – '+x.finish:''):h?periods()[x.period]:'','',t&&x.repeat!=='none'&&x.repeat?'↻':'',x.project&&!find(x.project)?.deleted?find(x.project)?.title:'',t&&x.steps.length?x.steps.filter(a=>a.ok).length+'/'+x.steps.length:''].filter(Boolean).map(esc).join(' · ');
+ return `<div class="slot ${ok?'done':''}" data-id="${x.id}">${h||t?Btn('toggle:'+x.id,ok?ic('ok'):'','check '+(ok?'on':x.priority==='high'?'high':''),`aria-label="${L('Toggle ','تغییر وضعیت ')+esc(x.title)}" aria-pressed="${ok}"`):ic(x.kind)}
  ${Btn((h?'habitdetail:':'edit:')+x.id,`<span class="itemname" dir="auto">${esc(x.title)}</span>${meta?'<small>'+meta+'</small>':''}`,'main')}
  ${h?Btn('log:'+x.id,num(v)+' / '+num(x.target),'mini'):drag?Btn('move:'+x.id,ic('grip'),'grip',`aria-label="${L('Move','جابجایی')}"`):''}</div>`
 }
@@ -152,11 +154,18 @@ function home(){
  ${show('goals')&&items('goal').length?cluster(title('goal'),items('goal').slice(0,2).map(goalCard).join('')):''}
  ${show('tools')?`<div class="todayTools">${['inbox','project','note'].map(k=>Btn('go:'+k,ic(k)+title(k))).join('')}</div>`:''}${note}`
 }
-function overdue(){return items('task').filter(t=>t.date&&t.date<today()&&!t.done)}
+function overdue(){return items('task').filter(t=>t.date&&t.date<today()&&!t.done&&t.skipDate!==t.date)}
+function dismissPast(moves=[]){
+ for(const x of overdue()){
+  if(moves.includes(x.id)){x.date=today();delete x.skipDate}
+  else x.skipDate=x.date
+ }
+ onSave()
+}
 function review(){
  const a=overdue();
  if(!a.length)return closeSheet();
- dialog(L('Unfinished tasks','کارهای ناتمام'),`<p class="minor">${L('Choose what moves to today. Other tasks keep their dates.','کارهای مورد نظرت رو به امروز منتقل کن. تاریخ بقیه تغییر نمی‌کند.')}</p>`+a.map(t=>`<div class="bar">${tick('move',esc(t.title),false,t.id)}${Btn('edit:'+t.id,fmt(t.date),'mini')}</div>`).join('')+Btn('close',L('Leave as is','فعلاً تغییری نده'),'link'),'reviewForm',L('Move selected to today','انتقال انتخاب‌شده‌ها به امروز'))
+ dialog(L('Unfinished tasks','کارهای ناتمام'),`<p class="minor">${L('Choose what moves to today. Other tasks keep their dates.','کارهای مورد نظرت رو به امروز منتقل کن. تاریخ بقیه تغییر نمی‌کند.')}</p>`+a.map(t=>`<div class="bar">${tick('move',esc(t.title),false,t.id)}${Btn('edit:'+t.id,fmt(t.date),'mini')}</div>`).join('')+Btn('skipOld',L('Leave as is','همان‌جا بمانند'),'link'),'reviewForm',L('Move selected to today','انتقال انتخاب‌شده‌ها به امروز'))
 }
 
 
@@ -208,19 +217,27 @@ function goals(){
  let gs=items('goal');
  return tabs('goalview',{list:L('Progress','پیشرفت'),vision:L('Vision board','تابلوی آرزوها')},goalView)+(goalView==='list'?gs.map(goalCard).join(''):'<div class="cards gap">'+gs.map(g=>Btn('edit:'+g.id,(g.files.find(a=>a.url.startsWith('data:image/'))?`<img src="${esc(g.files.find(a=>a.url.startsWith('data:image/')).url)}" alt="">`:ic('goal'))+'<b>'+esc(g.title)+'</b>','poster')).join('')+'</div>')+(!gs.length?empty('goal'):goalView==='vision'?'<p class="minor">'+L('Add a photo to a goal to set its cover.','برای هر هدف یک عکس جلد انتخاب کن.')+'</p>':'')
 }
-function projectPage(){let gs=items('project');return gs.length?gs.map(g=>goalCard(g)+list(live().filter(x=>x.project===g.id).map(x=>slot(x,false,true)).join('')+writer(today(),g.id))).join(''):empty('project')}
+
 function results(s){return list(live().filter(x=>[x.title,x.notes,x.tags,x.category,...(x.steps||[]).map(v=>v.title)].join(' ').toLowerCase().includes(s.toLowerCase())).map(x=>row('edit:'+x.id,x.kind,esc(x.title),singular(x.kind))).join('')||'<p class="line minor">'+L('No results','نتیجه‌ای نیست')+'</p>')}
 function render(animate=false){
  if(locked)return;
  if(!data.started)return onboarding();
- flushLine();skin();root.className='';
+ flushLine();skin();root.className='';root.dataset.page=page;
+ if(isBook()){renderBook();return}
+ clearBookUI();
  if(!date)date=today();
- const bodies={today:home,planner,habit:habitPage,goal:goals,project:projectPage,insights:insights,focus:focusScreen,inbox:()=>taskList(items('task').filter(x=>!x.date),''),note:()=>items('note').length?list(items('note').map(x=>slot(x)).join('')):empty('note'),search:()=>field('query','',filter,'search',`placeholder="${L('Tasks, notes, tags…','کارها، یادداشت‌ها، برچسب‌ها…')}"`)+'<div class="gap" id="results">'+results(filter)+'</div>'};
+ const bodies={today:home,planner,habit:habitPage,goal:goals,insights:insights,focus:focusScreen,inbox:()=>taskList(items('task').filter(x=>!x.date),''),search:()=>field('query','',filter,'search',`placeholder="${L('Tasks, notes, tags…','کارها، یادداشت‌ها، برچسب‌ها…')}"`)+'<div class="gap" id="results">'+results(filter)+'</div>'};
  let k=page==='planner'||page==='inbox'?'task':page;
+ if(page==='focus'){
+  root.innerHTML=focusScreen();syncDock();statusUI();updateTimer();return
+ }
  root.innerHTML=header()+`<div class="${animate?'frame':''}">${page==='today'?'':`<div class="bar head"><h1>${title(page)}</h1>${['task','habit','goal','note','project'].includes(k)?circle('new:'+k,'add',plus(k),'solid'):''}</div>`}${bodies[page]()}</div>`;syncDock();
  statusUI();updateTimer()
 }
-function go(k){flushLine();closeSheet();page=k;if(k==='planner')date=today();if(k==='search')filter='';render(true);root.scrollTop=0;if(k==='search')$('[name=query]').focus()}
+function go(k){flushLine();closeSheet();finishPaper();
+ if(k==='project'||k==='note')return enterBook(k);
+ if(k==='focus'&&page!=='focus')focusBack=page;
+ page=k;if(k==='planner')date=today();if(k==='search')filter='';render(true);root.scrollTop=0;if(k==='search')$('[name=query]').focus()}
 function weekFields(x){return `<div class="wrap">${Object.entries(weekdays()).map(([k,v])=>tick('days',v,x.days?.includes(+k),k)).join('')}</div>`}
 function more(t,c,open=false){return `<details ${open?'open':''}><summary>${t}</summary><div class="stack">${c}</div></details>`}
 const blank=()=>L('None','بدون انتخاب');
@@ -233,6 +250,8 @@ function attachments(){
  return editorFiles.map((a,i)=>`<div class="row">${a.url.startsWith('data:image/')?`<img class="avatar" src="${esc(a.url)}" alt="">`:ic('file')}${Btn('download:'+i,esc(a.name),'link grow')}${circle('unfile:'+i,'x',L('Remove','حذف'))}</div>`).join('')
 }
 function editor(k,id='',arg='',prefill={}){
+ if(k==='note'&&!Object.keys(prefill).length)return openPaper(id);
+ if(k==='project'&&!id&&!Object.keys(prefill).length){if(!isBook()||paper)enterBook('project');return folderDialog()}
  const x=id?find(id):{kind:k,date:arg==='inbox'||page==='inbox'?'':k==='task'&&arg?arg:((page==='planner'&&date)||today()),start:today(),...prefill};
  editorFiles=[...(x.files||[])];
  const t=k==='task',h=k==='habit',g=k==='goal',j=k==='project',n=k==='note';
@@ -255,12 +274,12 @@ function editor(k,id='',arg='',prefill={}){
  fields+=field('stage',L('Status','وضعیت'),x.stage||L('Active','فعال'))+field('progress',L('Progress %','درصد پیشرفت'),x.progress||0,'number','min="0" max="100"')+more(L('Contract','قرارداد'),field('unit',L('Currency','ارز'),x.unit)+['budget','contract','received'].map((a,i)=>field(a,[L('Budget','بودجه'),L('Contract value','مبلغ قرارداد'),L('Paid','دریافتی')][i],x[a],'number','min="0" step="any"')).join('')+`<p id="balance"></p>`,!!x.contract)
  }
  if(g||j)fields+=datesField('start',L('Starts','شروع'),x.start)+datesField('end',L('Target date','تاریخ هدف'),x.end);
- if(n)fields+=area('notes',L('Write an idea','ایده یا متن یادداشت'),x.notes);
+ if(n&&!id)fields+=area('notes',L('Write an idea','ایده یا متن یادداشت'),x.notes);
  if(!g)fields+=more(L('Organize','دسته‌بندی و ارتباط'),(!j?picker('project',x):'')+picker('goal',x),!!(x.project||x.goal));
  if(!h)fields+=more(L('Details & attachments','جزئیات و پیوست‌ها'),field('category',L('Category','دسته‌بندی'),x.category,'text','list="cats"')+'<datalist id="cats">'+[L('Work','کار'),L('Personal','شخصی'),L('Education','آموزش'),L('Health','سلامت'),L('Finance','مالی'),L('Family','خانواده'),L('Travel','سفر'),...new Set(live().map(t=>t.category).filter(Boolean))].map(s=>'<option>'+esc(s)+'</option>').join('')+'</datalist>'+field('tags',L('Tags','برچسب‌ها'),x.tags)+(!n?area('notes',L('Notes','توضیحات'),x.notes):'')+field('file',L('Files · 8 MB each','فایل‌ها · هر کدام ۸ مگابایت'),'','file','multiple')+'<div id="files">'+attachments()+'</div>',!!(g||n||x.files?.length||x.notes));
- if(id)fields+=(n?Btn('convert:task:'+id,L('Copy as task','کپی به کار'),'secondary')+Btn('convert:project:'+id,L('Copy as project','کپی به پروژه'),'secondary'):'')+Btn('trash:'+id,L('Move to trash','انتقال به سطل زباله'),'link danger');
+ if(id&&!n)fields+=(n?Btn('convert:task:'+id,L('Copy as task','کپی به کار'),'secondary')+Btn('convert:project:'+id,L('Copy as project','کپی به پروژه'),'secondary'):'')+Btn('trash:'+id,L('Move to trash','انتقال به سطل زباله'),'link danger');
  dialog(id?L('Edit ','ویرایش ')+singular(k):plus(k),fields,'editForm');
- formState();if(!id)$('#editForm [name=title]').focus()
+ formState();if(!id)$('#editForm [name=title]').focus({preventScroll:true});requestAnimationFrame(keyboardInset)
 }
 function formState(){
  let f=$('#editForm');if(!f)return;
@@ -285,5 +304,6 @@ function storeItem(f,obj,fd){
  }
  if(kind==='habit'){x.quit=x.style==='quit';x.log=old?.log||{};x.records=old?.records||{};if(old&&x.start<today()){for(let d=x.start;d<today();d=shift(d,1))if(!(d in x.records))x.records[d]=dueHabit(old,d)?old.target:0}}
  if(old)Object.assign(old,x);else data.items.push(x);
+ if(kind==='note'&&paper?.id===id){paper.modified=Date.now();shelf=paper.project||'loose'}
  expand();closeSheet();save();render();toast(L('Saved','ذخیره شد'))
 }

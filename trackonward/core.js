@@ -4,7 +4,7 @@ const esc=x=>String(x??'').replace(/[<>"'&]/g,c=>'&#'+c.charCodeAt(0)+';'), uid=
 const seq=n=>Array.from({length:Math.max(0,n)},(_,i)=>i), clamp=(n,max=100)=>Math.max(0,Math.min(max,n)), ratio=(a,b)=>b?clamp(Math.round(a*100/b)):0;
 const dateKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()), at=d=>new Date(d+'T12:00:00'), shift=(d,n)=>{let x=at(d);x.setDate(x.getDate()+n);return dateKey(x)},gap=(a,b)=>Math.round((at(b)-at(a))/86400000);
 const defaults=()=>({version:1,profile:{name:'',fa:false,week:6,cut:0,calendar:'both',theme:'chalk',accent:0,tone:'warm',nav:['today','planner','habit','goal','insights'],hide:[],weights:[45,40,15]},items:[],started:'',backup:'',history:{},sessions:[],templates:[],timer:null});
-let data=defaults(), key=null, salt=null, db, revision=0, queue=Promise.resolve(), ready=false, pendingSW=null, locked=false, activeDay, fatal=false;
+let data=defaults(), db, revision=0, queue=Promise.resolve(), ready=false, pendingSW=null, locked=false, activeDay, fatal=false;
 const p=()=>data.profile,fa=()=>p().fa,L=(a,b)=>fa()?b:a,locale=()=>L('en-US','fa-IR'),num=n=>Number(n).toLocaleString(locale(),{maximumFractionDigits:2});
 function today(){let d=new Date();if(d.getHours()<+p().cut)d.setDate(d.getDate()-1);return dateKey(d)}
 function fmt(d,options={month:'short',day:'numeric'},cal){
@@ -97,13 +97,9 @@ function writeDB(record){return new Promise((ok,no)=>{
  tx.oncomplete=()=>{revision++;ok()};tx.onabort=()=>no(tx.error)
 })}
 const bytes=str=>new TextEncoder().encode(str);
-async function derive(pin,s,forWrap=false){
+async function derive(pin,s){
  const base=await crypto.subtle.importKey('raw',bytes(pin),'PBKDF2',false,['deriveKey']);
- return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:s,iterations:600000},base,{name:'AES-GCM',length:256},forWrap,['encrypt','decrypt'])
-}
-async function setKey(pin){
- let s=pin?crypto.getRandomValues(new Uint8Array(16)):null;
- let k=pin?await derive(pin,s):null;salt=s;key=k
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:s,iterations:600000},base,{name:'AES-GCM',length:256},false,['decrypt'])
 }
 async function decryptRecord(record,pin){
  const k=await derive(pin,record.salt);
@@ -113,14 +109,13 @@ async function decryptWithKey(record,k){
  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:record.iv},k,record.cipher);
  return {k,value:JSON.parse(new TextDecoder().decode(raw))}
 }
-let saving=0, failed=false, faceBinding=null;
+let saving=0, failed=false;
 function save(){
  if(locked||fatal||!db)return Promise.resolve(false);
- snapshot();const json=JSON.stringify(stagedProfile()),k=key,s=salt,binding=faceBinding,rtl=!!fa();saving++;
+ snapshot();const json=JSON.stringify(stagedProfile());saving++;
  queue=queue.then(async()=>{
   if(fatal)throw Error();
-  if(k){let iv=crypto.getRandomValues(new Uint8Array(12));let cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,bytes(json));await writeDB({cipher,iv,salt:s,rtl,face:binding})}
-  else await writeDB({json});
+  await writeDB({json});
   failed=false;return true
  }).catch(()=>{failed=true;return false}).finally(()=>{saving--;statusUI()});
  return queue
