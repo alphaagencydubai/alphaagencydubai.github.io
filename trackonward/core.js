@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], r
 const esc=x=>String(x??'').replace(/[<>"'&]/g,c=>'&#'+c.charCodeAt(0)+';'), uid=()=>crypto.randomUUID(), pad=x=>String(x).padStart(2,'0');
 const seq=n=>Array.from({length:Math.max(0,n)},(_,i)=>i), clamp=(n,max=100)=>Math.max(0,Math.min(max,n)), ratio=(a,b)=>b?clamp(Math.round(a*100/b)):0;
 const dateKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()), at=d=>new Date(d+'T12:00:00'), shift=(d,n)=>{let x=at(d);x.setDate(x.getDate()+n);return dateKey(x)},gap=(a,b)=>Math.round((at(b)-at(a))/86400000);
-const defaults=()=>({version:1,profile:{name:'',fa:false,week:6,cut:0,calendar:'both',theme:'chalk',accent:0,tone:'warm',nav:['today','planner','habit','goal','insights'],hide:[],weights:[45,40,15]},items:[],started:'',backup:'',history:{},sessions:[],templates:[],timer:null});
+const defaults=()=>({version:1,profile:{name:'',fa:false,week:6,cut:0,calendar:'both',theme:'chalk',accent:0,tone:'warm',navEdition:2,nav:['today','project','habit','goal','insights'],hide:[],weights:[45,40,15]},items:[],started:'',backup:'',history:{},sessions:[],templates:[],timer:null});
 let data=defaults(), db, revision=0, queue=Promise.resolve(), ready=false, pendingSW=null, locked=false, activeDay, fatal=false;
 const p=()=>data.profile,fa=()=>p().fa,L=(a,b)=>fa()?b:a,locale=()=>L('en-US','fa-IR'),num=n=>Number(n).toLocaleString(locale(),{maximumFractionDigits:2});
 function today(){let d=new Date();if(d.getHours()<+p().cut)d.setDate(d.getDate()-1);return dateKey(d)}
@@ -72,11 +72,17 @@ function expand(){
    let d=nextDate(t);if(!d||d<=t.date||(t.until&&d>t.until))break;
    t.spawned=true;
    const n={...t,id:uid(),date:d,done:'',spawned:false,deadline:t.deadline?shift(t.deadline,gap(t.date,d)):'',steps:t.steps.map(x=>({...x,ok:false}))};
+   unfileTask(n);
    data.items.push(n);t=n
   }
  }
 }
 function roll(){
+ // Change the old Planner slot once. Later tab choices are explicit.
+ if(!p().navEdition){
+  if(!p().nav.includes('project'))p().nav=p().nav.map(k=>k==='planner'?'project':k);
+  p().navEdition=2
+ }
  activeDay=today();
  data.items=data.items.filter(x=>!x.deleted||Date.now()-x.deleted<2592000000);
  expand();snapshot()

@@ -325,13 +325,13 @@ body>*{display:none!important}
 
 
 /* Launch and workspace */
-#splash{position:fixed;inset:0;z-index:100;background:#f37021;display:grid;place-items:center;animation:openScreen .68s cubic-bezier(.36,0,.2,1) both}
-#splash svg{width:78px;animation:pressMark .58s cubic-bezier(.22,1,.28,1) both}
-#splash path{stroke:white;animation:trace .42s cubic-bezier(.25,.68,.22,.98) both}
-#splash path:nth-child(2){animation-delay:.045s}
-#splash path:last-child{animation-delay:.11s}
-@keyframes openScreen{0%,74%{opacity:1}100%{opacity:0;visibility:hidden}}
-@keyframes pressMark{from{transform:scale(.88) rotate(-8deg)}to{transform:none}}
+#splash{position:fixed;inset:0;z-index:100;background:#f37021;display:grid;place-items:center;animation:openScreen 1.95s cubic-bezier(.36,0,.2,1) both}
+#splash svg{width:84px;animation:pressMark 1.95s cubic-bezier(.22,.7,.24,1) both}
+#splash path{stroke:white;animation:trace 1.08s cubic-bezier(.36,0,.22,1) both}
+#splash path:nth-child(2){animation-delay:.14s;animation-duration:1s}
+#splash path:last-child{animation-delay:.57s;animation-duration:.78s}
+@keyframes openScreen{0%,76%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes pressMark{from{transform:scale(.84) rotate(-9deg)}66%,76%{transform:none}to{transform:scale(1.055)}}
 @media(prefers-reduced-motion:reduce){#splash{display:none}}
 #transitionForm{display:grid;gap:26px;margin:auto;max-width:385px}
 #transitionForm h1{font-size:25px}
@@ -550,7 +550,7 @@ body>*{display:none!important}
 @media(min-width:540px){.noteGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:365px){.noteGrid{gap:14px 9px}.paperBody{padding-inline:3px}.bookTop .bookButtons{gap:1px}.folderName{inset-inline:18% 34%}.folderRow{font-size:16px}}
 
-#splash{pointer-events:none}
+#splash{touch-action:manipulation}
 .sheetSave{font-weight:620;font-size:16px;min-height:40px;padding-inline:12px;background:var(--wash);color:var(--action);border-radius:24px}
 .sheetHead:has(.sheetSave) h2{flex:1;text-align:center;font-size:17px}
 #editForm>.link{min-height:42px}
@@ -574,3 +574,88 @@ body>*{display:none!important}
 :root[dir=rtl] #root .notebook .slot .main{font-size:15px}
 :root[data-keyboard=up] #sheet .sheetHead .sheetSave{height:36px;min-height:36px}
 @media(min-width:380px){.timeFooter>.startButton{width:min(230px,80%)}}
+
+.hubSearch{display:flex;align-items:center;gap:12px;margin:12px 0 24px}
+.hubSearch .bookSearch{height:42px;min-width:0;background:var(--up);box-shadow:none;border-radius:16px}
+.hubSearch .bookSearch:focus-within{box-shadow:0 0 0 1.5px var(--accent)}
+.hubSearch .bookSearch .icon{color:var(--dim)}
+.hubSearch .circle{flex:none}
+.bookUI>h1{font-size:34px;letter-spacing:-.04em}
+
+#root .grip.sendFolder{opacity:1;color:color-mix(in srgb,var(--dim) 73%,transparent);cursor:pointer;min-width:36px}
+#root .grip.sendFolder .icon{width:18px;height:18px;stroke-width:1.55}
+#taskTally{display:flex;align-items:center;gap:12px}
+#taskTally .selectTasks{font-size:13px;font-weight:510;padding:6px 2px}
+.moveSummary{display:grid;min-width:0;gap:4px}
+.moveSummary small,#moveNotes small{display:block;color:var(--dim);line-height:1.4;font-weight:400;font-size:13px;margin-top:3px}
+#sheet:has(#moveNotes) .stack{grid-template-columns:minmax(0,1fr);gap:10px}
+.moveFilters{display:grid;grid-template-columns:minmax(0,1fr) 44%;gap:8px;margin-top:6px}
+.moveFilters label{position:relative;min-width:0}
+.moveFilters .icon{position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);width:18px;color:var(--dim)}
+#sheet .moveFilters input{padding-inline-start:36px}
+#sheet .moveFilters :is(input,select){height:43px;min-height:43px;font-size:16px}
+#sheet .newDestination{display:flex;gap:9px;min-height:42px;align-items:center;justify-content:start;font-size:16px}
+#moveNotes .line{padding-block:11px}
+#moveNotes .line>.icon:first-child{color:var(--accent)}
+.transferChecks .toggle{min-height:45px;padding-block:8px;border-bottom:.5px solid var(--edge)}
+#paperTasks{margin:18px 0;scroll-margin:88px 0 115px}
+#paperTasks h3{font-size:18px}
+.paperTask{display:flex;align-items:flex-start;gap:11px}
+.paperTask .taskText{font-size:16.5px;line-height:1.36;min-height:36px;text-align:start;padding-block:5px 8px;flex:1;overflow-wrap:anywhere;min-width:0}
+.bookUI .paperTask .returnTask{width:38px;height:36px;color:var(--dim);margin-inline-end:-7px}
+.bookUI .paperTask .returnTask .icon{width:17px}
+[dir=rtl] :is(.returnTask,.sendFolder) svg{transform:scaleX(-1)}
+
+/* One editing surface keeps the keyboard and selection alive between paragraphs. */
+.bookUI .bookTop .finishTyping{display:none;background:var(--accent);color:white}
+:root[data-book=paper]:has(.paperBody :is(.blockInput,#paperLines):focus) .finishTyping{display:grid}
+.bookUI .bookTop .historyTools{direction:ltr;margin-inline-end:auto}
+.bookUI .bookTop .historyTools .icon{width:20px;transform:translateY(-1px)}
+.bookUI .historyTools button:disabled{opacity:.24}
+#bookBar .writeTools{gap:0;justify-content:space-around;flex:0 1 246px;min-width:0;padding:0 5px}
+#bookBar .writeTools .circle{flex:1}
+#bookBar .typeButton{font-size:20px;font-weight:550;letter-spacing:-.05em}
+@media(max-width:365px){
+ .bookUI .bookTop{gap:6px}
+ .bookUI .bookTop .bookButtons .circle{width:37px}
+ .bookUI .bookTop .bookButtons{padding-inline:3px}
+ #bookBar{gap:8px}
+ #bookBar .writeTools .icon{width:21px}
+}
+.paperBody{min-height:calc(var(--visible,100dvh) - 205px);cursor:text}
+.paperCanvas{position:relative}
+#paperLines{outline:none;cursor:text;caret-color:var(--accent);font-size:17px;font-weight:400;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text;letter-spacing:-.015em;counter-reset:ordinal}
+#paperLines.emptyNote:before{content:attr(data-hint);position:absolute;top:3px;inset-inline-start:0;pointer-events:none;color:var(--dim);opacity:.69}
+#paperLines:dir(rtl),#paperLines :dir(rtl){letter-spacing:normal}
+#paperLines .bodyLine{min-height:28px;padding-block:2px;position:relative}
+#paperLines .bodyLine:not(.type-number){counter-reset:ordinal}
+#paperLines .type-subhead{font-size:21px;font-weight:670;padding-top:12px;letter-spacing:-.026em}
+#paperLines .type-check,#paperLines .type-heading{padding-inline-start:32px;padding-block:5px}
+#paperLines .type-bullet,#paperLines .type-number{padding-inline-start:26px}
+#paperLines .type-number{counter-increment:ordinal}
+#paperLines .type-quote{border-inline-start:3px solid var(--accent);padding-inline-start:12px;color:var(--dim)}
+#paperLines .type-heading{color:light-dark(#ce2b55,#ff809b);font-weight:700;margin-block:12px 6px}
+#paperLines :is(.type-bullet,.type-heading,.type-number)::before{position:absolute;inset-inline-start:0;content:"•";width:21px;display:block;text-align:center;color:var(--text);user-select:none;pointer-events:none}
+#paperLines .type-number::before{content:counter(ordinal) ".";text-align:end;font-variant-numeric:tabular-nums}
+[dir=rtl] #paperLines .type-number::before{content:counter(ordinal,persian) "."}
+#checkOverlay .paperCheck{position:absolute;inset-inline-start:0;z-index:1;margin-top:6px}
+#paperLines .heavy{font-weight:720}
+#paperLines .slant{font-style:italic}
+#paperLines .under{text-decoration:underline}
+#paperLines .strike{text-decoration:line-through}
+#paperLines .under.strike{text-decoration:underline line-through}
+#paperLines .highlight,.choice-title{background:#ffcc2e52;border-radius:3px}
+.markTools,.paragraphTools{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.paragraphTools{grid-template-columns:repeat(2,1fr);gap:8px}
+.markTools button,.paragraphTools button{display:grid;place-items:center;min-height:46px;font-size:17px;border-radius:14px;background:var(--panel)}
+.markTools button{font-size:20px}
+.paragraphTools button[aria-pressed=true]{color:var(--action);background:var(--wash);box-shadow:inset 0 0 0 1px var(--accent)}
+.paragraphTools .choice-heading{color:light-dark(#ce2b55,#ff809b);font-weight:700}
+.paragraphTools .choice-title{color:light-dark(#008e86,#6ae1d4);text-decoration:underline}
+.paragraphTools .choice-subhead{font-weight:690}
+.paragraphTools .choice-quote{font-style:italic}
+
+#paperLines .sectionInk{background:#ff4e7e22;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#paperLines .type-heading{margin:0;padding-block:17px 11px}
+#paperLines .type-number::before{width:auto;min-width:17px}
+.paperBody:has(.paperTask) #paperLines.emptyNote:before{content:none}

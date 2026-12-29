@@ -99,6 +99,7 @@ const tabPaths={
  insights:'M4 19v-4.7M9.3 19V8.9M14.7 19V4M20 19v-8.2'
 };
 function tabIcon(k){
+ if(k==='project')return ic('folder');
  if(!tabPaths[k])return ic(k);
  return `<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="${k==='insights'?3:1.85}"><path d="${tabPaths[k]}"/></svg>`
 }
@@ -136,7 +137,7 @@ function slot(x,drag=false,showDate=false){
  let meta=[showDate&&x.date?fmt(x.date):'',x.time?x.time+(x.finish?' – '+x.finish:''):h?periods()[x.period]:'','',t&&x.repeat!=='none'&&x.repeat?'↻':'',x.project&&!find(x.project)?.deleted?find(x.project)?.title:'',t&&x.steps.length?x.steps.filter(a=>a.ok).length+'/'+x.steps.length:''].filter(Boolean).map(esc).join(' · ');
  return `<div class="slot ${ok?'done':''}" data-id="${x.id}">${h||t?Btn('toggle:'+x.id,ok?ic('ok'):'','check '+(ok?'on':x.priority==='high'?'high':''),`aria-label="${L('Toggle ','تغییر وضعیت ')+esc(x.title)}" aria-pressed="${ok}"`):ic(x.kind)}
  ${Btn((h?'habitdetail:':'edit:')+x.id,`<span class="itemname" dir="auto">${esc(x.title)}</span>${meta?'<small>'+meta+'</small>':''}`,'main')}
- ${h?Btn('log:'+x.id,num(v)+' / '+num(x.target),'mini'):drag?Btn('move:'+x.id,ic('grip'),'grip',`aria-label="${L('Move','جابجایی')}"`):''}</div>`
+ ${h?Btn('log:'+x.id,num(v)+' / '+num(x.target),'mini'):drag&&page==='today'?Btn('sendTask:'+x.id,ic('sendFolder'),'grip sendFolder',`aria-label="${esc(moveLabel()+' · '+x.title)}"`):drag?Btn('move:'+x.id,ic('grip'),'grip',`aria-label="${L('Move','جابجایی')}"`):''}</div>`
 }
 function writer(day,project=''){
  let hint=L('New task','کار جدید');
@@ -145,16 +146,16 @@ function writer(day,project=''){
 const taskList=(a,d)=>`<div class="notebook">${a.map(x=>slot(x,true)).join('')}${writer(d)}</div>`;
 const tally=(done,total)=>total?`<span class="tally" dir="ltr">${num(done)} / ${num(total)}</span>`:'';
 function home(){
- const d=today(),s=score(d),ts=items('task').filter(x=>x.date===d),hs=items('habit').filter(x=>dueHabit(x,d)),over=overdue(),show=k=>!p().hide.includes(k);
+ const d=today(),s=score(d),ts=todayTasks(),hs=items('habit').filter(x=>dueHabit(x,d)),over=overdue(),show=k=>!p().hide.includes(k);
  let note=gap(data.backup||data.started,d)>=10?Btn('backup',ic('file')+L('Time for a local backup','وقت تهیهٔ پشتیبان است'),'secondary gap'):'';
  return `<div class="head bar"><h1>${title('today')}</h1><div class="row">${Btn('go:focus',ic('focus')+(data.timer?'<span class="ticker"></span>':title('focus')),'pill')}${show('score')?rings(s):''}</div></div>${show('week')?strip(d):''}
  ${over.length?Btn('review',num(over.length)+L(' overdue · Review',' کار عقب‌افتاده · بررسی'),'link gap'):''}
- ${cluster(tasks(),taskList(ts,d),`<div id="taskTally">${tally(s.taskDone,s.ts)}</div>`)}
+ ${cluster(tasks(),taskList(ts,d),`<div id="taskTally">${taskTools(ts)}</div>`)}
  ${show('habits')?cluster(title('habit'),hs.length?`<div class="notebook">${hs.map(h=>slot(h)).join('')}</div>`:Btn('new:habit',ic('add')+plus('habit'),'subAdd'),`<div class="row">${tally(s.hDone,s.hs)}${hs.length?circle('new:habit','add',plus('habit'),'transparent'):''}</div>`):''}
  ${show('goals')&&items('goal').length?cluster(title('goal'),items('goal').slice(0,2).map(goalCard).join('')):''}
- ${show('tools')?`<div class="todayTools">${['inbox','project','note'].map(k=>Btn('go:'+k,ic(k)+title(k))).join('')}</div>`:''}${note}`
+ ${show('tools')?`<div class="todayTools">${['inbox',p().nav.includes('project')?'planner':'project','note'].map(k=>Btn('go:'+k,ic(k)+title(k))).join('')}</div>`:''}${note}`
 }
-function overdue(){return items('task').filter(t=>t.date&&t.date<today()&&!t.done&&t.skipDate!==t.date)}
+function overdue(){return items('task').filter(t=>t.date&&t.date<today()&&!t.done&&t.skipDate!==t.date&&!filed(t))}
 function dismissPast(moves=[]){
  for(const x of overdue()){
   if(moves.includes(x.id)){x.date=today();delete x.skipDate}
@@ -299,11 +300,12 @@ function storeItem(f,obj,fd){
   if(x.repeat!=='none'&&(!x.date||(x.repeat==='days'&&!x.days.length)||(x.until&&x.until<x.date)))return notice(L('Check the repeat dates and days.','تاریخ و روزهای تکرار را بررسی کن.'));
   if(x.finish&&(!x.time||x.finish<=x.time))return notice(L('Choose a later end time.','زمان پایان باید بعد از شروع باشد.'));
   if(x.time&&x.date&&items('task').some(a=>a.id!==id&&a.date===x.date&&a.time&&a.time<=(x.finish||x.time)&&(a.finish||a.time)>=x.time&&a.finish!==x.time&&a.time!==x.finish)&&!confirm(L('This overlaps another task. Save anyway?','با کار دیگری تداخل دارد. ذخیره شود؟')))return;
+  if(old?.noteId&&x.project!==old.project){delete x.noteId;delete x.sourceProject;delete x.movedOn;delete old.noteId;delete old.sourceProject;delete old.movedOn}
   if(old?.series)for(const y of futureSeries(old))y.deleted=Date.now();
   x.series=x.repeat==='none'?'':old?.series||uid();x.spawned=false;x.anchor=x.date?partDate(x.date)[1]:1
  }
  if(kind==='habit'){x.quit=x.style==='quit';x.log=old?.log||{};x.records=old?.records||{};if(old&&x.start<today()){for(let d=x.start;d<today();d=shift(d,1))if(!(d in x.records))x.records[d]=dueHabit(old,d)?old.target:0}}
  if(old)Object.assign(old,x);else data.items.push(x);
- if(kind==='note'&&paper?.id===id){paper.modified=Date.now();shelf=paper.project||'loose'}
+ if(kind==='note'&&paper?.id===id){followPaper(paper);paper.modified=Date.now();shelf=paper.project||'loose'}
  expand();closeSheet();save();render();toast(L('Saved','ذخیره شد'))
 }

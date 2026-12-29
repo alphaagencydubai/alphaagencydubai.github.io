@@ -1,7 +1,7 @@
 'use strict';
 function settings(){
  dialog(title('settings'),`<div class="row">${p().photo?`<img class="avatar" src="${esc(p().photo)}">`:ic('goal')}<div><h2>${esc(p().name)}</h2><small>${num(items('task').filter(t=>t.done).length)} ${L('tasks done','کار انجام شده')} · ${num(items('goal').length)} ${title('goal')}</small></div></div>`+
- list(row('profile','tune',L('Profile & calendar','پروفایل و تقویم'))+row('lang','star',L('Language','زبان'),L('فارسی','English'))+row('theme','picture',L('Appearance','ظاهر'))+row('layout','menu',L('Home & navigation','صفحه اول و منو'))+row('weights','insights',L('Daily score','امتیاز روزانه')))+list(row('backup','file',L('Backup & export','پشتیبان و خروجی'))+row('bin','trash',L('Trash','سطل زباله'))+row('install','share',L('Install on iPhone','نصب روی آیفون')))+`<small>TrackOnward 1.3.0 · <span class="offline"></span></small>${Btn('checkUpdate',L('Check for updates','بررسی نسخهٔ جدید'),'link','id="checkUpdate"')}<button class="primary" data-a="update" id="upgrade" ${pendingSW?'':'hidden'}>${L('Apply update','دریافت نسخهٔ جدید')}</button>`);statusUI()
+ list(row('profile','tune',L('Profile & calendar','پروفایل و تقویم'))+row('lang','star',L('Language','زبان'),L('فارسی','English'))+row('theme','picture',L('Appearance','ظاهر'))+row('layout','menu',L('Home & navigation','صفحه اول و منو'))+row('weights','insights',L('Daily score','امتیاز روزانه')))+list(row('backup','file',L('Backup & export','پشتیبان و خروجی'))+row('bin','trash',L('Trash','سطل زباله'))+row('install','share',L('Install on iPhone','نصب روی آیفون')))+`<small>TrackOnward 1.4.0 · <span class="offline"></span></small>${Btn('checkUpdate',L('Check for updates','بررسی نسخهٔ جدید'),'link','id="checkUpdate"')}<button class="primary" data-a="update" id="upgrade" ${pendingSW?'':'hidden'}>${L('Apply update','دریافت نسخهٔ جدید')}</button>`);statusUI()
 }
 // The optional web font lives separately from personal records.
 let yekanFace;
@@ -164,7 +164,7 @@ async function migrateExisting(prior){
 }
 const act={
  migrateFace:()=>migrateExisting(null),
- ...bookActions,...studioActions,skipOld:()=>dismissPast(),go,close:closeSheet,menu,settings,quick,review,theme:themesDialog,profile,layout,backup,bin,templates,
+ ...transferActions,...bookActions,...studioActions,skipOld:()=>dismissPast(),go,close:closeSheet,menu,settings,quick,review,theme:themesDialog,profile,layout,backup,bin,templates,
  install:()=>dialog(L('Install on iPhone','نصب روی آیفون'),ic('share')+'<p>'+L('Open this link in Safari. Choose Share → Add to Home Screen → Open as Web App → Add. Open the new icon once online and check for “Ready offline”.','در سافاری از Share گزینه Add to Home Screen و سپس Open as Web App و Add را بزن. آیکن جدید را بار اول آنلاین باز کن و وضعیت آفلاین را بررسی کن.')+'</p><p>'+L('Safari and Home Screen data can be separate. Transfer with a JSON backup.','داده‌های سافاری و هوم‌اسکرین ممکن است جدا باشند. با پشتیبان JSON منتقل کن.')+'</p>'),
  lang(){if(!data.started){if($('#intro [name=name]'))p().name=$('#intro [name=name]').value;p().fa=!fa();onboarding()}else{p().fa=!fa();onSave();settings()}},
  prev(){introStep=Math.max(0,introStep-1);onboarding()},
@@ -175,7 +175,14 @@ const act={
  toggle(id){
   const x=find(id);
   if(x.kind==='habit'){if(!dueHabit(x,today()))return;if(x.target>1)return act.log(id);x.log[today()]=met(x,today())?0:x.target}
-  else{x.done=x.done?'':today()}
+  else{x.done=x.done?'':today();const n=linkedNote(x);if(n){
+    n.modified=Date.now();
+    const toggle=paper===n&&$('#paperTasks [data-a="toggle:'+x.id+'"]');
+    if(toggle){
+     toggle.classList.toggle('marked',!!x.done);toggle.setAttribute('aria-pressed',String(!!x.done));toggle.innerHTML=x.done?ic('ok'):'';
+     save();return
+    }
+   }}
   onSave()
  },
  log(id){
@@ -222,6 +229,14 @@ const act={
  },
  async update(){if(pendingSW&&!lineField&&await save()){navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});pendingSW.postMessage('update')}}
 };
+function validMarks(b){
+ if(b.marks==null)return true;
+ let prev=0;
+ return Array.isArray(b.marks)&&b.marks.every(r=>{
+  if(!Array.isArray(r)||r.length!==3||!r.every(Number.isInteger))return false;
+  const [a,z,m]=r,ok=a>=prev&&z>a&&z<=b.text.length&&m>0&&m<32;prev=z;return ok
+ })
+}
 function validate(d){
  const bad=()=>{throw Error(L('Invalid backup.','پشتیبان نامعتبر است.'))};
  if(!d||d.version!==1||!d.profile?.name||!Array.isArray(d.items)||!Array.isArray(d.templates)||!Array.isArray(d.sessions)||!d.history||!Array.isArray(d.profile.weights)||!Array.isArray(d.profile.hide)||!Array.isArray(d.profile.nav)||d.profile.nav.length!==5||d.profile.nav.some(x=>!Object.keys(names()).includes(x)||['settings','task'].includes(x))||!Object.hasOwn(themes(),d.profile.theme)||!Object.hasOwn(tones(),d.profile.tone)||!['both','gregory','persian'].includes(d.profile.calendar)||!d.started)bad();
@@ -233,7 +248,9 @@ function validate(d){
  for(let t of d.templates)if(!/^[a-f0-9-]{36}$/.test(t.id)||!Array.isArray(t.entries)||t.entries.some(x=>x.kind!=='task')||typeof t.name!=='string')bad();
  for(let x of [...d.items,...d.templates.flatMap(t=>t.entries)]){
   if(!/^[a-f0-9-]{36}$/.test(x.id))bad();
-  if(x.lines&&(!Array.isArray(x.lines)||x.lines.some(b=>typeof b?.text!=='string'||!['plain','check','heading'].includes(b.style))))bad();
+  if(x.noteId&&(x.kind!=='task'||!/^[a-f0-9-]{36}$/.test(x.noteId)||!validDay(x.movedOn)))bad();
+  if(x.sourceProject&&!/^[a-f0-9-]{36}$/.test(x.sourceProject))bad();
+  if(x.lines&&(!Array.isArray(x.lines)||x.lines.some(b=>typeof b?.text!=='string'||!lineStyles.includes(b.style)||!validMarks(b))))bad();
   if(x.modified!=null&&!Number.isFinite(x.modified))bad();
   if(x.entries||x.days&&!Array.isArray(x.days)||x.steps?.some(t=>typeof t.title!=='string')||x.kind==='habit'&&(!Number.isFinite(x.target)||x.target<=0||typeof x.log!=='object'||x.records&&typeof x.records!=='object'))bad();
   if(!['habit','task','goal','note','project'].includes(x.kind)||typeof x.title!=='string'||!Array.isArray(x.files)||!Array.isArray(x.steps)||x.files.some(f=>!safeDataURL(f.url))||x.kind==='habit'&&(!x.start||!x.log))bad();
@@ -271,9 +288,11 @@ async function submitForm(f){
    return go('today')
  }
  case 'lengthForm':closeSheet();minutesByMode[focusMode]=+o.minutes;render();return;
+ case 'selectMoves':return movePicker(fd.getAll('send'));
+ case 'fileForm':return fileTasks('',o);
  case 'folderForm':return saveFolder(o);
  case 'relocateForm':return movePaper(o);
- case 'templateForm':data.templates.push({id:uid(),name:o.name,entries:items('task').filter(x=>x.date===date).map(x=>({...x,files:[],series:'',repeat:'none',done:'',deadline:'',steps:x.steps.map(a=>({...a,ok:false}))}))});break;
+ case 'templateForm':data.templates.push({id:uid(),name:o.name,entries:items('task').filter(x=>x.date===date).map(x=>unfileTask({...x,files:[],series:'',repeat:'none',done:'',deadline:'',steps:x.steps.map(a=>({...a,ok:false}))}))});break;
  }
  onSave()
 }
@@ -334,8 +353,8 @@ function refreshListing(el){
  if(d)for(const cell of $$('[data-day]'))if(cell.dataset.day===d)cell.classList.add('mark');
  const count=el.closest('.cluster')?.querySelector('.dayTally,#taskTally');
  if(count){
-  const ts=items('task').filter(x=>x.date===d);
-  count.innerHTML=tally(ts.filter(x=>x.done).length,ts.length)
+  const ts=page==='today'?todayTasks():items('task').filter(x=>x.date===d);
+  count.innerHTML=page==='today'?taskTools(ts):tally(ts.filter(x=>x.done).length,ts.length)
  }
  const ring=$('.score');
  if(ring)ring.outerHTML=rings(score(today()))
@@ -408,6 +427,16 @@ function keepVisible(el=document.activeElement){
  const lo=Math.max(vv?.offsetTop||0,box.top,head?.getBoundingClientRect().bottom||0)+10;
  const hi=Math.min(vv?vv.height+vv.offsetTop:innerHeight,box.bottom,foot?.getBoundingClientRect().top||Infinity)-14;
  if(hi<=lo)return;
+ if(el.id==='paperLines'){
+  const selection=window.getSelection();
+  if(selection.rangeCount&&selection.isCollapsed&&el.contains(selection.focusNode)){
+   const cursor=selection.getRangeAt(0).getBoundingClientRect();
+   const line=cursor.height?cursor:el.children[writing]?.getBoundingClientRect();
+   if(line&&line.bottom>hi)pane.scrollTop+=line.bottom-hi;
+   else if(line&&line.top<lo)pane.scrollTop+=line.top-lo
+  }
+  return
+ }
  if(r.height>hi-lo){
   if(el.tagName==='TEXTAREA'){
    const fraction=el.value?el.selectionStart/el.value.length:0;
@@ -455,7 +484,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('pointerdown',e=>{
  // Keep the keyboard in place until the toolbar click has been dispatched.
- if(e.target.closest('.sheetHead button,#bookBar button,.bookTop button,.paperCheck')&&document.activeElement?.matches?.('input,textarea')&&e.cancelable)e.preventDefault();
+ if(e.target.closest('.sheetHead button,#bookBar button,.bookTop button,.paperCheck,#moveNotes button,.newDestination,#fileForm button,#bookResults button')&&document.activeElement?.matches?.('input,textarea,[contenteditable=true]')&&e.cancelable)e.preventDefault();
  const grip=e.target.closest('.grip');if(!grip)return;
  const el=grip.closest('[data-id]');drag={el,x:e.clientX,y:e.clientY,grip};grip.setPointerCapture(e.pointerId)
 });
@@ -505,6 +534,6 @@ if(splash){
  document.addEventListener('pointerdown',dismiss,{once:true,capture:true});
  splash.addEventListener('animationend',e=>{if(e.target===splash)dismiss()});
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)dismiss();
- else setTimeout(dismiss,920)
+ else setTimeout(dismiss,2250)
 }
 boot();
