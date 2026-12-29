@@ -33,3 +33,18 @@ For an independent comparison, write down the browser, OS, locale and version fi
 - [نمایش علامت منفی در مرورگر خودتان](https://alphaagencydubai.github.io/ilya-taboukhi/sign-test/fa.html#fa-IR~local) · [ارجاع بیب‌تک](sign-test/reference-fa.bib) · [RIS](sign-test/reference-fa.ris)
 
 هر پیوند زنده تنظیمات آزمون را منتقل می‌کند. نتیجه در مرورگر دریافت‌کننده محاسبه می‌شود. برای بازبینی یک نتیجهٔ مشخص، گزینهٔ «نتیجهٔ ثبت‌شده» را انتخاب کنید و از فایل دادهٔ همان نسخه استفاده کنید.
+
+## Year-end receipt dates · 29 December 2026
+
+[English essay](https://alphaagencydubai.github.io/ilya-taboukhi/essays/receipt-date/) · [جستار فارسی ایلیا تبوخی](https://alphaagencydubai.github.io/ilya-taboukhi/essays/receipt-date/fa.html)
+
+Two Gregorian years, four locale settings and one deliberately mixed Java date pattern. For en-US, 11 of 730 rows changed year even though all labels were unique within the window. No customer data or live payment systems were used.
+
+[Java generator](essays/receipt-date/ReceiptDates.java) · [Python cross-check](essays/receipt-date/verify.py) · [Outputs](essays/receipt-date/dates.csv) · [Repeated labels](essays/receipt-date/pairs.csv)
+
+Run in a fresh directory with both source files. Keep the published CSVs separate for comparison.
+
+```sh
+java ReceiptDates.java > dates.csv
+python3 verify.py > pairs.csv
+```

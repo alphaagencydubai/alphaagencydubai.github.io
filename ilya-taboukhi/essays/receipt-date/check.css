@@ -1,0 +1,18 @@
+#lab{background:#eae5da;border:0;border-top:3px solid var(--red);margin:2rem auto;line-height:1.55}
+#lab h2{margin:0 0 .4rem}#lab .switches{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+#lab button{appearance:none;min-height:44px;background:transparent;color:var(--ink);border:1px solid #8a8174;padding:.45rem .72rem;font:600 .93rem system-ui;cursor:pointer;border-radius:4px}
+#lab [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+#lab button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#lab .tickets{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:1.2rem 0}
+.ticket{background:#fffdf8;padding:1.2rem;box-shadow:0 3px 4px #57422c10;border-bottom:2px dashed #c0b9a8}
+.ticket strong,.ticket bdi{display:block}.ticket strong{color:var(--red);margin-bottom:.55rem;border-bottom:1px dashed var(--rule);padding-bottom:.55rem}
+.ticket bdi{font:500 clamp(1.05rem,3.8vw,1.35rem)/1.8 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.ticket bdi:last-child{font-weight:700;color:var(--red)}
+#lab small{display:block}#lab small+small{margin-top:.65rem}
+#lab output{margin-top:1rem}
+code{font:90% ui-monospace,monospace;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font:1rem/1.5 system-ui;margin:1.75rem 0;font-variant-numeric:tabular-nums}
+th,td{text-align:start;padding:.68rem .25rem;border-bottom:1px solid var(--rule)}td{text-align:center}thead th{text-align:center;color:var(--red)}caption{text-align:start;font-weight:600;margin-bottom:.6rem}summary{font-size:1.02rem}
+pre{font-size:.84rem;line-height:1.85;overflow:auto;direction:ltr;text-align:left;background:#eeeadf;padding:.85rem}
+aside a{margin-block:.45rem}
+@media(max-width:515px){#lab{margin-inline:-6px;padding:.82rem}#lab .tickets{gap:7px}.ticket{padding:.75rem .45rem}.ticket bdi{font-size:clamp(.78rem,3.9vw,1.15rem)}#lab small,table{font-size:.85rem}#lab button{font-size:.8rem;padding:.38rem .55rem}#lab .switches{gap:5px}#lab h2{font-size:1.35rem}code{font-size:85%}}

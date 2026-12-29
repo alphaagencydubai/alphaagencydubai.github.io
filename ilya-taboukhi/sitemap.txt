@@ -22,3 +22,5 @@ https://alphaagencydubai.github.io/ilya-taboukhi/essays/bank-transfer/fa.html
 https://alphaagencydubai.github.io/ilya-taboukhi/essays/latte/fa.html
 https://alphaagencydubai.github.io/ilya-taboukhi/essays/headphones/fa.html
 https://alphaagencydubai.github.io/ilya-taboukhi/essays/thursday/fa.html
+https://alphaagencydubai.github.io/ilya-taboukhi/essays/receipt-date/
+https://alphaagencydubai.github.io/ilya-taboukhi/essays/receipt-date/fa.html
