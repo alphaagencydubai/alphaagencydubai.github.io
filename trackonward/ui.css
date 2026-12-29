@@ -602,9 +602,7 @@ body>*{display:none!important}
 #paperTasks h3{font-size:18px}
 .paperTask{display:flex;align-items:flex-start;gap:11px}
 .paperTask .taskText{font-size:16.5px;line-height:1.36;min-height:36px;text-align:start;padding-block:5px 8px;flex:1;overflow-wrap:anywhere;min-width:0}
-.bookUI .paperTask .returnTask{width:38px;height:36px;color:var(--dim);margin-inline-end:-7px}
-.bookUI .paperTask .returnTask .icon{width:17px}
-[dir=rtl] :is(.returnTask,.sendFolder) svg{transform:scaleX(-1)}
+[dir=rtl] .sendFolder svg{transform:scaleX(-1)}
 
 /* One editing surface keeps the keyboard and selection alive between paragraphs. */
 .bookUI .bookTop .finishTyping{display:none;background:var(--accent);color:white}
@@ -659,3 +657,13 @@ body>*{display:none!important}
 #paperLines .type-heading{margin:0;padding-block:17px 11px}
 #paperLines .type-number::before{width:auto;min-width:17px}
 .paperBody:has(.paperTask) #paperLines.emptyNote:before{content:none}
+
+/* The side buttons stay outside the editable text and its selection. */
+#paperLines .type-check{padding-inline-end:35px}
+.noteDay{display:grid;place-items:center;flex:none;width:38px;height:34px;margin-inline-end:-8px;color:color-mix(in srgb,var(--dim) 74%,transparent);border-radius:50%}
+.noteDay .icon{width:18px;height:18px;stroke-width:1.55}
+.noteDay[aria-pressed=true]{color:light-dark(#ce570c,#ff913b)}
+.noteDay[aria-pressed=true] .icon{stroke-width:2.05;fill:currentColor}
+#checkOverlay .noteDay{position:absolute;inset-inline-end:0;z-index:1}
+#todayFromNote .link{justify-self:end;padding-inline:5px}
+#todayFromNote .transferChecks:has(input:checked) .toggle:has(input:checked){color:var(--action)}

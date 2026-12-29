@@ -76,9 +76,9 @@ function recordPaper(immediate=false){
   if(!n.title.trim()&&!n.lines.some(b=>b.text.trim())&&!n.files.length)return;
   data.items.push(n)
  }
- n.notes=cleanText(n);n.modified=Date.now();
+ syncFromNote(n);n.notes=cleanText(n);n.modified=Date.now();
  clearTimeout(persistPaper);persistPaper=0;
- if(immediate)save();
+ if(immediate)return save();
  else persistPaper=setTimeout(()=>{persistPaper=0;save()},220)
 }
 function folderRow(k,count){
@@ -171,10 +171,13 @@ function fitPaper(resizeTitle=true){
  const title=resizeTitle&&$('.blockInput');if(title)fitBlock(title);
  const surface=$('#paperLines'),checks=$('#checkOverlay');if(!surface||!checks||!paper)return;
  surface.classList.toggle('emptyNote',paper.lines.length===1&&!paper.lines[0].text&&paper.lines[0].style==='plain'&&!paperTasks(paper).length);
+ const linked=inlineTasks(paper);
  const overlay=paper.lines.map((b,i)=>{
   if(b.style!=='check')return '';
   const row=surface.children[i];if(!row)return '';
-  return Btn('checkPaper:'+i,b.ok?ic('ok'):'','paperCheck '+(b.ok?'marked':''),`style="top:${row.offsetTop}px" dir="${row.matches(':dir(rtl)')?'rtl':'ltr'}" aria-label="${esc(L('Check item','تیک زدن')+' '+(b.text||num(i+1)))}" aria-pressed="${!!b.ok}"`)
+  const place=`style="top:${row.offsetTop}px" dir="${row.matches(':dir(rtl)')?'rtl':'ltr'}"`;
+  const sun=b.text.trim()?dayButton('c'+i,b.text.trim(),linked.get(b.rowId),place):'';
+  return sun+Btn('checkPaper:'+i,b.ok?ic('ok'):'','paperCheck '+(b.ok?'marked':''),`${place} aria-label="${esc(L('Check item','تیک زدن')+' '+(b.text||num(i+1)))}" aria-pressed="${!!b.ok}"`)
  }).join('');
  if(checks._layout!==overlay){checks.innerHTML=overlay;checks._layout=overlay}
  updateWritingTools()
@@ -241,6 +244,7 @@ function updateWritingTools(){
  }
 }
 function noteState(){
+ ensureCheckKeys(paper);
  return {title:paper.title,lines:structuredClone(paper.lines),highlight:!!paper.highlight,cursor:readCursor()}
 }
 function checkpoint(typing=false){
@@ -281,6 +285,11 @@ function replaceSelection(c,value,enter=false){
  const prefix=b.text.slice(0,a),tail=end.text.slice(z),pos=rows.at(-1).length+(rows.length===1?prefix.length:0);
  const chunk=rows.map((text,k)=>k===0?{...b,text:prefix+text}:{text,style:listStyle(b.style)?b.style:'plain'});
  chunk.at(-1).text+=tail;
+ // A line break before a checkbox inserts a new item above the existing one.
+ if(b.style==='check'&&i===j&&a===0&&z===0&&chunk.length>1){
+  chunk.at(-1).rowId=b.rowId;chunk.at(-1).ok=b.ok;
+  delete chunk[0].rowId;chunk[0].ok=false
+ }
  const left=offsetMarks(b,0,a),right=offsetMarks(end,z,end.text.length,pos);
  setRanges(chunk[0],left);setRanges(chunk.at(-1),[...(chunk.at(-1).marks||[]),...right]);
  blocks.splice(i,j-i+1,...chunk);
@@ -347,7 +356,7 @@ function toggleMark(bit){
 }
 function bookOptions(){
  const n=paper,g=find(shelf);
- if(n)dialog(esc(noteName(n)),list(row('formatMenu','marker',L('Formatting','قالب‌بندی'))+row('relocate','folder',L('Move to folder','انتقال به پوشه'))+(find(n.id)?row('noteDetails','tune',L('Details & tags','جزئیات و برچسب‌ها'))+row('convert:task:'+n.id,'task',L('Copy as task','کپی به کار'))+row('convert:project:'+n.id,'project',L('Copy as project','کپی به پروژه'))+row('removePaper','trash',L('Delete note','حذف یادداشت')):'')));
+ if(n)dialog(esc(noteName(n)),list((noteChoices(n).length?row('pickToday','today',addTodayLabel()):'')+row('formatMenu','marker',L('Formatting','قالب‌بندی'))+row('relocate','folder',L('Move to folder','انتقال به پوشه'))+(find(n.id)?row('noteDetails','tune',L('Details & tags','جزئیات و برچسب‌ها'))+row('convert:task:'+n.id,'task',L('Copy as task','کپی به کار'))+row('convert:project:'+n.id,'project',L('Copy as project','کپی به پروژه'))+row('removePaper','trash',L('Delete note','حذف یادداشت')):'')));
  else dialog(esc(noteTitle(shelf)),list(row('compose','compose',unnamed())+(g?row('addFolderTask','task',plus('task'))+row('renameFolder:'+g.id,'folder',L('Edit folder','ویرایش پوشه'))+row('edit:'+g.id,'tune',L('Project details','جزئیات پروژه')):'')+row('newFolder','addFolder',L('New Folder','پوشهٔ جدید'))))
 }
 function folderDialog(id=''){
@@ -518,19 +527,116 @@ document.addEventListener('change',async e=>{
 window.addEventListener('resize',()=>{if(paper)fitPaper()});
 window.addEventListener('pagehide',()=>{if(persistPaper)recordPaper(true)});
 
+// Inline checklist links use stable row IDs. Both equal titles and changing row
+// positions are common. The task is counted once, even when visible in both views.
+function ensureCheckKeys(n){
+ for(const b of n.lines||[])if(b.style==='check'&&!b.rowId)b.rowId=uid()
+}
+function checkForTask(n,t){
+ return t.lineId&&n?.lines?.find(b=>b.rowId===t.lineId&&b.style==='check'&&b.text.trim())
+}
+function inlineTasks(n){
+ return new Map(items('task').filter(t=>t.noteId===n.id&&t.lineId).map(t=>[t.lineId,t]))
+}
+function syncFromNote(n){
+ const linked=inlineTasks(n);
+ if(!linked.size)return;
+ for(const b of n.lines){
+  const t=linked.get(b.rowId);
+  if(!t||b.style!=='check'||!b.text.trim())continue;
+  t.title=b.text.trim();
+  if(!!t.done!==!!b.ok)t.done=b.ok?today():''
+ }
+}
+function syncFromTask(t){
+ const n=t.noteId&&find(t.noteId);if(n?.kind!=='note')return;
+ const b=checkForTask(n,t);
+ if(b){
+  if(b.text.trim()!==t.title){
+   // Keep formatting on the unchanged parts of the line after a title edit.
+   const old=b.text,next=t.title;let left=0,right=0;
+   while(left<Math.min(old.length,next.length)&&old[left]===next[left])left++;
+   while(right<Math.min(old.length,next.length)-left&&old.at(-1-right)===next.at(-1-right))right++;
+   const covers=b.marks?.find(([a,z])=>a===0&&z===old.length);
+   setRanges(b,covers?[[0,next.length,covers[2]]]:[...offsetMarks(b,0,left),...offsetMarks(b,old.length-right,old.length,next.length-right)]);
+   b.text=next
+  }
+  b.ok=!!t.done;n.notes=cleanText(n)
+ }
+ n.modified=Date.now()
+}
+const onToday=t=>!!t&&!t.deleted&&t.date===today()&&!filed(t);
+const addTodayLabel=()=>L('Add to Today','افزودن به امروز');
+const shownTodayLabel=()=>L('In Today','در امروز');
+function dayButton(key,name,t,attrs=''){
+ const active=onToday(t),label=active?shownTodayLabel():addTodayLabel();
+ return Btn('noteDay:'+key,tabIcon('today'),'noteDay',`${attrs} title="${label}" aria-label="${esc(label+' · '+name)}" aria-pressed="${active}"`)
+}
+function noteChoices(n){
+ const inline=inlineTasks(n),choices=[];
+ for(const [i,b] of n.lines.entries())if(b.style==='check'&&b.text.trim()){
+  choices.push({key:'c'+i,name:b.text.trim(),b,t:inline.get(b.rowId)})
+ }
+ for(const t of paperTasks(n))choices.push({key:'t'+t.id,name:t.title,t});
+ return choices
+}
+function pickToday(){
+ if(!paper)return;
+ const all=noteChoices(paper),available=all.filter(x=>!onToday(x.t));
+ const hint=L('Keep these in the note and sync their checkmarks with Today.','این موارد در یادداشت می‌مانند و تیک‌ها با امروز هماهنگ می‌شوند.');
+ if(!available.length)return dialog(shownTodayLabel(),list(row('go:today','today',L('Open Today','باز کردن امروز'))));
+ dialog(addTodayLabel(),`<p class="minor">${hint}</p>${Btn('selectAllNote',L('Select all','انتخاب همه'),'link')}<div class="transferChecks">${available.map(x=>tick('key','<bdi>'+esc(x.name)+'</bdi>',false,x.key)).join('')}</div>`,'todayFromNote',addTodayLabel())
+}
+function refreshDayButtons(){
+ fitPaper(false);
+ const section=$('#paperTasks');if(section)section.outerHTML=linkedRows(paper)
+}
+function showNoteDay(key){
+ if(!paper)return;
+ const item=noteChoices(paper).find(x=>x.key===key);if(!item)return;
+ if(!onToday(item.t))return addFromNote([key]);
+ const t=item.t;
+ dialog(esc(item.name),list(row('go:today','today',L('Open Today','باز کردن امروز'))+
+ row('hideNoteDay:'+t.id,'note',L('Hide from Today','پنهان کردن از امروز'))+
+ (t.lineId?'':row('returnTask:'+t.id,'returnItem',L('Move out of note to Today','انتقال به امروز و حذف از یادداشت'))))+
+ '<small>'+L('Hiding keeps the task in this note and Planner.','با پنهان کردن، کار در این یادداشت و برنامه می‌ماند.')+'</small>')
+}
+async function addFromNote(keys){
+ const n=paper;if(!n)return;
+ const rows=noteChoices(n).filter(x=>keys.includes(x.key)&&!onToday(x.t));
+ if(!rows.length)return notice(L('Select at least one task','حداقل یک کار انتخاب کن'));
+ ensureCheckKeys(n);
+ for(const {b,t,name} of rows){
+  if(t){
+   t.date=today();delete t.movedOn;delete t.skipDate
+  }else{
+   data.items.push({id:uid(),kind:'task',title:name,date:today(),noteId:n.id,lineId:b.rowId,
+    project:n.project||'',sourceProject:n.project||'',priority:'medium',repeat:'none',done:b.ok?today():'',steps:[],files:[],days:[]})
+  }
+ }
+ lastMove=null;closeSheet();
+ const saved=recordPaper(true);refreshDayButtons();
+ if(await saved&&paper===n)toast(rows.length===1?L('Added to Today','به امروز اضافه شد'):num(rows.length)+L(' tasks added to Today',' کار به امروز اضافه شد'))
+}
+function hideNoteDay(id){
+ const t=find(id);
+ if(!paper||!t||t.noteId!==paper.id||!onToday(t))return;
+ t.movedOn=t.date;closeSheet();recordPaper(true);refreshDayButtons()
+}
+
 // Filing a task only changes where it appears. Planner and reports use the same record.
 function linkedNote(t){
  const n=t.noteId&&find(t.noteId);
- return n?.kind==='note'&&!n.deleted?n:null
+ return n?.kind==='note'&&!n.deleted&&(!t.lineId||checkForTask(n,t))?n:null
 }
-const filed=t=>t.movedOn===t.date&&!!linkedNote(t);
+const filed=t=>!!t.movedOn&&t.movedOn===t.date&&!!linkedNote(t);
 const todayTasks=()=>items('task').filter(t=>t.date===today()&&!filed(t));
 function unfileTask(t){
  if(t.noteId)t.project=t.sourceProject||'';
- delete t.noteId;delete t.movedOn;delete t.sourceProject;
+ delete t.noteId;delete t.lineId;delete t.movedOn;delete t.sourceProject;
  return t
 }
-const paperTasks=n=>items('task').filter(t=>t.noteId===n.id);
+const paperTasks=n=>items('task').filter(t=>t.noteId===n.id&&!t.lineId);
 function followPaper(n){for(const t of data.items)if(t.kind==='task'&&t.noteId===n.id)t.project=n.project||''}
 const noteText=n=>[cleanText(n),...paperTasks(n).map(t=>(t.done?'☑ ':'☐ ')+t.title)].filter(Boolean).join('\n');
 function taskTools(ts){
@@ -586,10 +692,11 @@ async function fileTasks(id,o){
  }
  if(n?.kind!=='note'||n.deleted)return;
  movingTasks=true;
- const before=ts.map(t=>({id:t.id,project:t.project,noteId:t.noteId,movedOn:t.movedOn,sourceProject:t.sourceProject})),prev=n.modified;
+ const before=ts.map(t=>({id:t.id,project:t.project,noteId:t.noteId,lineId:t.lineId,movedOn:t.movedOn,sourceProject:t.sourceProject})),prev=n.modified;
  if(group)data.items.push(group);if(o)data.items.push(n);
  for(const t of ts){
   if(!t.noteId)t.sourceProject=t.project||'';
+  if(t.noteId!==n.id||!checkForTask(n,t))delete t.lineId;
   t.noteId=n.id;t.movedOn=t.date;t.project=n.project||''
  }
  n.modified=Date.now();
@@ -600,7 +707,7 @@ async function fileTasks(id,o){
    return notice(L('Couldn’t save. Tasks are still in Today.','ذخیره نشد. کارها در امروز باقی ماندند.'))
   }
   moveIds=[];lastMove={target:n.id,before,created:o&&JSON.stringify(n),group:group?.id};openPaper(n.id);
-  requestAnimationFrame(()=>$('#paperTasks')?.scrollIntoView({block:'nearest'}))
+  requestAnimationFrame(()=>($('#paperTasks')||$('#checkOverlay .noteDay'))?.scrollIntoView({block:'nearest'}))
  }finally{movingTasks=false}
 }
 function linkedRows(n){
@@ -609,10 +716,16 @@ function linkedRows(n){
  return `<section id="paperTasks"><div class="bar"><h3>${tasks()}</h3>${undo}</div>${ts.map(t=>`<div class="paperTask" data-id="${t.id}">
  ${Btn('toggle:'+t.id,t.done?ic('ok'):'','paperCheck '+(t.done?'marked':''),`aria-label="${esc(L('Toggle ','تغییر وضعیت ')+t.title)}" aria-pressed="${!!t.done}"`)}
  ${Btn('edit:'+t.id,'<bdi>'+esc(t.title)+'</bdi>','taskText')}
- ${circle('returnTask:'+t.id,'returnItem',L('Return to Today','برگرداندن به امروز'),'returnTask')}
+ ${dayButton('t'+t.id,t.title,t)}
  </div>`).join('')}</section>`
 }
 const transferActions={
+ noteDay:showNoteDay,pickToday,hideNoteDay,
+ selectAllNote(){
+  const labels=$$('#todayFromNote [name=key]'),all=labels.every(el=>el.checked);
+  for(const el of labels)el.checked=!all;
+  $('[data-a=selectAllNote]').textContent=all?L('Select all','انتخاب همه'):L('Deselect all','لغو انتخاب همه')
+ },
  chooseTasks,
  selectAllTasks(){
   const labels=$$('#selectMoves [name=send]'),all=labels.every(el=>el.checked);
@@ -635,7 +748,7 @@ const transferActions={
  },
  returnTask(id){
   const t=find(id);if(!t||paper?.id!==t.noteId)return;
-  unfileTask(t);t.date=today();lastMove=null;recordPaper(true);renderBook();toast(L('Returned to Today','به امروز برگشت'))
+  closeSheet();unfileTask(t);t.date=today();lastMove=null;recordPaper(true);renderBook();toast(L('Returned to Today','به امروز برگشت'))
  }
 };
 document.addEventListener('input',e=>{if(e.target.name==='findNote')updateDestinations()});

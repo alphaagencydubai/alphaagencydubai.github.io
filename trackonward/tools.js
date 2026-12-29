@@ -1,7 +1,7 @@
 'use strict';
 function settings(){
  dialog(title('settings'),`<div class="row">${p().photo?`<img class="avatar" src="${esc(p().photo)}">`:ic('goal')}<div><h2>${esc(p().name)}</h2><small>${num(items('task').filter(t=>t.done).length)} ${L('tasks done','کار انجام شده')} · ${num(items('goal').length)} ${title('goal')}</small></div></div>`+
- list(row('profile','tune',L('Profile & calendar','پروفایل و تقویم'))+row('lang','star',L('Language','زبان'),L('فارسی','English'))+row('theme','picture',L('Appearance','ظاهر'))+row('layout','menu',L('Home & navigation','صفحه اول و منو'))+row('weights','insights',L('Daily score','امتیاز روزانه')))+list(row('backup','file',L('Backup & export','پشتیبان و خروجی'))+row('bin','trash',L('Trash','سطل زباله'))+row('install','share',L('Install on iPhone','نصب روی آیفون')))+`<small>TrackOnward 1.4.0 · <span class="offline"></span></small>${Btn('checkUpdate',L('Check for updates','بررسی نسخهٔ جدید'),'link','id="checkUpdate"')}<button class="primary" data-a="update" id="upgrade" ${pendingSW?'':'hidden'}>${L('Apply update','دریافت نسخهٔ جدید')}</button>`);statusUI()
+ list(row('profile','tune',L('Profile & calendar','پروفایل و تقویم'))+row('lang','star',L('Language','زبان'),L('فارسی','English'))+row('theme','picture',L('Appearance','ظاهر'))+row('layout','menu',L('Home & navigation','صفحه اول و منو'))+row('weights','insights',L('Daily score','امتیاز روزانه')))+list(row('backup','file',L('Backup & export','پشتیبان و خروجی'))+row('bin','trash',L('Trash','سطل زباله'))+row('install','share',L('Install on iPhone','نصب روی آیفون')))+`<small>TrackOnward 1.5.0 · <span class="offline"></span></small>${Btn('checkUpdate',L('Check for updates','بررسی نسخهٔ جدید'),'link','id="checkUpdate"')}<button class="primary" data-a="update" id="upgrade" ${pendingSW?'':'hidden'}>${L('Apply update','دریافت نسخهٔ جدید')}</button>`);statusUI()
 }
 // The optional web font lives separately from personal records.
 let yekanFace;
@@ -175,8 +175,7 @@ const act={
  toggle(id){
   const x=find(id);
   if(x.kind==='habit'){if(!dueHabit(x,today()))return;if(x.target>1)return act.log(id);x.log[today()]=met(x,today())?0:x.target}
-  else{x.done=x.done?'':today();const n=linkedNote(x);if(n){
-    n.modified=Date.now();
+  else{x.done=x.done?'':today();syncFromTask(x);const n=linkedNote(x);if(n){
     const toggle=paper===n&&$('#paperTasks [data-a="toggle:'+x.id+'"]');
     if(toggle){
      toggle.classList.toggle('marked',!!x.done);toggle.setAttribute('aria-pressed',String(!!x.done));toggle.innerHTML=x.done?ic('ok'):'';
@@ -248,9 +247,14 @@ function validate(d){
  for(let t of d.templates)if(!/^[a-f0-9-]{36}$/.test(t.id)||!Array.isArray(t.entries)||t.entries.some(x=>x.kind!=='task')||typeof t.name!=='string')bad();
  for(let x of [...d.items,...d.templates.flatMap(t=>t.entries)]){
   if(!/^[a-f0-9-]{36}$/.test(x.id))bad();
-  if(x.noteId&&(x.kind!=='task'||!/^[a-f0-9-]{36}$/.test(x.noteId)||!validDay(x.movedOn)))bad();
+  if(x.noteId&&(x.kind!=='task'||!/^[a-f0-9-]{36}$/.test(x.noteId)||x.movedOn!=null&&!validDay(x.movedOn)))bad();
+  if(x.lineId&&(!x.noteId||!/^[a-f0-9-]{36}$/.test(x.lineId)))bad();
   if(x.sourceProject&&!/^[a-f0-9-]{36}$/.test(x.sourceProject))bad();
-  if(x.lines&&(!Array.isArray(x.lines)||x.lines.some(b=>typeof b?.text!=='string'||!lineStyles.includes(b.style)||!validMarks(b))))bad();
+  if(x.lines&&(!Array.isArray(x.lines)||x.lines.some(b=>typeof b?.text!=='string'||!lineStyles.includes(b.style)||!validMarks(b)||b.rowId!=null&&!/^[a-f0-9-]{36}$/.test(b.rowId))))bad();
+  if(x.lines){
+   const keys=x.lines.map(b=>b.rowId).filter(Boolean);
+   if(new Set(keys).size!==keys.length)bad()
+  }
   if(x.modified!=null&&!Number.isFinite(x.modified))bad();
   if(x.entries||x.days&&!Array.isArray(x.days)||x.steps?.some(t=>typeof t.title!=='string')||x.kind==='habit'&&(!Number.isFinite(x.target)||x.target<=0||typeof x.log!=='object'||x.records&&typeof x.records!=='object'))bad();
   if(!['habit','task','goal','note','project'].includes(x.kind)||typeof x.title!=='string'||!Array.isArray(x.files)||!Array.isArray(x.steps)||x.files.some(f=>!safeDataURL(f.url))||x.kind==='habit'&&(!x.start||!x.log))bad();
@@ -288,6 +292,7 @@ async function submitForm(f){
    return go('today')
  }
  case 'lengthForm':closeSheet();minutesByMode[focusMode]=+o.minutes;render();return;
+ case 'todayFromNote':return addFromNote(fd.getAll('key'));
  case 'selectMoves':return movePicker(fd.getAll('send'));
  case 'fileForm':return fileTasks('',o);
  case 'folderForm':return saveFolder(o);
