@@ -129,18 +129,78 @@ function save(){
 function statusUI(){
  const a=$('#warning');
  if(a){a.hidden=!failed;a.textContent=fatal?L('Another tab changed your data. Save a backup and reopen.','اطلاعات در صفحه دیگری عوض شد. بکاپ بگیرید و دوباره باز کنید.'):L('Save failed. Back up your work before leaving.','ذخیره نشد. قبل از خروج بکاپ بگیرید.')}
- for(let el of $$('.offline'))el.textContent=ready?L('Ready offline','آمادهٔ استفاده آفلاین'):L('Offline files not ready','فایل‌های آفلاین آماده نیستند')
+ for(const el of $$('.offline'))el.textContent=offlineState();
+ for(const el of $$('.retryOffline'))el.hidden=ready||offlineChecking;
+ const repair=$('#repairOffline');if(repair)repair.disabled=offlineChecking
 }
-let registration;
-async function bootSW(){
- if(!('serviceWorker'in navigator))return;
+let registration,offlineChecking=false,workerHooks=false,offlineAttempt=0;
+function offlineState(){
+ return ready?L('Ready offline','آمادهٔ استفاده آفلاین'):offlineChecking?L('Checking offline access…','در حال بررسی اجرای آفلاین…'):L('Offline setup incomplete','نصب آفلاین کامل نشده')
+}
+function checkUpdate(){
+ const worker=registration?.waiting;
+ pendingSW=worker&&navigator.serviceWorker.controller?worker:null;
+ const btn=$('#upgrade');if(btn)btn.hidden=!pendingSW
+}
+function watchWorker(reg){
+ registration=reg;
+ const watch=()=>{
+  const worker=reg.installing;
+  if(worker)worker.onstatechange=()=>{
+   checkUpdate();
+   if(worker.state==='redundant'&&!ready&&!reg.active){offlineChecking=false;statusUI()}
+  };
+  checkUpdate()
+ };
+ reg.onupdatefound=watch;watch()
+}
+async function inspectOffline(){
+ // Exercise the real fetch path, including the HTML launch URL. A registration
+ // alone does not mean this Home Screen window is controlled.
+ if(!navigator.serviceWorker?.controller)return false;
+ const version=document.documentElement.dataset.release;
+ const urls=['./',...Array.from(document.querySelectorAll('link[href],script[src]'),el=>el.href||el.src),'./small.png?v='+version];
+ const responses=await Promise.all(urls.map(async path=>{
+  const r=await fetch(path,{cache:'no-store'});
+  if(!r.ok||r.headers.get('X-TrackOnward-Shell')!==version)return false;
+  return (await r.arrayBuffer()).byteLength>0
+ }));
+ return responses.every(Boolean)
+}
+async function bootSW(repair=false){
+ const sw=navigator.serviceWorker;if(!sw){statusUI();return}
+ const attempt=++offlineAttempt;
+ if(!workerHooks){
+  workerHooks=true;
+  sw.addEventListener('controllerchange',()=>{checkUpdate();bootSW()});
+  window.addEventListener('online',()=>{if(!ready)bootSW(true)})
+ }
+ offlineChecking=true;statusUI();
+ const timeout=setTimeout(()=>{if(attempt===offlineAttempt){offlineChecking=false;statusUI()}},12000);
  try{
-  const reg=registration=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
-  function checkUpdate(){if(reg.waiting&&navigator.serviceWorker.controller){pendingSW=reg.waiting;$('#upgrade')?.removeAttribute('hidden')}}
-  checkUpdate();reg.onupdatefound=()=>{const installing=reg.installing;if(installing)installing.onstatechange=checkUpdate};
-  await navigator.serviceWorker.ready;
-  const cache=await caches.open('trackonward:app:'+document.documentElement.dataset.release);
-  const assets=['./',...Array.from(document.querySelectorAll('link[href], script[src]'),el=>el.href||el.src),'./small.png?v='+document.documentElement.dataset.release];
-  ready=(await Promise.all(assets.map(url=>cache.match(url)))).every(Boolean);statusUI()
- }catch{statusUI()}
+  // Use the active local registration even when an online update check fails.
+  const scope=new URL('./',location.href).href;
+  const known=await sw.getRegistration(scope).catch(()=>null);
+  if(attempt!==offlineAttempt)return;
+  const own=known?.scope===scope&&known.active?.scriptURL===new URL('sw.js',scope).href;
+  const reg=own?known:await sw.register('./sw.js',{scope:'./',updateViaCache:'none'});
+  if(attempt!==offlineAttempt)return;
+  watchWorker(reg);
+  if(own&&navigator.onLine)reg.update().catch(()=>{});
+  if(!reg.active||!sw.controller){
+   await sw.ready;
+   if(attempt!==offlineAttempt)return
+  }
+  let ok=await inspectOffline();
+  if(!ok&&repair&&navigator.onLine&&!reg.waiting){
+   await sw.register('./sw.js',{scope:'./',updateViaCache:'none'});
+   ok=await inspectOffline()
+  }
+  if(attempt===offlineAttempt){
+   ready=ok;
+   if(ok&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches))navigator.storage?.persist?.().catch(()=>{})
+  }
+ }catch{if(attempt===offlineAttempt)ready=false}
+ finally{clearTimeout(timeout);if(attempt===offlineAttempt){offlineChecking=false;checkUpdate();statusUI()}}
 }
+bootSW();

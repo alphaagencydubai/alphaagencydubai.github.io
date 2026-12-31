@@ -120,7 +120,7 @@ function syncDock(){
 }
 function header(){
  let pic=p().photo?`<img src="${esc(p().photo)}" alt="">`:esc(p().name.slice(0,1).toUpperCase());
- return `<div class="bar"><div class="row">${Btn('settings',pic,'circle bubble',`aria-label="${title('settings')}"`)}<div class="grow"><small class="cut">${greeting()}</small><b class="minor cut">${labelDate(today())}</b></div></div><div class="row" style="flex:none">${circle('go:search','search',title('search'))}${circle('menu','menu',L('Menu','منو'))}</div></div><button id="warning" hidden data-a="backup"></button>`
+ return `<div class="bar"><div class="row">${Btn('settings',pic,'circle bubble',`aria-label="${title('settings')}"`)}<div class="grow"><small class="cut">${greeting()}</small><b class="minor cut">${labelDate(today())}</b></div></div><div class="row" style="flex:none">${circle('go:search','search',title('search'))}${circle('menu','menu',L('Menu','منو'))}</div></div><button id="warning" hidden data-a="backup"></button><button class="retryOffline link" hidden data-a="settings">${L('Finish offline setup','تکمیل نصب آفلاین')}</button>`
 }
 function rings(s){
  const v=s.value, label=L('Daily score','امتیاز روز'), text=v==null?'—':num(v);

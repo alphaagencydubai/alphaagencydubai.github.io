@@ -1,7 +1,7 @@
 'use strict';
 function settings(){
  dialog(title('settings'),`<div class="row">${p().photo?`<img class="avatar" src="${esc(p().photo)}">`:ic('goal')}<div><h2>${esc(p().name)}</h2><small>${num(items('task').filter(t=>t.done).length)} ${L('tasks done','کار انجام شده')} · ${num(items('goal').length)} ${title('goal')}</small></div></div>`+
- list(row('profile','tune',L('Profile & calendar','پروفایل و تقویم'))+row('lang','star',L('Language','زبان'),L('فارسی','English'))+row('theme','picture',L('Appearance','ظاهر'))+row('layout','menu',L('Home & navigation','صفحه اول و منو'))+row('weights','insights',L('Daily score','امتیاز روزانه')))+list(row('backup','file',L('Backup & export','پشتیبان و خروجی'))+row('bin','trash',L('Trash','سطل زباله'))+row('install','share',L('Install on iPhone','نصب روی آیفون')))+`<small>TrackOnward 1.5.0 · <span class="offline"></span></small>${Btn('checkUpdate',L('Check for updates','بررسی نسخهٔ جدید'),'link','id="checkUpdate"')}<button class="primary" data-a="update" id="upgrade" ${pendingSW?'':'hidden'}>${L('Apply update','دریافت نسخهٔ جدید')}</button>`);statusUI()
+ list(row('profile','tune',L('Profile & calendar','پروفایل و تقویم'))+row('lang','star',L('Language','زبان'),L('فارسی','English'))+row('theme','picture',L('Appearance','ظاهر'))+row('layout','menu',L('Home & navigation','صفحه اول و منو'))+row('weights','insights',L('Daily score','امتیاز روزانه')))+list(row('backup','file',L('Backup & export','پشتیبان و خروجی'))+row('bin','trash',L('Trash','سطل زباله'))+row('install','share',L('Install on iPhone','نصب روی آیفون')))+`<small>TrackOnward 1.5.1 · <span class="offline" role="status"></span></small><div class="retryOffline" hidden><p class="minor">${L('Keep this app open online and retry. Your saved items stay on this device.','برنامه را با اینترنت باز نگه دار و دوباره امتحان کن. اطلاعات روی دستگاه می‌ماند.')}</p>${Btn('repairOffline',L('Retry offline setup','تلاش دوباره برای نصب آفلاین'),'secondary','id="repairOffline"')}</div>${Btn('checkUpdate',L('Check for updates','بررسی نسخهٔ جدید'),'link','id="checkUpdate"')}<button class="primary" data-a="update" id="upgrade" ${pendingSW?'':'hidden'}>${L('Apply update','دریافت نسخهٔ جدید')}</button>`);statusUI()
 }
 // The optional web font lives separately from personal records.
 let yekanFace;
@@ -216,7 +216,9 @@ const act={
  finish:()=>finishTimer(),rest:()=>startTimer('rest','',5),resetTimer(){if(confirm(L('Discard timer?','تایمر لغو شود؟'))){data.timer=null;onSave()}},
  export:exportData,backed(){data.backup=today();onSave()},
  restore(){dialog(L('Restore backup','بازیابی پشتیبان'),field('json',L('TrackOnward backup','نسخهٔ پشتیبان'),'','file','accept=".json,application/json" required')+'<p class="minor">'+L('Only use your own backup. Restoring replaces your current records. Save a copy first.','فقط فایل خودت را وارد کن. اطلاعات فعلی جایگزین می‌شوند. اول یک نسخه ذخیره کن.')+'</p>','restoreForm',L('Restore','بازیابی'))},
+ repairOffline(){bootSW(true)},
  async checkUpdate(){
+   if(!registration&&navigator.onLine)await bootSW(true);
    if(!registration||!navigator.onLine)return notice(L('Connect to check for updates.','برای بررسی نسخه به اینترنت وصل شو.'));
    const b=$('#checkUpdate');b.disabled=true;
    try{
@@ -520,12 +522,15 @@ document.addEventListener('visibilitychange',()=>{
  }
  if(locked)return;
  if(authBusy||!data.started)return;
- if(!sheet.open&&navigator.onLine&&registration)registration.update().catch(()=>{});
+ if(!sheet.open&&navigator.onLine){
+  if(!ready&&!offlineChecking)bootSW(true);
+  else if(registration)registration.update().catch(()=>{})
+ }
  if(activeDay!==today()&&!sheet.open&&!isBook()){begin();save()}
  updateTimer()
 });
 async function boot(){
- bootSW();try{
+ try{
  await openDB();readFont();const rec=await readDB();revision=rec?.rev||0;
  if(rec?.cipher)transitionScreen(rec)
  else if(rec?.json){data=JSON.parse(rec.json);begin()}
