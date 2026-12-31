@@ -1,0 +1,73 @@
+expected,query,kaf,yeh,gap,first_digit,literal,narrow,no_hyphen
+A,کیان ۱۲,U+06A9,U+06CC,space,U+06F1,A,A,A+B
+A,کیان‌۱۲,U+06A9,U+06CC,zwnj,U+06F1,none,A,A+B
+A,کیان۱۲,U+06A9,U+06CC,none,U+06F1,none,A,A+B
+A,کیان ١٢,U+06A9,U+06CC,space,U+0661,none,A,A+B
+A,کیان‌١٢,U+06A9,U+06CC,zwnj,U+0661,none,A,A+B
+A,کیان١٢,U+06A9,U+06CC,none,U+0661,none,A,A+B
+A,کیان 12,U+06A9,U+06CC,space,U+0031,none,A,A+B
+A,کیان‌12,U+06A9,U+06CC,zwnj,U+0031,none,A,A+B
+A,کیان12,U+06A9,U+06CC,none,U+0031,none,A,A+B
+A,کيان ۱۲,U+06A9,U+064A,space,U+06F1,none,A,A+B
+A,کيان‌۱۲,U+06A9,U+064A,zwnj,U+06F1,none,A,A+B
+A,کيان۱۲,U+06A9,U+064A,none,U+06F1,none,A,A+B
+A,کيان ١٢,U+06A9,U+064A,space,U+0661,none,A,A+B
+A,کيان‌١٢,U+06A9,U+064A,zwnj,U+0661,none,A,A+B
+A,کيان١٢,U+06A9,U+064A,none,U+0661,none,A,A+B
+A,کيان 12,U+06A9,U+064A,space,U+0031,none,A,A+B
+A,کيان‌12,U+06A9,U+064A,zwnj,U+0031,none,A,A+B
+A,کيان12,U+06A9,U+064A,none,U+0031,none,A,A+B
+A,كیان ۱۲,U+0643,U+06CC,space,U+06F1,none,A,A+B
+A,كیان‌۱۲,U+0643,U+06CC,zwnj,U+06F1,none,A,A+B
+A,كیان۱۲,U+0643,U+06CC,none,U+06F1,none,A,A+B
+A,كیان ١٢,U+0643,U+06CC,space,U+0661,none,A,A+B
+A,كیان‌١٢,U+0643,U+06CC,zwnj,U+0661,none,A,A+B
+A,كیان١٢,U+0643,U+06CC,none,U+0661,none,A,A+B
+A,كیان 12,U+0643,U+06CC,space,U+0031,none,A,A+B
+A,كیان‌12,U+0643,U+06CC,zwnj,U+0031,none,A,A+B
+A,كیان12,U+0643,U+06CC,none,U+0031,none,A,A+B
+A,كيان ۱۲,U+0643,U+064A,space,U+06F1,none,A,A+B
+A,كيان‌۱۲,U+0643,U+064A,zwnj,U+06F1,none,A,A+B
+A,كيان۱۲,U+0643,U+064A,none,U+06F1,none,A,A+B
+A,كيان ١٢,U+0643,U+064A,space,U+0661,none,A,A+B
+A,كيان‌١٢,U+0643,U+064A,zwnj,U+0661,none,A,A+B
+A,كيان١٢,U+0643,U+064A,none,U+0661,none,A,A+B
+A,كيان 12,U+0643,U+064A,space,U+0031,none,A,A+B
+A,كيان‌12,U+0643,U+064A,zwnj,U+0031,none,A,A+B
+A,كيان12,U+0643,U+064A,none,U+0031,none,A,A+B
+B,کیان ۱-۲,U+06A9,U+06CC,space,U+06F1,B,B,A+B
+B,کیان‌۱-۲,U+06A9,U+06CC,zwnj,U+06F1,none,B,A+B
+B,کیان۱-۲,U+06A9,U+06CC,none,U+06F1,none,B,A+B
+B,کیان ١-٢,U+06A9,U+06CC,space,U+0661,none,B,A+B
+B,کیان‌١-٢,U+06A9,U+06CC,zwnj,U+0661,none,B,A+B
+B,کیان١-٢,U+06A9,U+06CC,none,U+0661,none,B,A+B
+B,کیان 1-2,U+06A9,U+06CC,space,U+0031,none,B,A+B
+B,کیان‌1-2,U+06A9,U+06CC,zwnj,U+0031,none,B,A+B
+B,کیان1-2,U+06A9,U+06CC,none,U+0031,none,B,A+B
+B,کيان ۱-۲,U+06A9,U+064A,space,U+06F1,none,B,A+B
+B,کيان‌۱-۲,U+06A9,U+064A,zwnj,U+06F1,none,B,A+B
+B,کيان۱-۲,U+06A9,U+064A,none,U+06F1,none,B,A+B
+B,کيان ١-٢,U+06A9,U+064A,space,U+0661,none,B,A+B
+B,کيان‌١-٢,U+06A9,U+064A,zwnj,U+0661,none,B,A+B
+B,کيان١-٢,U+06A9,U+064A,none,U+0661,none,B,A+B
+B,کيان 1-2,U+06A9,U+064A,space,U+0031,none,B,A+B
+B,کيان‌1-2,U+06A9,U+064A,zwnj,U+0031,none,B,A+B
+B,کيان1-2,U+06A9,U+064A,none,U+0031,none,B,A+B
+B,كیان ۱-۲,U+0643,U+06CC,space,U+06F1,none,B,A+B
+B,كیان‌۱-۲,U+0643,U+06CC,zwnj,U+06F1,none,B,A+B
+B,كیان۱-۲,U+0643,U+06CC,none,U+06F1,none,B,A+B
+B,كیان ١-٢,U+0643,U+06CC,space,U+0661,none,B,A+B
+B,كیان‌١-٢,U+0643,U+06CC,zwnj,U+0661,none,B,A+B
+B,كیان١-٢,U+0643,U+06CC,none,U+0661,none,B,A+B
+B,كیان 1-2,U+0643,U+06CC,space,U+0031,none,B,A+B
+B,كیان‌1-2,U+0643,U+06CC,zwnj,U+0031,none,B,A+B
+B,كیان1-2,U+0643,U+06CC,none,U+0031,none,B,A+B
+B,كيان ۱-۲,U+0643,U+064A,space,U+06F1,none,B,A+B
+B,كيان‌۱-۲,U+0643,U+064A,zwnj,U+06F1,none,B,A+B
+B,كيان۱-۲,U+0643,U+064A,none,U+06F1,none,B,A+B
+B,كيان ١-٢,U+0643,U+064A,space,U+0661,none,B,A+B
+B,كيان‌١-٢,U+0643,U+064A,zwnj,U+0661,none,B,A+B
+B,كيان١-٢,U+0643,U+064A,none,U+0661,none,B,A+B
+B,كيان 1-2,U+0643,U+064A,space,U+0031,none,B,A+B
+B,كيان‌1-2,U+0643,U+064A,zwnj,U+0031,none,B,A+B
+B,كيان1-2,U+0643,U+064A,none,U+0031,none,B,A+B
