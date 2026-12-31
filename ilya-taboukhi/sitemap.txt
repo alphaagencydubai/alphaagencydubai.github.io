@@ -28,3 +28,9 @@ https://alphaagencydubai.github.io/ilya-taboukhi/essays/website-app-platform/
 https://alphaagencydubai.github.io/ilya-taboukhi/essays/website-app-platform/fa.html
 https://alphaagencydubai.github.io/ilya-taboukhi/essays/second-price/
 https://alphaagencydubai.github.io/ilya-taboukhi/essays/second-price/fa.html
+https://alphaagencydubai.github.io/ilya-taboukhi/essays/hotel-room-view/
+https://alphaagencydubai.github.io/ilya-taboukhi/essays/wholesale-cups/
+https://alphaagencydubai.github.io/ilya-taboukhi/essays/offline-field-app/
+https://alphaagencydubai.github.io/ilya-taboukhi/essays/hotel-room-view/fa.html
+https://alphaagencydubai.github.io/ilya-taboukhi/essays/wholesale-cups/fa.html
+https://alphaagencydubai.github.io/ilya-taboukhi/essays/offline-field-app/fa.html
